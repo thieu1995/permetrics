@@ -124,6 +124,14 @@ EDGE_CASES_INTERNAL = {
 }
 
 
+def test_calinski_harabasz_single_cluster_finite_value():
+    X, y_pred = EDGE_CASES_INTERNAL["single_cluster"]
+    cm = ClusteringMetric(X=X, y_pred=y_pred)
+
+    assert cm.calinski_harabasz_index() == 0.0
+    assert cm.calinski_harabasz_index(finite_value=-7.0) == -7.0
+
+
 @pytest.mark.parametrize("edge_name, data", EDGE_CASES_INTERNAL.items())
 @pytest.mark.parametrize("metric", INTERNAL_METRICS)
 def test_internal_metrics_edge_cases(edge_name, data, metric):

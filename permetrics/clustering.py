@@ -280,7 +280,7 @@ class ClusteringMetric(Evaluator):
         """
         X = self.check_X(X)
         y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
-        return cu.calculate_calinski_harabasz_index(X, y_pred, force_finite, force_finite)
+        return cu.calculate_calinski_harabasz_index(X, y_pred, force_finite, finite_value)
 
     def xie_beni_index(self, X=None, y_pred=None, force_finite=True, finite_value=1e10, **kwargs):
         """
