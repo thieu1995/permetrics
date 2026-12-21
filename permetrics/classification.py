@@ -265,7 +265,10 @@ class ClassificationMetric(Evaluator):
 
         # 5. Binary (Returns the correct float of pos_label)
         if average == "binary":
-            return float(all_metrics[pos_label][metric_key]) if pos_label in all_metrics else 0.0
+            if pos_label in all_metrics:
+                return float(all_metrics[pos_label][metric_key])
+            # Only one label occurs across both arrays, so every sample is a true negative.
+            return 1.0 if metric_key == "specificity" else 0.0
 
         target_labels = list(labels) if labels is not None else list(imap.keys())
         if not np.all(np.isin(target_labels, unique_classes)):
