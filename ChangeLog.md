@@ -2,9 +2,13 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added root mean squared logarithmic error (`RMSLE`), weighted absolute percentage error (`WAPE`), mean pinball loss (`MPL`), D² pinball score (`D2PS`) and Lin's concordance correlation coefficient (`CCC`).
+* Added balanced accuracy (`BAS`), top-k accuracy (`TKAS`), average precision (`APS`), expected calibration error (`ECE`) and maximum calibration error (`MCE`).
+* Added the internal C (`CI`), McClain–Rao (`MRI`) and G-plus (`GPI`) indices and the external variation of information score (`VIS`) in bits.
 * Added internal Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices using Euclidean distances and predicted labels. The existing external scores (`GAS`, `HGS`, `TauS`) still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
 
 ### 🐛 Fixed
+* Empty regression inputs now raise `ValueError` before numerical aggregation.
 * `SLE` now uses the documented squared difference of `log1p` values, matching `MSLE`. This changes results for positive inputs and makes zero a valid input.
 * `CE`, `KLD` and `JSD` now treat zero probability mass as a zero contribution. Negative probabilities invalidate only the affected output.
 * Regression metrics handle zero denominators without numerical warnings and retain the configured fallback for non-finite results.

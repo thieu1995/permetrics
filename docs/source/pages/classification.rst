@@ -24,6 +24,11 @@ Classification Metrics
    classification/KLDL.rst
    classification/BSL.rst
    classification/CEL.rst
+   classification/BAS.rst
+   classification/TKAS.rst
+   classification/APS.rst
+   classification/ECE.rst
+   classification/MCE.rst
 
 
 
@@ -73,4 +78,14 @@ All classification metrics
 | 19  | KLDL    | Kullback Leibler Divergence Loss | Smaller is better (Best = 0), Range=[0, +inf)       |
 +-----+---------+----------------------------------+-----------------------------------------------------+
 | 20  | BSL     | Brier Score Loss                 | Smaller is better (Best = 0), Range=[0, 1]          |
++-----+---------+----------------------------------+-----------------------------------------------------+
+| 21  | BAS     | Balanced Accuracy Score          | Bigger is better (Best = 1), Range = [0, 1]         |
++-----+---------+----------------------------------+-----------------------------------------------------+
+| 22  | TKAS    | Top-k Accuracy Score             | Bigger is better (Best = 1), Range = [0, 1]         |
++-----+---------+----------------------------------+-----------------------------------------------------+
+| 23  | APS     | Average Precision Score          | Bigger is better (Best = 1), Range = [0, 1]         |
++-----+---------+----------------------------------+-----------------------------------------------------+
+| 24  | ECE     | Expected Calibration Error       | Smaller is better (Best = 0), Range = [0, 1]        |
++-----+---------+----------------------------------+-----------------------------------------------------+
+| 25  | MCE     | Maximum Calibration Error        | Smaller is better (Best = 0), Range = [0, 1]        |
 +-----+---------+----------------------------------+-----------------------------------------------------+

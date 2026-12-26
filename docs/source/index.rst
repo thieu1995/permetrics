@@ -57,7 +57,7 @@ performance metrics for problems such as regression, classification, clustering,
 field access metrics as fast as possible
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Total metrics**: 114 (48 regression metrics, 20 classification metrics, 46 clustering metrics)
+* **Total metrics**: 128 (53 regression metrics, 25 classification metrics, 50 clustering metrics)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
 * **Python versions:** >= 3.11
 * **Dependencies:** numpy, scipy

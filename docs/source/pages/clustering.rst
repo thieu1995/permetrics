@@ -50,6 +50,10 @@ Clustering Metrics
    clustering/TauS.rst
    clustering/GAS.rst
    clustering/GPS.rst
+   clustering/CI.rst
+   clustering/MRI.rst
+   clustering/GPI.rst
+   clustering/VIS.rst
 
 
 ======================
@@ -169,4 +173,12 @@ It is highly recommended to evaluate your models using appropriate metrics tailo
 | 45  | GAI    | Baker-Hubert Gamma Index                  | Bigger is better (Best = 1), Range = [-1, 1]           |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+
 | 46  | TauI   | Tau Index                                 | Bigger is better, Range = [-1, 1]                      |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 47  | CI     | C Index                                   | Smaller is better (Best = 0), Range = [0, 1]           |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 48  | MRI    | McClain-Rao Index                         | Smaller is better (Best = 0), Range = [0, +inf)        |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 49  | GPI    | G-plus Index                              | Smaller is better (Best = 0), Range = [0, 1]           |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 50  | VIS    | Variation of Information Score            | Smaller is better (Best = 0), Range = [0, +inf)        |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+

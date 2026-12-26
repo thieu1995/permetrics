@@ -25,7 +25,17 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**114 metrics** across regression (48), classification (20), and clustering (46).
+**128 metrics** across regression (53), classification (25), and clustering (50).
+
+**Examples of metrics added for 2.2.0**
+
+| Evaluation task | Metrics | Example |
+| --- | --- | --- |
+| Forecast errors, quantiles and agreement | RMSLE, WAPE, MPL, D2PS, CCC | [Regression](examples/regression/06_forecast_metrics.py) |
+| Class imbalance, ranking and confidence calibration | BAS, TKAS, APS, ECE, MCE | [Classification](examples/classification/13_ranking_and_calibration.py) |
+| Cluster separation and partition comparison | CI, MRI, GPI, VIS | [Clustering](examples/clustering/10_distance_and_information.py) |
+
+See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
 
 # Citation Request 

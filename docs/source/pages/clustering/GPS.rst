@@ -9,7 +9,9 @@ GPS - G-Plus Score
    :depth: 2
 
 
-The **G-Plus Score (GPS)** (originally **Rohlf's :math:`G^+` index**, derived from Goodman & Kruskal statistics) is an external clustering evaluation metric. It evaluates clustering loss by measuring the exact proportion of strictly discordant sample pairs relative to the total number of distinct pairs.
+The **G-Plus Score (GPS)** is the fraction of sample pairs on which two
+partitions disagree. For the internal index that compares distances in
+the feature matrix, use :doc:`GPI`.
 
 Intuitively, GPS flips the validation paradigm from *measuring structural agreement* to *measuring structural contradiction*. It answers the question: *"Out of all possible pairs of data points, what exact fraction did my model get completely wrong?"*
 
@@ -61,11 +63,10 @@ Properties
 ----------
 
 * **Best possible score:** ``0.0`` (Indicates zero discordant pairs / identical partitions).
-* **Random baseline:** ``0.5`` (Independent, random partitions yield a 50% contradiction rate).
 * **Worst possible score:** ``1.0`` (Indicates 100% structural disagreement).
 * **Permutation Invariance:** Strictly invariant to permutations of cluster labels.
 * **Symmetry:** Strictly symmetric: :math:`\text{GPS}(y_{true}, y_{pred}) = \text{GPS}(y_{pred}, y_{true})`.
-* **Mathematical Identity:** :math:`\text{GPS} \equiv 1 - \text{RaS} \equiv \text{Rohlf } G^+`.
+* **Mathematical Identity:** :math:`\text{GPS} \equiv 1 - \text{RaS}`.
 * **Range:** ``[0.0, 1.0]``
 * **References:** `Goodman, Leo A., and William H. Kruskal. "Measures of association for cross classifications." Journal of the American statistical association 49.268 (1954): 732-764. <https://doi.org/10.2307/2281536>`_
 
@@ -77,6 +78,7 @@ Example Usage
 .. code-block:: python
     :emphasize-lines: 11,12,19,21-23
 
+    import numpy as np
     from permetrics.clustering import ClusteringMetric
 
     # ==============================================================================

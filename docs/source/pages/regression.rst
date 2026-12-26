@@ -51,6 +51,11 @@ Regression Metrics
    regression/AE.rst
    regression/SE.rst
    regression/SLE.rst
+   regression/RMSLE.rst
+   regression/WAPE.rst
+   regression/MPL.rst
+   regression/D2PS.rst
+   regression/CCC.rst
 
 
 ======================
@@ -162,4 +167,14 @@ All regression metrics
 | 47  |    CRM     |           Coefficient of Residual Mass           |   Smaller is better (Best = 0), Range=(-inf, +inf)   |
 +-----+------------+--------------------------------------------------+------------------------------------------------------+
 | 48  |    RRSE    |           Root Relative Squared Error            |   Smaller is better (Best = 0), Range=[0, +inf)      |
++-----+------------+--------------------------------------------------+------------------------------------------------------+
+| 49  |   RMSLE    |       Root Mean Squared Logarithmic Error        |   Smaller is better (Best = 0), Range = [0, +inf)    |
++-----+------------+--------------------------------------------------+------------------------------------------------------+
+| 50  |    WAPE    |        Weighted Absolute Percentage Error        |   Smaller is better (Best = 0), Range = [0, +inf)    |
++-----+------------+--------------------------------------------------+------------------------------------------------------+
+| 51  |    MPL     |                Mean Pinball Loss                 |   Smaller is better (Best = 0), Range = [0, +inf)    |
++-----+------------+--------------------------------------------------+------------------------------------------------------+
+| 52  |    D2PS    |                 D² Pinball Score                 |    Bigger is better (Best = 1), Range = (-inf, 1]    |
++-----+------------+--------------------------------------------------+------------------------------------------------------+
+| 53  |    CCC     |       Concordance Correlation Coefficient        |     Bigger is better (Best = 1), Range = [-1, 1]     |
 +-----+------------+--------------------------------------------------+------------------------------------------------------+
