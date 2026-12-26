@@ -52,11 +52,11 @@ Welcome to Permetrics's documentation!
    :target: https://www.gnu.org/licenses/gpl-3.0
 
 
-PerMetrics is a Python library for evaluating regression, classification,
-clustering and ranking models.
+PerMetrics is a Python library for evaluating regression, single-label and
+multi-label classification, clustering and ranking models.
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Total metrics**: 148 (53 regression, 25 classification, 50 clustering, 20 ranking)
+* **Total metrics**: 175 (53 regression, 25 single-label classification, 27 multi-label classification, 50 clustering, 20 ranking)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
 * **Python versions:** >= 3.11
 * **Dependencies:** numpy, scipy
@@ -75,6 +75,7 @@ clustering and ranking models.
 
    pages/regression.rst
    pages/classification.rst
+   pages/multilabel.rst
    pages/clustering.rst
    pages/ranking.rst
 

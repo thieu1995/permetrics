@@ -1,6 +1,10 @@
 Classification Metrics
 ======================
 
+Use ``ClassificationMetric`` for a single correct class per sample.
+For independent binary labels, including samples with several or no
+positive labels, see :doc:`multilabel`.
+
 .. toctree::
    :maxdepth: 1
 

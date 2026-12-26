@@ -1,0 +1,20 @@
+"""Evaluate predicted tags with an explicit vocabulary, including empty sets."""
+
+from permetrics import MultiLabelMetric
+
+
+actual = [{"python", "testing"}, {"python"}, set()]
+predicted = [{"python"}, {"python", "docs"}, set()]
+metric = MultiLabelMetric(
+    actual, predicted, input_format="labels",
+    labels=["python", "testing", "docs", "release"],
+)
+print(metric.get_metrics_by_dict({
+    "AS": {},
+    "HML": {},
+    "F1S": {"average": "micro"},
+    "JSI": {"average": "samples", "zero_division": 1},
+}))
+print("Precision by label", metric.PS(average=None))
+print("Label confusion matrices", metric.CM())
+print("Sample confusion matrices", metric.CM(samplewise=True))

@@ -34,11 +34,12 @@ Examples
 ========
 
 Pass data to the evaluator once or supply it to individual metric methods.
-The examples cover regression, classification, clustering and ranking.
+The examples cover regression, single-label and multi-label classification, clustering and ranking.
 
 
 .. include:: examples/regression.rst
 .. include:: examples/classification.rst
+.. include:: examples/multilabel.rst
 .. include:: examples/clustering.rst
 .. include:: examples/ranking.rst
 

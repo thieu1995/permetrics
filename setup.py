@@ -33,7 +33,7 @@ setuptools.setup(
     description="PerMetrics: A Framework of Performance Metrics for Machine Learning Models",
     long_description=readme(),
     long_description_content_type="text/markdown",
-    keywords=["regression", "classification", "clustering", "ranking", "information retrieval", "metrics", "performance metrics",
+    keywords=["regression", "classification", "multi-label classification", "clustering", "ranking", "information retrieval", "metrics", "performance metrics",
               "rmse", "mae", "mape", "nse", "nash-sutcliffe-efficiency", "willmott-index",
               "precision", "accuracy", "recall", "f1 score", "pearson correlation coefficient",
               "r2", "Kling-Gupta Efficiency", "Gini Coefficient", "Matthews Correlation Coefficient",

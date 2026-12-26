@@ -45,3 +45,10 @@ permetrics.utils.ranking\_util module
 .. automodule:: permetrics.utils.ranking_util
    :members:
    :show-inheritance:
+
+permetrics.utils.multilabel\_util module
+----------------------------------------
+
+.. automodule:: permetrics.utils.multilabel_util
+   :members:
+   :show-inheritance:

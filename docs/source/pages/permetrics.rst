@@ -36,6 +36,15 @@ permetrics.classification module
    :show-inheritance:
    :no-index:
 
+permetrics.multilabel module
+----------------------------
+
+.. automodule:: permetrics.multilabel
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
+
 permetrics.clustering module
 ----------------------------
 

@@ -2,6 +2,7 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added `MultiLabelMetric` with 27 measures and per-label or per-sample confusion matrices. It accepts multi-hot indicators, label collections and independent prediction scores. See the [multi-label guide](docs/source/pages/multilabel.rst) for sparse inputs, thresholds, sample weights and averaging.
 * Added `RankingMetric` with 20 measures for retrieval, recommendations and learning to rank. It supports scored candidates, ranked item IDs, graded judgments, variable-length queries and query weights. See the [ranking guide](docs/source/pages/ranking.rst) for cutoff and tie conventions.
 * Added root mean squared logarithmic error (`RMSLE`), weighted absolute percentage error (`WAPE`), mean pinball loss (`MPL`), D² pinball score (`D2PS`) and Lin's concordance correlation coefficient (`CCC`).
 * Added balanced accuracy (`BAS`), top-k accuracy (`TKAS`), average precision (`APS`), expected calibration error (`ECE`) and maximum calibration error (`MCE`).

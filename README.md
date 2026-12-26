@@ -25,7 +25,8 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**148 metrics** across regression (53), classification (25), clustering (50), and ranking (20).
+**175 metrics** across regression (53), single-label classification (25), multi-label
+classification (27), clustering (50), and ranking (20).
 
 **Examples of metrics added for 2.2.0**
 
@@ -33,6 +34,7 @@ PerMetrics is a Python library for evaluating machine learning models. It provid
 | --- | --- | --- |
 | Forecast errors, quantiles and agreement | RMSLE, WAPE, MPL, D2PS, CCC | [Regression](examples/regression/06_forecast_metrics.py) |
 | Class imbalance, class scores and confidence calibration | BAS, TKAS, APS, ECE, MCE | [Classification](examples/classification/13_ranking_and_calibration.py) |
+| Predicting multiple labels per sample | AS, HML, F1S, JSI, LRAP, LRL, CE, BCE and [19 more](docs/source/pages/multilabel.rst) | [Multi-label](examples/multilabel/) |
 | Cluster separation and partition comparison | CI, MRI, GPI, VIS | [Clustering](examples/clustering/10_distance_and_information.py) |
 | Retrieval, recommendations and learning to rank | P, R, HR, MAP, MRR, NDCG, ERR, BPREF and [12 more](docs/source/pages/ranking.rst) | [Ranking](examples/ranking/) |
 
@@ -126,6 +128,29 @@ results = evaluator.get_metrics_by_list_names(
 result01 = evaluator.RMSE(multi_output="raw_values")
 result02 = evaluator.MAE(multi_output="raw_values")
 ```
+
+## Evaluate multiple labels per sample (2.2.0 development branch)
+
+Use `ClassificationMetric` when each sample has one correct class. Use
+`MultiLabelMetric` when a sample can have several labels or none. Each
+column represents a separate label.
+
+```python
+from permetrics import MultiLabelMetric
+
+metric = MultiLabelMetric(
+    y_true=[[1, 1, 0], [0, 0, 1]],
+    y_pred=[[0.9, 0.4, 0.1], [0.2, 0.1, 0.8]],
+    labels=["rain", "wind", "sun"],
+)
+print(metric.AS())  # 0.5
+print(metric.F1S(average="micro"))  # 0.8
+print(metric.AS(threshold=[0.5, 0.4, 0.5]))  # 1.0
+print(metric.LRAP())  # 1.0
+```
+
+The [multi-label guide](docs/source/pages/multilabel.rst) covers label sets,
+sparse indicators, averaging, ties and independent probabilities.
 
 ## Evaluate a search ranking (2.2.0 development branch)
 

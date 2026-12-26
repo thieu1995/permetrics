@@ -10,9 +10,10 @@ PerMetrics 2.2.0 (in development)
 
 .. code-block:: python
 
-    from permetrics import RankingMetric
+    from permetrics import MultiLabelMetric, RankingMetric
 
     print(RankingMetric([1, 0], [0.1, 0.9]).MRR())  # 0.5
+    print(MultiLabelMetric([[1, 1]], [[0.8, 0.4]]).HML())  # 0.5
 
 
 Permetrics version >= 1.4.0

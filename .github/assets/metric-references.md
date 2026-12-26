@@ -54,3 +54,23 @@ PerMetrics gives queries equal weight by default.
 | ARP, OPA | [TensorFlow Ranking ARP](https://www.tensorflow.org/ranking/api_docs/python/tfr/keras/metrics/ARPMetric) and [OPA](https://www.tensorflow.org/ranking/api_docs/python/tfr/keras/metrics/OPAMetric) | ARP assigns tied scores their average position. OPA gives tied scores no credit on unequal grades. |
 | AUC | [scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html) | Compare positive and negative items within each query, with half credit for ties. |
 | KTAU, SCC | [SciPy kendalltau](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html) and [spearmanr](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html) | Use Kendall’s tau-b and Spearman’s rho with average ranks. |
+
+## Multi-label classification
+
+The [multi-label guide](../../docs/source/pages/multilabel.rst) explains the
+averaging axes and the treatment of empty label sets. [Zhang and Zhou, 2014](https://doi.org/10.1109/TKDE.2013.39)
+review set, label and ranking measures. [Wu and Zhou, 2017](https://proceedings.mlr.press/v70/wu17a.html)
+discuss why different measures can favor different models.
+
+| Metric | Reference | Convention used here |
+| --- | --- | --- |
+| Input and CM | [MultiLabelBinarizer](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.MultiLabelBinarizer.html) and [multilabel confusion matrices](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.multilabel_confusion_matrix.html) | One binary outcome per label, with matrices ordered by label or by sample. |
+| AS, ZOL | [TorchMetrics exact match](https://lightning.ai/docs/torchmetrics/latest/classification/exact_match) and [scikit-learn zero-one loss](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.zero_one_loss.html) | Count entire matching or mismatching label sets. |
+| HML, HAS | [Hamming loss](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.hamming_loss.html) and [TorchMetrics accuracy](https://lightning.ai/docs/torchmetrics/stable/classification/accuracy) | Count errors or correct decisions across all sample-label pairs. |
+| PS, RS, F1S, F2S, FBS, JSI | [Precision, recall and F-scores](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html) and [Jaccard](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.jaccard_score.html) | Default to macro averaging. For example-based scores select `average="samples"`. |
+| SS, NPV, BAS, GMS | [Specificity](https://lightning.ai/docs/torchmetrics/stable/classification/specificity.html), [binary counts](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.multilabel_confusion_matrix.html) and [geometric mean](https://imbalanced-learn.org/stable/references/generated/imblearn.metrics.geometric_mean_score.html) | Evaluate each binary contingency table. BAS and GMS use the arithmetic and geometric means of sensitivity and specificity. |
+| MCC, CKS | [Chicco and Jurman, 2020](https://doi.org/10.1186/s12864-019-6413-7) and [Cohen’s kappa](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html) | Compute binary agreement before averaging label or sample scores. |
+| LRAP, LRL, CE, OE | [LRAP](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.label_ranking_average_precision_score.html), [ranking loss](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.label_ranking_loss.html), [coverage error](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.coverage_error.html) and [Zhang and Zhou](https://doi.org/10.1109/TKDE.2013.39) | LRAP groups ties, LRL counts tied opposite labels as errors, CE uses one-based maximal rank and OE uses the first maximum. |
+| P, R, NDCG | [Extreme Classification Repository](https://manikvarma.org/downloads/XC/XMLRepository.html) and [PerMetrics ranking](../../docs/source/pages/ranking.rst) | Each sample defines one ranking of the labels. |
+| APS, AUC | [Average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) and [ROC AUC](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html) | Use grouped ties. Undefined groups use `zero_division`, including AUC with only one outcome. |
+| BCE, BSL | [Bernoulli loss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html) and [binary Brier score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html) | Pass probabilities directly. Average the binary losses over labels and then samples. |
