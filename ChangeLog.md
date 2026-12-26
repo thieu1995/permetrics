@@ -5,6 +5,10 @@
 * Added internal Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices using Euclidean distances and predicted labels. The existing external scores (`GAS`, `HGS`, `TauS`) still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
 
 ### 🐛 Fixed
+* `SLE` now uses the documented squared difference of `log1p` values, matching `MSLE`. This changes results for positive inputs and makes zero a valid input.
+* `CE`, `KLD` and `JSD` now treat zero probability mass as a zero contribution. Negative probabilities invalidate only the affected output.
+* Regression metrics handle zero denominators without numerical warnings and retain the configured fallback for non-finite results.
+* Banfeld–Raftery now applies the configured fallback to clusters with zero dispersion. Silhouette distinguishes singleton clusters from repeated samples at the same location.
 * The Calinski–Harabasz index now honors `force_finite` and `finite_value` on both the instance and the method. Method arguments take precedence ([#20](https://github.com/thieu1995/permetrics/issues/20), [#21](https://github.com/thieu1995/permetrics/pull/21)).
 * Binary specificity now returns `1.0` when all samples are negative and correctly classified ([#22](https://github.com/thieu1995/permetrics/pull/22)).
 

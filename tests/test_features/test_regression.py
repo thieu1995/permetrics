@@ -172,3 +172,27 @@ def test_relative_errors_with_zero_targets():
     assert rm.MAAPE() == pytest.approx(np.pi / 2)
     for metric in (rm.MRE, rm.MPE, rm.MAPE):
         assert metric(finite_value=7) == 7.0
+
+
+@pytest.mark.parametrize("name", [
+    "EVS", "NSE", "NNSE", "WI", "COD", "ACOD", "R", "AR", "RSQ", "CI", "KGE", "VAF", "COR", "EC", "OI"
+])
+def test_constant_column_preserves_fallback_and_valid_output(name):
+    data = [[2, 1], [2, 2], [2, 3], [2, 4]]
+    method = getattr(RegressionMetric(data, data), name)
+    kwargs = {"X_shape": (4, 1)} if name == "ACOD" else {}
+    expected = 100.0 if name == "VAF" else 1.0
+    np.testing.assert_allclose(method(finite_value=-7, **kwargs), [-7, expected])
+    raw = method(force_finite=False, **kwargs)
+    assert np.isnan(raw[0])
+    assert raw[1] == pytest.approx(expected)
+
+
+def test_constant_target_and_zero_sum_raw_ratios():
+    rm = RegressionMetric([1], [2])
+    assert np.isneginf(rm.NSE(force_finite=False))
+    assert rm.COV(sample=True, finite_value=42) == 42
+    zero_sum = RegressionMetric([-1, 1], [1, 2])
+    for method in (zero_sum.DRV, zero_sum.CRM):
+        assert np.isposinf(method(force_finite=False))
+        assert method(finite_value=-7) == -7

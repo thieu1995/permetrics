@@ -144,7 +144,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): EVS metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = 1 - np.var(y_true - y_pred, axis=0) / np.var(y_true, axis=0)
+        result = ru.calculate_explained_variance(y_true, y_pred)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def max_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
@@ -459,8 +459,7 @@ class RegressionMetric(Evaluator):
             return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
         numerator = np.mean(np.abs(y_true - y_pred), axis=0)
         denominator = np.mean(np.abs(y_true[m:] - y_true[:-m]), axis=0)
-        with np.errstate(divide='ignore', invalid='ignore'):
-            result = numerator / denominator
+        result = ru.divide(numerator, denominator)
 
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
@@ -551,7 +550,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): R2 metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = 1 - np.sum((y_true - y_pred) ** 2, axis=0) / np.sum((y_true - np.mean(y_true, axis=0)) ** 2, axis=0)
+        result = ru.calculate_nse(y_true, y_pred)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def adjusted_coefficient_of_determination(self, y_true=None, y_pred=None, X_shape=None,
@@ -585,7 +584,7 @@ class RegressionMetric(Evaluator):
         dfe = X_shape[0] - X_shape[1] - 1.0
         df_final = dft / dfe
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = 1 - df_final * np.sum((y_true - y_pred) ** 2, axis=0) / np.sum((y_true - np.mean(y_true, axis=0)) ** 2, axis=0)
+        result = ru.calculate_nse(y_true, y_pred, adjustment=df_final)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def pearson_correlation_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=-1.0, **kwargs):
@@ -707,7 +706,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): DRV metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.sum(y_pred, axis=0) / np.sum(y_true, axis=0)
+        result = ru.divide(np.sum(y_pred, axis=0), np.sum(y_true, axis=0))
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def kling_gupta_efficiency(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -728,11 +727,11 @@ class RegressionMetric(Evaluator):
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         m1, m2 = np.mean(y_true, axis=0), np.mean(y_pred, axis=0)
-        num_r = np.sum((y_true - m1) * (y_pred - m2), axis=0)
-        den_r = np.sqrt(np.sum((y_true - m1) ** 2, axis=0)) * np.sqrt(np.sum((y_pred - m2) ** 2, axis=0))
-        r = num_r / den_r
-        beta = m2 / m1
-        gamma = (np.std(y_pred, axis=0) / m2) / (np.std(y_true, axis=0) / m1)
+        r = ru.calculate_pcc(y_true, y_pred)
+        beta = ru.divide(m2, m1)
+        cv_pred = ru.divide(np.std(y_pred, axis=0), m2)
+        cv_true = ru.divide(np.std(y_true, axis=0), m1)
+        gamma = ru.divide(cv_pred, cv_true)
         result = 1. - np.sqrt((r - 1.) ** 2 + (beta - 1.) ** 2 + (gamma - 1.) ** 2)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
@@ -844,7 +843,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): VAF metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = (1 - np.var(y_true - y_pred, axis=0) / np.var(y_true, axis=0)) * 100
+        result = ru.calculate_explained_variance(y_true, y_pred) * 100
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def root_relative_squared_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -871,8 +870,7 @@ class RegressionMetric(Evaluator):
         numerator = np.sum((y_true - y_pred) ** 2, axis=0)
         y_mean = np.mean(y_true, axis=0)
         denominator = np.sum((y_true - y_mean) ** 2, axis=0)
-        with np.errstate(divide='ignore', invalid='ignore'):
-            result = np.sqrt(numerator / denominator)
+        result = np.sqrt(ru.divide(numerator, denominator))
 
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
@@ -900,8 +898,7 @@ class RegressionMetric(Evaluator):
         numerator = np.sum(np.abs(y_true - y_pred), axis=0)
         y_mean = np.mean(y_true, axis=0)
         denominator = np.sum(np.abs(y_true - y_mean), axis=0)
-        with np.errstate(divide='ignore', invalid='ignore'):
-            result = numerator / denominator
+        result = ru.divide(numerator, denominator)
 
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
@@ -1075,7 +1072,7 @@ class RegressionMetric(Evaluator):
         denominator = len(y_true) - 1 if sample else len(y_true)
         s1 = y_true - np.mean(y_true, axis=0)
         s2 = y_pred - np.mean(y_pred, axis=0)
-        result = np.sum(s1 * s2, axis=0) / denominator
+        result = ru.divide(np.sum(s1 * s2, axis=0), denominator)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def correlation(self, y_true=None, y_pred=None, sample=False, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -1099,9 +1096,9 @@ class RegressionMetric(Evaluator):
         denominator = len(y_true) - 1 if sample else len(y_true)
         s1 = y_true - np.mean(y_true, axis=0)
         s2 = y_pred - np.mean(y_pred, axis=0)
-        cov = np.sum(s1 * s2, axis=0) / denominator
+        cov = ru.divide(np.sum(s1 * s2, axis=0), denominator)
         den = np.std(y_true, axis=0) * np.std(y_pred, axis=0)
-        result = cov / den
+        result = ru.divide(cov, den)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def efficiency_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -1143,7 +1140,7 @@ class RegressionMetric(Evaluator):
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         ec = ru.calculate_ec(y_true, y_pred)
         rmse = np.sqrt(ru.calculate_mse(y_true, y_pred))
-        result = (1 - rmse / (np.max(y_true, axis=0) - np.min(y_true, axis=0)) + ec) / 2.0
+        result = (1 - ru.divide(rmse, np.ptp(y_true, axis=0)) + ec) / 2.0
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def coefficient_of_residual_mass(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=-1.0, **kwargs):
@@ -1163,7 +1160,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): CRM metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = (np.sum(y_pred, axis=0) - np.sum(y_true, axis=0)) / np.sum(y_true, axis=0)
+        result = ru.divide(np.sum(y_pred, axis=0) - np.sum(y_true, axis=0), np.sum(y_true, axis=0))
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def normalized_gini_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):

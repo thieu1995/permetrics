@@ -28,27 +28,34 @@ def calculate_squared_log_error(y_true, y_pred):
     return (log_true - log_pred) ** 2
 
 
-def calculate_nse(y_true, y_pred):
-    return 1 - np.sum((y_true - y_pred) ** 2, axis=0) / np.sum((y_true - np.mean(y_true, axis=0)) ** 2, axis=0)
+def calculate_explained_variance(y_true, y_pred):
+    return 1 - divide(np.var(y_true - y_pred, axis=0), np.var(y_true, axis=0))
+
+
+def calculate_nse(y_true, y_pred, adjustment=1.0):
+    residuals = np.sum((y_true - y_pred) ** 2, axis=0)
+    total = np.sum((y_true - np.mean(y_true, axis=0)) ** 2, axis=0)
+    return 1 - divide(adjustment * residuals, total)
 
 
 def calculate_wi(y_true, y_pred):
     m1 = np.mean(y_true, axis=0)
-    return 1 - np.sum((y_pred - y_true) ** 2, axis=0) / np.sum((np.abs(y_pred - m1) + np.abs(y_true - m1)) ** 2, axis=0)
+    denominator = np.sum((np.abs(y_pred - m1) + np.abs(y_true - m1)) ** 2, axis=0)
+    return 1 - divide(np.sum((y_pred - y_true) ** 2, axis=0), denominator)
 
 
 def calculate_pcc(y_true, y_pred):
     m1, m2 = np.mean(y_true, axis=0), np.mean(y_pred, axis=0)
     numerator = np.sum((y_true - m1) * (y_pred - m2), axis=0)
     denominator = np.sqrt(np.sum((y_true - m1) ** 2, axis=0)) * np.sqrt(np.sum((y_pred - m2) ** 2, axis=0))
-    return numerator / denominator
+    return divide(numerator, denominator)
 
 
 def calculate_absolute_pcc(y_true, y_pred):
     m1, m2 = np.mean(y_true, axis=0), np.mean(y_pred, axis=0)
     numerator = np.sum(np.abs(y_true - m1) * np.abs(y_pred - m2), axis=0)
     denominator = np.sqrt(np.sum((y_true - m1) ** 2, axis=0)) * np.sqrt(np.sum((y_pred - m2) ** 2, axis=0))
-    return numerator / denominator
+    return divide(numerator, denominator)
 
 
 def calculate_entropy(y_true, y_pred):
@@ -66,10 +73,7 @@ def calculate_kld(y_true, y_pred):
 
 
 def calculate_ec(y_true, y_pred):
-    m1 = np.mean(y_true, axis=0)
-    numerator = np.sum((y_true - y_pred)**2, axis=0)
-    denominator = np.sum((y_true - m1) ** 2, axis=0)
-    return 1.0 - numerator / denominator
+    return calculate_nse(y_true, y_pred)
 
 
 def calculate_mse(y_true, y_pred):
