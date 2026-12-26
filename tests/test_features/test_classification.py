@@ -531,7 +531,7 @@ def clf_data_zoo():
     zoo.append((ClassificationMetric(["X", "Y", "Z"], ["X", "Y", "Z"]), False))
 
     # 9. Edge: All Wrong (0%)
-    zoo.append((ClassificationMetric([1, 1, 1], [0, 0, 0]), True))
+    zoo.append((ClassificationMetric([1, 1, 0], [0, 0, 1]), True))
 
     # 10. Edge: Blind Model (Extremely Imbalanced - The model never guessed class 2.)
     zoo.append((ClassificationMetric([0, 1, 2, 2], [0, 1, 1, 1]), False))
@@ -587,6 +587,28 @@ SINGLE_LABEL_METRICS = [
     "JSI",
     "GMS",
 ]
+
+
+def test_predicted_only_class_has_zero_support():
+    cm = ClassificationMetric([1, 1, 1], [0, 0, 0])
+    with pytest.warns(UserWarning, match=r"y_pred contains classes \[0\] not present in y_true"):
+        matrix, labels, support = cm.CM()
+    assert support == {0: 0, 1: 3}
+    assert matrix[labels[1], labels[0]] == 3
+    with pytest.warns(UserWarning, match="zero-support classes"):
+        assert cm.AS() == 0.0
+
+
+@pytest.mark.parametrize("metric_alias", SINGLE_LABEL_METRICS)
+@pytest.mark.parametrize("average", [None, "macro", "micro", "weighted", "binary"])
+def test_predicted_only_class_warning(metric_alias, average):
+    cm = ClassificationMetric([1, 1, 1], [0, 0, 0])
+    with pytest.warns(UserWarning, match="zero-support classes"):
+        result = getattr(cm, metric_alias)(average=average, pos_label=0)
+    if average is None:
+        assert set(result) == {0, 1}
+    else:
+        assert np.isfinite(result)
 
 
 @pytest.mark.parametrize("metric_alias", SINGLE_LABEL_METRICS)
