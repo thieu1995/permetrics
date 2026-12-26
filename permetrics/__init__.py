@@ -68,3 +68,6 @@ from .distribution import DistributionMetric
 from .feature_selection import FeatureSelectionMetric
 from .recommendation import RecommendationMetric
 from .object_detection import ObjectDetectionMetric
+from .survival_analysis import SurvivalAnalysisMetric
+from .fairness import FairnessMetric
+from .calibration import CalibrationMetric
