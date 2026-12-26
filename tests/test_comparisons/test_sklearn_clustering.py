@@ -133,3 +133,8 @@ def test_homogeneity_with_different_numbers_of_clusters(y, pred):
     assert cm.HS() == pytest.approx(homogeneity_score(y, pred))
     assert cm.CS() == pytest.approx(completeness_score(y, pred))
     assert cm.VMS() == pytest.approx(v_measure_score(y, pred))
+
+
+def test_entropy_score_weights_clusters_by_size():
+    # Cluster 0 holds 4 of 6 samples with entropy 1 bit, cluster 1 is pure.
+    assert ClusteringMetric([0, 0, 1, 1, 2, 2], [0, 0, 0, 0, 1, 1]).EnS() == pytest.approx(4 / 6)
