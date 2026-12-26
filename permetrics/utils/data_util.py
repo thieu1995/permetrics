@@ -457,3 +457,20 @@ def format_internal_clustering_data(y_pred):
     le = LabelEncoder()
     labels = le.fit_transform(yp)
     return labels, le
+
+
+def reduce_rows(values, multi_output):
+    """Reduce independent row scores, skipping zero-weight rows even for infinite scores."""
+    values = np.asarray(values, dtype=float)
+    if isinstance(multi_output, str):
+        if multi_output == "raw_values":
+            return float(values[0]) if values.size == 1 else values
+        if multi_output == "uniform_average":
+            return float(values.mean())
+        raise ValueError("multi_output must be 'raw_values', 'uniform_average' or row weights.")
+    weights = np.asarray(multi_output)
+    if (weights.shape != values.shape or weights.dtype.kind not in "iuf" or not np.isfinite(weights).all()
+            or np.any(weights < 0) or not np.any(weights > 0)):
+        raise ValueError("Provide one nonnegative finite weight per row with positive total weight.")
+    active = weights > 0
+    return float(np.average(values[active], weights=weights[active] / weights.max()))
