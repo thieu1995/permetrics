@@ -3,10 +3,28 @@
 import numpy as np
 import pytest
 
+import permetrics
 from permetrics import (
     RecommendationMetric, ObjectDetectionMetric, SurvivalAnalysisMetric, FairnessMetric,
     CalibrationMetric, ImageQualityMetric, TextGenerationMetric, SignalMetric, ReinforcementMetric,
 )
+
+
+def test_public_evaluator_registry():
+    for name in permetrics.__all__:
+        evaluator = getattr(permetrics, name)
+        if not isinstance(evaluator, type):
+            continue
+        assert issubclass(evaluator, permetrics.Evaluator)
+        for key in evaluator.get_support("all", verbose=False):
+            assert callable(getattr(evaluator, key)), (name, key)
+
+
+def test_hyphenated_roc_auc_alias():
+    evaluator = permetrics.ClassificationMetric([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
+    assert evaluator.get_metric_by_name("ROC-AUC") == {"ROC-AUC": 0.75}
+    assert evaluator.get_metrics_by_list_names(["ROC-AUC", "AUC"]) == {"ROC-AUC": 0.75, "AUC": 0.75}
+    assert evaluator.get_metrics_by_dict({"ROC-AUC": {}}) == {"ROC-AUC": evaluator.ROC()}
 
 
 def recommendation_example():

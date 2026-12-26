@@ -161,8 +161,6 @@ class ClassificationMetric(Evaluator):
 
     def __init__(self, y_true=None, y_pred=None, **kwargs):
         super().__init__(y_true, y_pred, **kwargs)
-        if kwargs is None: kwargs = {}
-        self.set_keyword_arguments(kwargs)
         self.binary = True
         self.representor = "number"     # "number" or "string"
         self.le = None  # LabelEncoder
@@ -266,7 +264,7 @@ class ClassificationMetric(Evaluator):
         if average == "binary":
             if len(unique_classes) > 2:
                 raise ValueError(f"Target is multiclass ({len(unique_classes)} classes) but average='binary'. "
-                    "Please choose another average setting, one of [None, 'micro', 'macro', 'weighted'].")
+                                 "Please choose another average setting, one of [None, 'micro', 'macro', 'weighted'].")
             if len(unique_classes) > 1 and pos_label not in unique_classes:
                 raise ValueError(f"pos_label={pos_label} is not a valid label. Unique labels are {unique_classes}")
 
@@ -748,7 +746,7 @@ class ClassificationMetric(Evaluator):
         if binary or len(np.unique(y_true)) == 2:
             if y_score.ndim == 2:
                 if y_score.shape[1] == 2:
-                    y_score = y_score[:, 1]  #  probability of class Positive
+                    y_score = y_score[:, 1]  # Probability of the positive class
                 elif y_score.shape[1] == 1:
                     y_score = y_score.ravel()
                 else:
@@ -877,7 +875,6 @@ class ClassificationMetric(Evaluator):
         ratio = np.where(y_t > 0, y_t / y_p, 1.0)
         return float(np.mean(np.sum(y_t * np.log(ratio), axis=1)))
 
-
     CM = confusion_matrix
     PS = precision_score
     NPV = negative_predictive_value
@@ -905,3 +902,7 @@ class ClassificationMetric(Evaluator):
     KLDL = kullback_leibler_divergence_loss
     BSL = brier_score_loss
     CEL = crossentropy_loss
+
+
+# The historical registry key contains a hyphen and is used by name-based dispatch.
+setattr(ClassificationMetric, "ROC-AUC", ClassificationMetric.roc_auc_score)

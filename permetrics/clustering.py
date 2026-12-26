@@ -102,8 +102,6 @@ class ClusteringMetric(Evaluator):
 
     def __init__(self, y_true=None, y_pred=None, X=None, force_finite=True, finite_value=None, **kwargs):
         super().__init__(y_true, y_pred, **kwargs)
-        if kwargs is None: kwargs = {}
-        self.set_keyword_arguments(kwargs)
         self.X = X
         self.le = None
         self.force_finite = force_finite
@@ -755,7 +753,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_fowlkes_mallows_score(y_true, y_pred, force_finite, finite_value)
 
-    def homogeneity_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.,**kwargs):
+    def homogeneity_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
         """
         Computes the Homogeneity Score
 
@@ -775,7 +773,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_homogeneity_score(y_true, y_pred, force_finite, finite_value)
 
-    def completeness_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.,**kwargs):
+    def completeness_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
         """
         Computes the Completeness Score
 
@@ -1100,7 +1098,6 @@ class ClusteringMetric(Evaluator):
         """
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_gplus_score(y_true, y_pred, force_finite, finite_value)
-
 
     BHI = ball_hall_index
     CHI = calinski_harabasz_index

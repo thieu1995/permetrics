@@ -96,8 +96,6 @@ class RegressionMetric(Evaluator):
 
     def __init__(self, y_true=None, y_pred=None, **kwargs):
         super().__init__(y_true, y_pred, **kwargs)
-        if kwargs is None: kwargs = {}
-        self.set_keyword_arguments(kwargs)
 
     @staticmethod
     def get_support(name=None, verbose=True):
@@ -401,7 +399,7 @@ class RegressionMetric(Evaluator):
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
 
     def _symmetric_mean_absolute_percentage_error(self, y_true=None, y_pred=None, version="simplified", percentage=False,
-                                                 multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
+                                                  multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
         """
         Symmetric Mean Absolute Percentage Error (SMAPE).
 
@@ -445,7 +443,7 @@ class RegressionMetric(Evaluator):
         References: Forecasting, Long-Range. "From Crystal Ball to Computer." Scott Armstrong Robert J. Genetski (1978).
         """
         return self._symmetric_mean_absolute_percentage_error(y_true, y_pred, version="original", percentage=True,
-                                        multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
+                                                              multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
 
     def symmetric_mean_absolute_percentage_error_np(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=2., **kwargs):
         """
@@ -454,7 +452,7 @@ class RegressionMetric(Evaluator):
         References: Forecasting, Long-Range. "From Crystal Ball to Computer." Scott Armstrong Robert J. Genetski (1978).
         """
         return self._symmetric_mean_absolute_percentage_error(y_true, y_pred, version="original", percentage=False,
-                                        multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
+                                                              multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
 
     def symmetric_mean_absolute_percentage_error_simplified(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
         """
@@ -463,7 +461,7 @@ class RegressionMetric(Evaluator):
         References: Makridakis, Spyros. "Accuracy measures: theoretical and practical concerns." International journal of forecasting 9.4 (1993): 527-529.
         """
         return self._symmetric_mean_absolute_percentage_error(y_true, y_pred, version="simplified", percentage=False,
-                                        multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
+                                                              multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
 
     def symmetric_mean_absolute_percentage_error_simplified_p(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=100., **kwargs):
         """
@@ -472,7 +470,7 @@ class RegressionMetric(Evaluator):
         References: Makridakis, Spyros. "Accuracy measures: theoretical and practical concerns." International journal of forecasting 9.4 (1993): 527-529.
         """
         return self._symmetric_mean_absolute_percentage_error(y_true, y_pred, version="simplified", percentage=True,
-                                        multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
+                                                              multi_output=multi_output, force_finite=force_finite, finite_value=finite_value)
 
     def mean_arctangent_absolute_percentage_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
         """
@@ -754,7 +752,7 @@ class RegressionMetric(Evaluator):
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         r = ru.calculate_pcc(y_true, y_pred)
         d = ru.calculate_wi(y_true, y_pred)
-        result = r*d
+        result = r * d
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def deviation_of_runoff_volume(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=10., **kwargs):
@@ -1240,7 +1238,8 @@ class RegressionMetric(Evaluator):
         References
         ~~~~~~~~~~
 
-        + Frees, Edward W., Glenn Meyers, and A. David Cummings. "Summarizing insurance scores using a Gini index." Journal of the American Statistical Association 106.495 (2011): 1085-1098.
+        + Frees, Edward W., Glenn Meyers, and A. David Cummings. "Summarizing insurance scores using a Gini index."
+          Journal of the American Statistical Association 106.495 (2011): 1085-1098.
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
 
@@ -1294,7 +1293,7 @@ class RegressionMetric(Evaluator):
             result = _gini_of_1d_error(abs_residuals)
         else:
             result = np.array([_gini_of_1d_error(abs_residuals[:, i]) for i in range(n_out)])
-        return self.get_output_result(result,n_out, multi_output, force_finite, finite_value=finite_value)
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def single_relative_error(self, y_true=None, y_pred=None, **kwargs):
         """

@@ -21,7 +21,6 @@ class Evaluator:
             y_true (tuple, list, np.ndarray): The ground truth values
             y_pred (tuple, list, np.ndarray): The prediction values
         """
-        if kwargs is None: kwargs = {}
         self.set_keyword_arguments(kwargs)
         self.y_true = y_true
         self.y_pred = y_pred

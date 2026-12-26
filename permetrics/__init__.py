@@ -75,3 +75,19 @@ from .image_quality import ImageQualityMetric
 from .text_generation import TextGenerationMetric
 from .signal import SignalMetric
 from .reinforcement import ReinforcementMetric
+
+__all__ = [
+    "Evaluator", "ClassificationMetric", "RegressionMetric", "ClusteringMetric",
+    "RankingMetric", "MultiLabelMetric", "ForecastingMetric", "AnomalyDetectionMetric",
+    "DimensionalityReductionMetric", "AssociationRuleMetric", "SegmentationMetric",
+    "DistributionMetric", "FeatureSelectionMetric", "RecommendationMetric",
+    "ObjectDetectionMetric", "SurvivalAnalysisMetric", "FairnessMetric",
+    "CalibrationMetric", "ImageQualityMetric", "TextGenerationMetric", "SignalMetric",
+    "ReinforcementMetric",
+    # Keep the submodules previously available through wildcard imports.
+    "evaluator", "utils", "classification", "regression", "clustering", "ranking",
+    "multilabel", "forecasting", "anomaly_detection", "dimensionality_reduction",
+    "association_rule", "segmentation", "distribution", "feature_selection",
+    "recommendation", "object_detection", "survival_analysis", "fairness",
+    "calibration", "image_quality", "text_generation", "signal", "reinforcement",
+]

@@ -259,32 +259,6 @@ def calculate_banfeld_raftery_index(X=None, y_pred=None, force_finite=True, fini
 
 
 def calculate_davies_bouldin_index(X=None, y_pred=None, force_finite=True, finite_value=1e10):
-    clusters_dict, cluster_sizes_dict = compute_clusters(y_pred)
-    centers, _ = compute_barycenters(X, y_pred)
-    n_clusters = len(clusters_dict)
-    if n_clusters == 1:
-        if force_finite:
-            return finite_value
-        else:
-            raise ValueError("The Davies-Bouldin index is undefined when y_pred has only 1 cluster.")
-    # Calculate delta for each cluster
-    delta = {}
-    for k in range(n_clusters):
-        X_k = X[clusters_dict[k]]
-        delta[k] = np.mean(np.linalg.norm(X_k - centers[k], axis=1))
-    # Calculate the Davies-Bouldin index
-    cc = 0.0
-    for kdx in range(n_clusters):
-        list_dist = []
-        for jdx in range(n_clusters):
-            if jdx != kdx:
-                m = (delta[kdx] + delta[jdx]) / np.linalg.norm(centers[kdx] - centers[jdx])
-                list_dist.append(m)
-        cc += np.max(list_dist)
-    return cc / n_clusters
-
-
-def calculate_davies_bouldin_index(X=None, y_pred=None, force_finite=True, finite_value=1e10):
     unique_labels = np.unique(y_pred)
     n_clusters = len(unique_labels)
 
@@ -320,6 +294,7 @@ def calculate_davies_bouldin_index(X=None, y_pred=None, force_finite=True, finit
             return float(finite_value)
         raise ValueError("DBI calculation resulted in NaN/Inf.")
     return float(res)
+
 
 def calculate_det_ratio_index(X=None, y_pred=None, force_finite=True, finite_value=-1e10):
     clusters_dict, cluster_sizes_dict = compute_clusters(y_pred)
@@ -1106,7 +1081,7 @@ def compute_nd_splus_sminus_t(y_true, y_pred):
     nd = n * (n - 1) // 2  # Total pairs
     contingency = compute_contingency_matrix(y_true, y_pred)
 
-    a = int(sum_comb(contingency)) # Same True, Same Pred (it is t)
+    a = int(sum_comb(contingency))  # Same True, Same Pred (it is t)
     sum_rows = np.ravel(contingency.sum(axis=1))
     sum_cols = np.ravel(contingency.sum(axis=0))
 
