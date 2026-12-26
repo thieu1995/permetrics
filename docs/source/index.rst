@@ -31,7 +31,7 @@ PerMetrics documentation
    :target: https://img.shields.io/github/release-date/thieu1995/permetrics.svg
 
 .. image:: https://readthedocs.org/projects/permetrics/badge/?version=latest
-   :target: https://permetrics.readthedocs.io/en/latest/?badge=latest
+   :target: https://permetrics.readthedocs.io/latest/
 
 .. image:: https://img.shields.io/badge/Chat-on%20Telegram-blue
    :target: https://t.me/+fRVCJGuGJg1mNDg1
@@ -64,7 +64,7 @@ signal reconstructions and reinforcement learning policies.
   21 association rules, 19 segmentation, 21 distribution, 21 feature selection,
   17 recommendation, 15 object detection, 10 survival analysis, 18 fairness,
   13 calibration, 14 image quality, 14 text generation, 21 signal and 22 reinforcement learning)
-* **Documentation:** https://permetrics.readthedocs.io/en/latest/
+* **Documentation:** https://permetrics.readthedocs.io/latest/
 * **Python versions:** 3.8 or later
 * **Dependencies:** NumPy 1.24.4 or later and SciPy 1.10.1 or later
 

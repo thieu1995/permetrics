@@ -16,7 +16,7 @@ alt="PERMETRICS"/>
 [![Downloads](https://static.pepy.tech/badge/permetrics)](https://pepy.tech/project/permetrics)
 [![Tests & Publishes to PyPI](https://github.com/thieu1995/permetrics/actions/workflows/publish-package.yml/badge.svg)](https://github.com/thieu1995/permetrics/actions/workflows/publish-package.yml)
 ![GitHub Release Date](https://img.shields.io/github/release-date/thieu1995/permetrics.svg)
-[![Documentation Status](https://readthedocs.org/projects/permetrics/badge/?version=latest)](https://permetrics.readthedocs.io/en/latest/?badge=latest)
+[![Documentation Status](https://readthedocs.org/projects/permetrics/badge/?version=latest)](https://permetrics.readthedocs.io/latest/)
 [![Chat](https://img.shields.io/badge/Chat-on%20Telegram-blue)](https://t.me/+fRVCJGuGJg1mNDg1)
 [![DOI](https://zenodo.org/badge/280617738.svg)](https://zenodo.org/badge/latestdoi/280617738)
 [![JOSS](https://joss.theoj.org/papers/10.21105/joss.06143/status.svg)](https://doi.org/10.21105/joss.06143)
