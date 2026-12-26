@@ -16,7 +16,7 @@ from sklearn.metrics import (
     mean_absolute_percentage_error,
     mean_pinball_loss,
     d2_pinball_score,
-    root_mean_squared_log_error,
+    mean_squared_log_error,
 )
 
 from permetrics import RegressionMetric
@@ -101,7 +101,7 @@ def test_rmsle_multi_output():
     y = [[0, 4], [1, 3], [3, 5]]
     pred = [[0.5, 7], [1, 0], [4, 1]]
     rm = RegressionMetric(y, pred)
-    expected = root_mean_squared_log_error(y, pred, multioutput="raw_values")
+    expected = np.sqrt(mean_squared_log_error(y, pred, multioutput="raw_values"))
     np.testing.assert_allclose(rm.RMSLE(), expected)
     assert rm.RMSLE(multi_output=None) == pytest.approx(np.mean(expected))
 

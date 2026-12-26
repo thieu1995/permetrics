@@ -2,7 +2,15 @@
 
 import numpy as np
 import pytest
-from sklearn.metrics import mean_absolute_error, mean_pinball_loss, root_mean_squared_error
+from sklearn.metrics import mean_absolute_error, mean_pinball_loss
+
+try:
+    from sklearn.metrics import root_mean_squared_error
+except ImportError:  # scikit-learn 1.3 on Python 3.8
+    from functools import partial
+    from sklearn.metrics import mean_squared_error
+
+    root_mean_squared_error = partial(mean_squared_error, squared=False)
 
 from permetrics import ForecastingMetric
 

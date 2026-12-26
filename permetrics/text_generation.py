@@ -112,7 +112,7 @@ class TextGenerationMetric(Evaluator):
         seen = set()
         for hyp in self._predictions(y_pred):
             grams = tg.ngrams(hyp, n)
-            counts += grams.total()
+            counts += sum(grams.values())
             seen.update(grams)
         return len(seen) / counts if counts else 0.0
 

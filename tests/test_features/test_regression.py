@@ -51,7 +51,8 @@ EDGE_CASES = [
 ]
 
 
-@pytest.fixture(params=EDGE_CASES, scope="module")
+# Function scope also avoids comparing different-shaped arrays in pytest 8 fixture caches.
+@pytest.fixture(params=EDGE_CASES)
 def rm_data(request):
     """
     This fixture will automatically run through ALL the edge cases defined above.

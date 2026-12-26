@@ -1,6 +1,7 @@
 """Array validation and point, event and range calculations for anomaly detection."""
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy.ndimage import distance_transform_edt, minimum_filter1d
 
 from permetrics.utils.multilabel_util import safe_ratio, score_counts
@@ -90,11 +91,11 @@ def score_groups(scores, higher_is_anomaly):
 
 def _roc_area(tpr, fpr, limit):
     if limit == 1:
-        return np.trapezoid(tpr, fpr)
+        return trapezoid(tpr, fpr)
     # Interpolate at the FPR budget, then apply McClish's standardization.
     stop = np.searchsorted(fpr, limit, side="right")
     height = np.interp(limit, fpr[stop - 1:stop + 1], tpr[stop - 1:stop + 1])
-    area = np.trapezoid(np.r_[tpr[:stop], height], np.r_[fpr[:stop], limit])
+    area = trapezoid(np.r_[tpr[:stop], height], np.r_[fpr[:stop], limit])
     chance = 0.5 * limit ** 2
     return 0.5 * (1 + (area - chance) / (limit - chance))
 
@@ -118,7 +119,7 @@ def curve_score(target, scores, metric, higher_is_anomaly, fallback, max_fpr=1):
     if metric == "APS":
         return np.dot(np.diff(recall), precision)
     if metric == "PRAUC":
-        return np.trapezoid(np.r_[1, precision], recall)
+        return trapezoid(np.r_[1, precision], recall)
     if tp[-1] == len(target):
         return fallback
     fpr = np.r_[0, (alerts - tp) / (len(target) - tp[-1])]
@@ -263,8 +264,8 @@ def _buffer_areas(target, ranks, counts, starts, ends, distance, radius):
     fp = np.cumsum(np.bincount(ranks, weights=1.0 - labels))
     recall = np.minimum(tp / positive_mass, 1) * existence
     fpr = np.minimum(fp / (len(target) - positive_mass), 1)
-    roc = np.trapezoid(np.r_[0, recall, 1], np.r_[0, fpr, 1])
-    pr = np.trapezoid(np.r_[1, tp / counts], np.r_[0, recall])
+    roc = trapezoid(np.r_[0, recall, 1], np.r_[0, fpr, 1])
+    pr = trapezoid(np.r_[1, tp / counts], np.r_[0, recall])
     return roc, pr
 
 

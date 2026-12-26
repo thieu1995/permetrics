@@ -81,7 +81,8 @@ def local_similarity(x, y, peak, win_size, gaussian_weights, sigma, use_sample_c
 
     def smooth(a):
         if gaussian_weights:
-            return gaussian_filter(a, sigma=sigma, radius=radius, axes=(0, 1))
+            # A zero sigma on the channel axis keeps the bands independent on SciPy 1.10+.
+            return gaussian_filter(a, sigma=(sigma, sigma, 0), radius=radius)
         return uniform_filter(a, size=(win_size, win_size, 1))
 
     a, b = smooth(x), smooth(y)

@@ -1,6 +1,7 @@
 """Right-censored observations, Kaplan-Meier weights and risk comparisons."""
 
 import numpy as np
+from scipy.integrate import trapezoid
 
 
 def vector(values, name):
@@ -115,5 +116,5 @@ def summarize(scores, grid, integrate):
     if integrate:
         if len(grid) < 2:
             raise ValueError("Integration requires at least two horizons.")
-        return float(np.trapezoid(scores, grid) / (grid[-1] - grid[0]))
+        return float(trapezoid(scores, grid) / (grid[-1] - grid[0]))
     return float(scores[0]) if len(grid) == 1 else np.asarray(scores)

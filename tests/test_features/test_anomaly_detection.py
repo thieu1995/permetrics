@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from permetrics import AnomalyDetectionMetric, Evaluator
 from permetrics.utils.anomaly_detection_util import event_bounds
@@ -200,8 +201,8 @@ def _direct_buffer_areas(target, scores, width):
         recall.append(min(1, tp / positives) * fraction)
         fpr.append((pred.sum() - tp) / (len(target) - positives))
         precision.append(tp / pred.sum())
-    roc = np.trapezoid(recall + [1], fpr + [1])
-    return roc, np.trapezoid(precision, recall)
+    roc = trapezoid(recall + [1], fpr + [1])
+    return roc, trapezoid(precision, recall)
 
 
 @pytest.mark.parametrize("size", [0, 1, 2, 3, 4, 7, 24])

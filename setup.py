@@ -7,6 +7,7 @@
 import setuptools
 import os
 import re
+import sys
 
 
 def get_version():
@@ -68,7 +69,8 @@ setuptools.setup(
     },
     packages=setuptools.find_packages(exclude=['tests*', 'examples*']),
     include_package_data=True,
-    license_expression="GPL-3.0-only",
+    # Python 3.8's last setuptools predates the PEP 639 license_expression keyword.
+    **({"license": "GPL-3.0-only"} if sys.version_info < (3, 9) else {"license_expression": "GPL-3.0-only"}),
     license_files=["LICENSE"],
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -78,6 +80,9 @@ setuptools.setup(
         "Intended Audience :: Science/Research",
         "Natural Language :: English",
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
@@ -94,9 +99,9 @@ setuptools.setup(
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Utilities",
     ],
-    install_requires=["numpy>=2.2.2", "scipy>=1.13.0"],
+    install_requires=["numpy>=1.24.4", "scipy>=1.10.1"],
     extras_require={
-        "dev": ["pytest>=9.0.3", "pytest-cov>=4.1.0", "flake8>=6.0.0", "scikit-learn>=1.5.0"],
+        "dev": ["pytest>=8.3.5", "pytest-cov>=5.0", "flake8>=6.0.0", "scikit-learn>=1.3.2"],
     },
-    python_requires='>=3.11',
+    python_requires='>=3.8',
 )

@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 from scipy.stats import kendalltau, rankdata
@@ -16,7 +17,7 @@ class RankedQuery:
     grades: np.ndarray
     scores: np.ndarray
     pool: np.ndarray
-    judged: np.ndarray | None = None
+    judged: Optional[np.ndarray] = None
 
 
 def _rows(data, name):

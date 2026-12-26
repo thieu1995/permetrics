@@ -77,8 +77,8 @@ def bleu(refs, hypotheses, max_order, smooth, effective_order):
             maximum = Counter()
             for row in rows:
                 maximum |= ngrams(row, n)
-            hits += (predicted & maximum).total()
-            total += predicted.total()
+            hits += sum((predicted & maximum).values())
+            total += sum(predicted.values())
         if total == 0 and effective_order:
             break
         if not total or (not hits and (smooth == "none" or n == 1)):
@@ -115,7 +115,7 @@ def rouge(ref, hyp, n, measure):
     else:
         check_order(n)
         x, y = ngrams(ref, n), ngrams(hyp, n)
-        hits, a, b = (x & y).total(), x.total(), y.total()
+        hits, a, b = sum((x & y).values()), sum(x.values()), sum(y.values())
     if measure == "precision":
         return hits / b if b else 0.0
     if measure == "recall":
@@ -163,6 +163,6 @@ def chrf(refs, hypotheses, max_order, beta, whitespace):
     for rows, hyp in zip(refs, hypotheses):
         predicted = tables(hyp)
         # As in SacreBLEU, skip hypothesis counts for orders unavailable in this reference.
-        options = (np.array([(p.total() if r else 0, r.total(), (p & r).total()) for p, r in zip(predicted, tables(row))]) for row in rows)
+        options = (np.array([(sum(p.values()) if r else 0, sum(r.values()), sum((p & r).values())) for p, r in zip(predicted, tables(row))]) for row in rows)
         counts += max(options, key=lambda a: _chrf(a, beta))
     return _chrf(counts, beta)
