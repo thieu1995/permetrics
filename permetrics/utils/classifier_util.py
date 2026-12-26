@@ -185,6 +185,78 @@ def calculate_class_support(y_true):
     return counts
 
 
+def calculate_balanced_accuracy_score(y_true, y_pred, adjusted=False):
+    """Compute mean recall over classes represented in the ground truth."""
+    if len(y_true) == 0:
+        raise ValueError("Balanced accuracy requires at least one sample.")
+    _, groups, counts = np.unique(y_true, return_inverse=True, return_counts=True)
+    correct = np.bincount(groups[y_true == y_pred], minlength=counts.size)
+    score = float(np.mean(correct / counts))
+    if not adjusted:
+        return score
+    if counts.size == 1:
+        raise ValueError("Adjusted balanced accuracy requires at least two true classes.")
+    chance = 1.0 / counts.size
+    return (score - chance) / (1 - chance)
+
+
+def _threshold_counts(y_true, y_score):
+    """Count positives and total predictions after each group of tied scores."""
+    order = np.argsort(y_score, kind="stable")[::-1]
+    scores = y_score[order]
+    ends = np.flatnonzero(np.r_[scores[:-1] != scores[1:], True])
+    return np.cumsum(y_true[order])[ends], ends + 1, scores[ends]
+
+
+def calculate_average_precision_score(y_true, y_score):
+    """Non-interpolated average precision for one positive class."""
+    positives, totals, _ = _threshold_counts(y_true, y_score)
+    if positives[-1] == 0:
+        return 0.0
+    recall_steps = np.diff(positives, prepend=0) / positives[-1]
+    return float(np.dot(recall_steps, positives / totals))
+
+
+def calculate_top_k_accuracy_score(y_true, scores, k, normalize):
+    """Count samples whose correct class is among the k highest scores."""
+    n_classes = 2 if scores.ndim == 1 else scores.shape[1]
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or not 1 <= k <= n_classes:
+        raise ValueError("k must be an integer between 1 and the number of classes.")
+    if k == n_classes:
+        return 1.0 if normalize else len(y_true)
+    if scores.ndim == 1:
+        threshold = 0.5 if np.all((scores >= 0) & (scores <= 1)) else 0.0
+        hits = (scores > threshold) == y_true
+    else:
+        # Count higher-ranked classes without sorting. Larger column indices win ties.
+        actual = scores[np.arange(len(y_true)), y_true, None]
+        higher = scores > actual
+        higher |= (scores == actual) & (np.arange(n_classes) > y_true[:, None])
+        hits = higher.sum(axis=1) < k
+    return float(np.mean(hits)) if normalize else int(hits.sum())
+
+
+def calculate_calibration_error(y_true, probabilities, n_bins, maximum=False):
+    """Confidence calibration with equal-width, right-closed bins (Guo et al., 2017)."""
+    if isinstance(n_bins, bool) or not isinstance(n_bins, (int, np.integer)) or n_bins < 1:
+        raise ValueError("n_bins must be a positive integer.")
+    if np.any((probabilities < 0) | (probabilities > 1)):
+        raise ValueError("Probabilities must lie in [0, 1].")
+    if probabilities.ndim == 1:
+        probabilities = np.column_stack((1 - probabilities, probabilities))
+    elif not np.allclose(probabilities.sum(axis=1), 1.0, rtol=1e-6, atol=1e-8):
+        raise ValueError("Each row of probabilities must sum to 1.")
+    predicted = probabilities.argmax(axis=1)
+    confidence = probabilities[np.arange(len(y_true)), predicted]
+    # Compare against the actual edge so that rounding (e.g. 0.55 * 100)
+    # cannot move an exact boundary into the next bin.
+    lower = np.floor(confidence * n_bins)
+    bin_ids = lower + (confidence > lower / n_bins)
+    _, bins, counts = np.unique(bin_ids, return_inverse=True, return_counts=True)
+    gaps = np.abs(np.bincount(bins, weights=(predicted == y_true) - confidence))
+    return float(np.max(gaps / counts) if maximum else gaps.sum() / len(y_true))
+
+
 def calculate_roc_curve(y_true, y_score):
     """
     Compute the Receiver Operating Characteristic (ROC) curve.
@@ -206,19 +278,12 @@ def calculate_roc_curve(y_true, y_score):
         - This function assumes `y_true` contains binary labels (0 and 1).
         - If only one class is present in `y_true`, the ROC curve is not defined.
     """
-    desc_idx = np.argsort(y_score, kind="mergesort")[::-1]
-    y_score = y_score[desc_idx]
-    y_true = y_true[desc_idx]
-
-    distinct_idx = np.where(np.diff(y_score))[0]
-    threshold_idxs = np.r_[distinct_idx, len(y_true) - 1]
-
-    tps = np.cumsum(y_true)[threshold_idxs]
-    fps = (1 + threshold_idxs) - tps
+    tps, totals, thresholds = _threshold_counts(y_true, y_score)
+    fps = totals - tps
 
     tps = np.r_[0, tps]
     fps = np.r_[0, fps]
-    thresholds = np.r_[y_score[0] + 1, y_score[threshold_idxs]]
+    thresholds = np.r_[thresholds[0] + 1, thresholds]
 
     if tps[-1] == 0 or fps[-1] == 0:
         return np.zeros_like(thresholds), np.zeros_like(thresholds), thresholds

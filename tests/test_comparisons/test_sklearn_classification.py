@@ -8,6 +8,9 @@ import numpy as np
 import pytest
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
+    balanced_accuracy_score,
+    top_k_accuracy_score,
     f1_score,
     fbeta_score,
     precision_score,
@@ -121,3 +124,39 @@ def test_RS(data):
     res11 = cm1.RS(average="macro")
     res12 = recall_score(y_true1, y_pred1, average="macro")
     assert is_close_enough(res11, res12)
+
+
+@pytest.mark.parametrize("adjusted", [True, False])
+def test_balanced_accuracy(adjusted):
+    target = ["b", "b", "b", "a", "c", "c"]
+    pred = ["a", "b", "b", "b", "c", "a"]
+    expected = balanced_accuracy_score(target, pred, adjusted=adjusted)
+    assert ClassificationMetric(target, pred).BAS(adjusted=adjusted) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("scores", [[0.7, 0.9, 0.9, 0.1, 0.3], [3, 1, 1, 3, -1], [1] * 5])
+def test_average_precision_tied_scores(scores):
+    y = ["cat", "dog", "cat", "dog", "cat"]
+    expected = average_precision_score(y, scores, pos_label="cat")
+    assert ClassificationMetric(y, scores).APS(pos_label="cat") == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("average", ["macro", "weighted", "micro", None])
+def test_multiclass_average_precision(average):
+    y = np.array([0, 0, 0, 1, 2, 1])
+    scores = np.array([[4, 1, 2], [1, 3, 1], [1, 1, 0], [1, 2, 0], [3, 0, 3], [1, 3, 4]])
+    indicators = np.eye(3)[y]
+    expected = average_precision_score(indicators, scores, average=average)
+    result = ClassificationMetric(indicators, scores).APS(average=average)
+    if average is None:
+        result = [result[c] for c in range(3)]
+    np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize("k", [1, 2])
+@pytest.mark.parametrize("normalize", [True, False])
+def test_top_k_accuracy_with_ties(k, normalize):
+    target = [0, 0, 2, 1, 2]
+    scores = [[5, 5, 5], [1, 1, 0], [0, 3, 4], [4, 1, 2], [2, 2, 2]]
+    expected = top_k_accuracy_score(target, scores, k=k, normalize=normalize)
+    assert ClassificationMetric(target, scores).TKAS(k=k, normalize=normalize) == expected

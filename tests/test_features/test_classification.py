@@ -701,3 +701,89 @@ def test_strict_boundary_exceptions():
     # 4. Calling a metric that doesn't exist.
     with pytest.raises(ValueError, match="doesn't support metric named"):
         ClassificationMetric.get_support("NON_EXISTENT_METRIC")
+
+
+def test_balanced_accuracy_ignores_zero_support_classes():
+    cm = ClassificationMetric([1, 1, 1], [1, 1, 0])
+    with pytest.warns(UserWarning, match="zero-support"):
+        assert cm.BAS() == pytest.approx(2 / 3)
+    with pytest.raises(ValueError, match="two true classes"):
+        cm.BAS([1, 1], [1, 1], adjusted=True)
+    with pytest.raises(ValueError, match="sample"):
+        cm.BAS([], [])
+
+
+def test_calibration_right_closed_bins_and_empty_bins():
+    # The first bin has two correct predictions at confidence .75.
+    # The other occupied bin has one incorrect prediction at confidence 1.
+    cm = ClassificationMetric([0, 1, 0], [0.25, 0.75, 1.0])
+    assert cm.ECE(n_bins=4) == pytest.approx(0.5)
+    assert cm.MCE(n_bins=4) == 1
+    assert cm.ECE(n_bins=1) == pytest.approx(1 / 6)
+    assert cm.ECE([0, 1], [0, 1]) == 0
+    assert cm.MCE([0, 1], [0, 1]) == 0
+    assert cm.ECE([1, 0], [0.5, 0.5]) == 0
+    assert cm.ECE([1, 0], [0.55, 0.559], n_bins=100) == pytest.approx((0.45 + 0.559) / 2)
+
+
+def test_score_column_order_and_missing_class():
+    labels = ["dog", "cat", "fish"]
+    scores = [[0.6, 0.2, 0.2], [0.3, 0.1, 0.6], [0.2, 0.7, 0.1]]
+    cm = ClassificationMetric(["dog", "dog", "cat"], scores)
+    assert cm.APS(labels=labels, average=None) == {"dog": 1.0, "cat": 1.0, "fish": 0.0}
+    assert cm.APS(labels=labels, average="weighted") == 1.0
+    assert cm.TKAS(labels=labels, k=1) == pytest.approx(2 / 3)
+    assert cm.TKAS(labels=labels, k=3, normalize=False) == 3
+    assert cm.ECE(labels=labels, n_bins=10) == pytest.approx((0.2 + 0.3) / 3)
+    assert cm.MCE(labels=labels, n_bins=10) == pytest.approx(0.3)
+    with pytest.raises(ValueError, match="labels"):
+        cm.ECE()
+    with pytest.raises(ValueError, match="two classes"):
+        cm.APS(labels=labels, average="binary")
+
+
+def test_binary_score_inputs():
+    cm = ClassificationMetric([0, 1], [[0.8, 0.2], [0.1, 0.9]])
+    assert cm.APS(pos_label=0) == 1.0
+    assert cm.TKAS(y_pred=[0.1, 0.9], k=1) == 1.0
+    assert cm.TKAS(y_pred=[-2.0, 0.2], k=1, normalize=False) == 2
+    assert cm.TKAS(k=2) == 1.0
+    assert cm.APS([0, 0], [0.1, 0.2]) == 0.0
+    assert cm.APS([1, 1], [0.1, 0.2]) == 1.0
+    assert cm.ECE([[0], [1]], [[0.2], [0.9]]) == pytest.approx(0.15)
+    with pytest.raises(ValueError, match="pos_label"):
+        cm.APS(pos_label="other")
+    with pytest.raises(ValueError, match="average"):
+        cm.APS(average="invalid")
+
+
+@pytest.mark.parametrize("probs", [[0.2, -0.5], [[0.1, 0.2], [0.9, 0.1]], [1.01, 0.5], [np.nan, 0.5]])
+def test_invalid_probabilities(probs):
+    cm = ClassificationMetric([0, 1], probs)
+    for metric in (cm.ECE, cm.MCE):
+        with pytest.raises(ValueError):
+            metric()
+
+
+@pytest.mark.parametrize("arg", [0, -1, True, 2.5])
+def test_invalid_rank_or_bin_count(arg):
+    cm = ClassificationMetric([1, 0], [0.4, 0.2])
+    with pytest.raises(ValueError, match="n_bins"):
+        cm.ECE(n_bins=arg)
+    with pytest.raises(ValueError, match="k must"):
+        cm.TKAS(k=arg)
+
+
+@pytest.mark.parametrize("y, scores, labels", [
+    ([], [], None),
+    ([1, 2], [0.5], None),
+    ([1, 2], [0, 1], [1, 1]),
+    (["x", "z"], [0, 1], ["x", "y"]),
+    ([[1, 1], [0, 1]], [0, 1], None),
+    ([1, 2], ["x", "y"], None),
+    ([1, 2], [[0, 1], [0, 1]], [0, 1, 2]),
+    (None, None, None),
+])
+def test_invalid_score_inputs(y, scores, labels):
+    with pytest.raises((TypeError, ValueError)):
+        ClassificationMetric(y, scores).APS(labels=labels)

@@ -90,6 +90,21 @@ class ClassificationMetric(Evaluator):
     accuracy_score(...)
         Calculate the accuracy score.
 
+    balanced_accuracy_score(...)
+        Average recall over the classes present in the ground truth.
+
+    top_k_accuracy_score(...)
+        Evaluate the rank of the correct class.
+
+    average_precision_score(...)
+        Summarize the precision-recall curve at distinct score thresholds.
+
+    expected_calibration_error(...)
+        Compute the weighted mean confidence gap across bins.
+
+    maximum_calibration_error(...)
+        Compute the largest confidence gap over occupied bins.
+
     confusion_matrix(...)
         Generate the confusion matrix.
 
@@ -114,6 +129,11 @@ class ClassificationMetric(Evaluator):
 
     SUPPORT = {
         "AS": {"type": "max", "range": "[0, 1]", "best": "1"},
+        "BAS": {"type": "max", "range": "[0, 1]", "best": "1"},
+        "TKAS": {"type": "max", "range": "[0, 1]", "best": "1"},
+        "APS": {"type": "max", "range": "[0, 1]", "best": "1"},
+        "ECE": {"type": "min", "range": "[0, 1]", "best": "0"},
+        "MCE": {"type": "min", "range": "[0, 1]", "best": "0"},
         "PS": {"type": "max", "range": "[0, 1]", "best": "1"},
         "NPV": {"type": "max", "range": "[0, 1]", "best": "1"},
         "RS": {"type": "max", "range": "[0, 1]", "best": "1"},
@@ -603,6 +623,77 @@ class ClassificationMetric(Evaluator):
         y_true, y_pred, _, _ = self.get_processed_data(y_true, y_pred)
         return cu.calculate_accuracy_score(y_true, y_pred, normalize=normalize, sample_weight=sample_weight)
 
+    def balanced_accuracy_score(self, y_true=None, y_pred=None, adjusted=False, **kwargs):
+        """Average recall across classes with positive ground-truth support.
+
+        Set adjusted=True to map chance performance to zero. This requires
+        at least two true classes and can give negative scores.
+        """
+        y_true, y_pred, _, _ = self.get_processed_data(y_true, y_pred)
+        return cu.calculate_balanced_accuracy_score(y_true, y_pred, adjusted)
+
+    def _get_class_scores(self, y_true, y_pred, labels):
+        """Resolve score inputs without turning integer scores into hard labels."""
+        yt = self.y_true if y_true is None else y_true
+        yp = self.y_pred if y_pred is None else y_pred
+        if yt is None or yp is None:
+            raise ValueError("Both y_true and y_pred are required.")
+        return du.format_classification_scores(yt, yp, labels)
+
+    def top_k_accuracy_score(self, y_true=None, y_pred=None, k=2, labels=None, normalize=True, **kwargs):
+        """Return the fraction of samples with the correct label in the top k.
+
+        Pass a score matrix in the order given by labels (sorted classes by
+        default), or a vector of binary probabilities or decision scores.
+        Set normalize=False to return the number of hits.
+        """
+        target, scores, _ = self._get_class_scores(y_true, y_pred, labels)
+        return cu.calculate_top_k_accuracy_score(target, scores, k, normalize)
+
+    def average_precision_score(self, y_true=None, y_pred=None, average="macro", pos_label=None, labels=None, **kwargs):
+        """Compute non-interpolated average precision from predicted scores.
+
+        Binary vectors score pos_label (the second class by default). For a
+        matrix, labels gives the column order. Multiclass averages can be
+        macro, weighted, micro, or None for a dictionary keyed by class.
+        """
+        target, scores, classes = self._get_class_scores(y_true, y_pred, labels)
+        if average not in (None, "binary", "macro", "weighted", "micro"):
+            raise ValueError("Unsupported average setting for average precision.")
+        if len(classes) == 2:
+            if pos_label is not None and pos_label not in classes:
+                raise ValueError("pos_label must be one of the class labels.")
+            index = 1 if pos_label is None else classes.index(pos_label)
+            positive_scores = scores if scores.ndim == 1 else scores[:, index]
+            return cu.calculate_average_precision_score(target == index, positive_scores)
+        if average == "binary" or pos_label is not None:
+            raise ValueError("Binary averaging and pos_label require two classes.")
+        if average == "micro":
+            indicators = target[:, None] == np.arange(len(classes))
+            return cu.calculate_average_precision_score(indicators.ravel(), scores.ravel())
+        values = [cu.calculate_average_precision_score(target == i, scores[:, i]) for i in range(len(classes))]
+        if average is None:
+            return dict(zip(classes, values))
+        weights = np.bincount(target, minlength=len(classes)) if average == "weighted" else None
+        return float(np.average(values, weights=weights))
+
+    def expected_calibration_error(self, y_true=None, y_pred=None, n_bins=15, labels=None, **kwargs):
+        """Return the sample-weighted mean absolute confidence gap across bins.
+
+        Supply probabilities for the second binary class or a probability
+        matrix in the order given by labels. Equal-width bins are right-closed.
+        """
+        target, probabilities, _ = self._get_class_scores(y_true, y_pred, labels)
+        return cu.calculate_calibration_error(target, probabilities, n_bins)
+
+    def maximum_calibration_error(self, y_true=None, y_pred=None, n_bins=15, labels=None, **kwargs):
+        """Return the largest absolute accuracy-confidence gap in any occupied bin.
+
+        Inputs and bin boundaries follow expected_calibration_error.
+        """
+        target, probabilities, _ = self._get_class_scores(y_true, y_pred, labels)
+        return cu.calculate_calibration_error(target, probabilities, n_bins, maximum=True)
+
     def confusion_matrix(self, y_true=None, y_pred=None, labels=None, normalize=None, **kwargs):
         """
         Compute the confusion matrix for classification tasks.
@@ -792,6 +883,11 @@ class ClassificationMetric(Evaluator):
     NPV = negative_predictive_value
     RS = recall_score
     AS = accuracy_score
+    BAS = balanced_accuracy_score
+    TKAS = top_k_accuracy_score
+    APS = average_precision_score
+    ECE = expected_calibration_error
+    MCE = maximum_calibration_error
     F1S = f1_score
     F2S = f2_score
     FBS = fbeta_score

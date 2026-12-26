@@ -348,6 +348,48 @@ def format_classification_data(y_true, y_pred):
     return yt, yp, uni_cls, type_t
 
 
+def format_classification_scores(y_true, y_score, labels=None):
+    """Align a score vector or matrix with its class labels, retaining column order."""
+    scores = _to_numpy(y_score, "y_score")
+    if scores.ndim not in (1, 2) or not scores.size:
+        raise ValueError("y_score must be a non-empty vector or matrix.")
+    if scores.dtype.kind not in "fiub":
+        raise TypeError("y_score must contain numeric scores.")
+    if scores.ndim == 2 and scores.shape[1] == 1:
+        scores = scores.ravel()
+    n_classes = 2 if scores.ndim == 1 else scores.shape[1]
+    target = _to_numpy(y_true, "y_true")
+    if target.ndim == 2 and target.shape[1] == 1:
+        target = target.ravel()
+    if target.ndim not in (1, 2) or len(target) != len(scores):
+        raise ValueError("y_true and y_score must have the same number of samples.")
+
+    if labels is not None:
+        classes = _to_numpy(labels, "labels")
+        if classes.ndim != 1 or len(classes) != n_classes or len(np.unique(classes)) != n_classes:
+            raise ValueError("labels must contain one distinct label per class.")
+    elif target.ndim == 2:
+        classes = np.arange(n_classes)
+    else:
+        classes = np.unique(target)
+        if len(classes) != n_classes:
+            if target.dtype.kind not in "fiub" or not np.isin(classes, np.arange(n_classes)).all():
+                raise ValueError("Pass labels in score-column order when some classes are absent from y_true.")
+            classes = np.arange(n_classes)
+
+    if target.ndim == 2:
+        if target.shape[1] != n_classes or not np.isin(target, [0, 1]).all() or not np.all(target.sum(axis=1) == 1):
+            raise ValueError("2D y_true must be one-hot with one column per class.")
+        encoded = target.argmax(axis=1)
+    else:
+        mapping = {label: i for i, label in enumerate(classes)}
+        try:
+            encoded = np.fromiter((mapping[label] for label in target), dtype=np.intp, count=len(target))
+        except KeyError as exc:
+            raise ValueError("All y_true values must occur in labels.") from exc
+    return encoded, scores.astype(float, copy=False), classes.tolist()
+
+
 def format_y_score(y_true, y_score):
     yt, type_t = _clean_class_array(y_true, "y_true")
     ys = _to_numpy(y_score, "y_score")
