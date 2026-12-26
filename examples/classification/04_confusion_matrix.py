@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Rows count true classes and columns count predicted classes. The diagonal counts correct predictions.
+# The binary example has three correct zeros and one correct one. The label mapping identifies each row in the animal example.
 from permetrics.classification import ClassificationMetric
 
 y_true = [0, 1, 0, 0, 1, 0]

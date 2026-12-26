@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Each probability describes the same outcome as the target above it. KL measures the cost of using the prediction.
+# For a one-hot target only the probability of the true class contributes. Higher confidence in that class lowers the loss.
 import numpy as np
 from permetrics import ClassificationMetric
 

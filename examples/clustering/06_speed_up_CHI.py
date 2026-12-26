@@ -67,7 +67,10 @@ def calinski_harabasz_score(data, labels, centroids):
 
 
 # Example usage
-num_samples = 10000000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# The Calinski-Harabasz index rewards separation between groups relative to their internal spread.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5
@@ -82,12 +85,12 @@ print("Calinski-Harabasz Score:", ch_score, time.perf_counter() - time01)
 time02 = time.perf_counter()
 cm = ClusteringMetric(y_true=labels, y_pred=labels, X=data)
 sse02 = cm.calinski_harabasz_index()
-print("Res: ", sse02, time.perf_counter() - time02 )
+print("CHI", sse02, "seconds", time.perf_counter() - time02)
 
 time03 = time.perf_counter()
 s3 = cut.calculate_calinski_harabasz_index(data, labels)
-print("Res: ", s3, time.perf_counter() - time03)
+print("CHI", s3, "seconds", time.perf_counter() - time03)
 
 t4 = time.perf_counter()
 s4 = sk_chs(data, labels)
-print("Res: ", s4, time.perf_counter() - t4)
+print("CHI", s4, "seconds", time.perf_counter() - t4)

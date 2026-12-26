@@ -4,18 +4,19 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Compare the four original blobs with deliberately mismatched and random partitions.
+# The final two label arrays both put all samples together. They represent exactly the same partition.
 import numpy as np
 from permetrics import ClusteringMetric
 from sklearn.datasets import make_blobs
 
 # generate sample data
+rng = np.random.default_rng(42)
 X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
-y_pred_rand = []
-for idx in range(0, len(y_true)):
-    y_pred_rand.append(np.random.choice(list(set(range(0, 4)) - {idx})))
+y_pred_rand = (y_true + rng.integers(1, 4, len(y_true))) % 4
 temp = [
-    y_true.copy(), y_pred_rand, np.random.randint(0, 4, size=300),
-    np.random.randint(0, 2, 300), np.random.randint(0, 6, 300),
+    y_true.copy(), y_pred_rand, rng.integers(0, 4, size=300),
+    rng.integers(0, 2, 300), rng.integers(0, 6, 300),
     np.ones((300,)), np.zeros((300,))
 ]
 for idx in range(7):

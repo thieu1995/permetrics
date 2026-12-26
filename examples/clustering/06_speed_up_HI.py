@@ -41,7 +41,10 @@ def hartigans_index(data, labels, centroids):
     return h
 
 
-num_samples = 10000000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Hartigan compares between-cluster and within-cluster dispersion on a logarithmic scale.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5
@@ -50,13 +53,13 @@ data, centroids, labels = generate_dataset(num_samples, num_features, num_cluste
 
 time03 = time.perf_counter()
 s3 = hartigans_index(data, labels, centroids)
-print("res: ", s3, time.perf_counter() - time03)
+print("HI", s3, "seconds", time.perf_counter() - time03)
 
 time02 = time.perf_counter()
 cm = ClusteringMetric(y_true=labels, y_pred=labels, X=data)
 res = cm.hartigan_index()
-print("res: ", res, time.perf_counter() - time02 )
+print("HI", res, "seconds", time.perf_counter() - time02)
 
 time03 = time.perf_counter()
 s3 = cut.calculate_hartigan_index(data, labels)
-print("res: ", s3, time.perf_counter() - time03)
+print("HI", s3, "seconds", time.perf_counter() - time03)

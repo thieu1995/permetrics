@@ -81,7 +81,10 @@ def calculate_duda_hart_index2(X=None, y_pred=None, force_finite=True, finite_va
     return result
 
 
-num_samples = 50000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Duda-Hart compares residual squared errors after a split with those of the original group.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5
@@ -99,4 +102,4 @@ data, centroids, labels = generate_dataset(num_samples, num_features, num_cluste
 cm = ClusteringMetric(y_true=labels, y_pred=labels, X=data)
 time02 = time.perf_counter()
 res = cm.duda_hart_index()
-print("res: ", res, time.perf_counter() - time02 )
+print("DHI", res, "seconds", time.perf_counter() - time02)

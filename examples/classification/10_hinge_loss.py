@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Hinge loss penalizes the gap between the correct score and its strongest rival when that margin is below one.
+# In the first multiclass row class 0 scores 0.2 and its strongest rival 0.6. The loss is 1.4.
 import numpy as np
 from permetrics import ClassificationMetric
 

@@ -90,18 +90,15 @@ Please include these citations if you plan to use this library:
 
 # Installation
 
-Install the [current PyPI release](https://pypi.python.org/pypi/permetrics):
-```sh 
-$ pip install permetrics
-```
-
-The new examples require PerMetrics 2.2.0 or later. To try the development branch before release, run
+PerMetrics supports **Python 3.8 and later**. Its runtime dependencies are NumPy ≥ 1.24.4 and SciPy ≥ 1.10.1.
+Use a [maintained Python version](https://devguide.python.org/versions/) for new projects.
 
 ```sh
-$ pip install git+https://github.com/thieu1995/permetrics.git@dev/2.2.0
+python -m pip install --upgrade permetrics
 ```
 
-Check the installed PerMetrics version.
+The [worked examples](examples/README.md) explain the inputs, the evaluation task and how to interpret the scores.
+For the new evaluators, check that your installed version is at least 2.2.0.
 
 ```sh
 $ python
@@ -111,8 +108,9 @@ $ python
 
 # Example
 
-Below is the most efficient and effective way to use this library compared to other libraries. 
-The example below returns the values of metrics such as root mean squared error, mean absolute error...
+Suppose a weather station records four temperatures. Each prediction is paired with
+the observation at the same time. RMSE reports the error in degrees and gives greater
+weight to larger misses. KGE measures agreement with the observations, with 1 as the ideal score.
 
 ```python
 from permetrics import RegressionMetric
@@ -122,11 +120,11 @@ y_pred = [2.5, 0.0, 2, 8]
 
 evaluator = RegressionMetric(y_true, y_pred)
 results = evaluator.get_metrics_by_list_names(["RMSE", "MAE", "MAPE", "R2", "NSE", "KGE"])
-print(results["RMSE"])
+print(results["RMSE"])  # sqrt((0.25 + 0.25 + 0 + 1) / 4) = 0.6124 degrees
 print(results["KGE"])
 ```
 
-In case your y_true and y_pred data have multiple columns, and you want to return multiple outputs, something that other libraries cannot do, you can do it in Permetrics as follows:
+For multiple stations, put one station in each column. Use `raw_values` to see each station separately.
 
 
 ```python
@@ -138,22 +136,23 @@ y_pred = np.array([[0, 2], [-1, 2], [8, -5]])
 
 evaluator = RegressionMetric(y_true, y_pred)
 
-## The 1st way
+# Set options by metric name.
 results = evaluator.get_metrics_by_dict({
   "RMSE": {"multi_output": "raw_values"},
   "MAE": {"multi_output": "raw_values"},
   "MAPE": {"multi_output": "raw_values"},
 })
 
-## The 2nd way
+# Alternatively, pass a list of names and matching options.
 results = evaluator.get_metrics_by_list_names(
   list_metric_names=["RMSE", "MAE", "MAPE", "R2", "NSE", "KGE"],
   list_paras=[{"multi_output": "raw_values"},] * 6
 )
 
-## The 3rd way
+# Call individual methods to retrieve the arrays directly.
 result01 = evaluator.RMSE(multi_output="raw_values")
 result02 = evaluator.MAE(multi_output="raw_values")
+print("MAE by station", result02)  # [0.5, 1.0]
 ```
 
 ## Evaluate multiple labels per sample (new in 2.2.0)
@@ -419,7 +418,7 @@ See the [contribution guide](CONTRIBUTING.md) for development and testing instru
 * [Official document](https://permetrics.readthedocs.io/)
 * [Download releases](https://pypi.org/project/permetrics/) 
 * [Issue tracker](https://github.com/thieu1995/permetrics/issues) 
-* [Notable changes log](/ChangeLog.md)
+* [Changelog](ChangeLog.md)
 * [Official discussion group](https://t.me/+fRVCJGuGJg1mNDg1) 
 
 

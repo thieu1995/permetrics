@@ -4,20 +4,21 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Each row belongs to one of four known groups. G-plus counts the fraction of pairs on which the partitions disagree.
+# Identical partitions yield zero. The last three arrays assign all samples to a single group under different names.
 import numpy as np
 from permetrics import ClusteringMetric
 from sklearn.datasets import make_blobs
 from sklearn.metrics import mutual_info_score, completeness_score, recall_score
 
 # generate sample data
+rng = np.random.default_rng(42)
 X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
-y_pred_rand = []
-for idx in range(0, len(y_true)):
-    y_pred_rand.append(np.random.choice(list(set(range(0, 4)) - {idx})))
+y_pred_rand = (y_true + rng.integers(1, 4, len(y_true))) % 4
 
 temp = [
     y_true.copy(), y_pred_rand,
-    np.random.randint(0, 2, 300), np.random.randint(0, 6, 300),
+    rng.integers(0, 2, 300), rng.integers(0, 6, 300),
     np.zeros((300,)), np.ones((300,)),
     9*np.ones((300))
 ]

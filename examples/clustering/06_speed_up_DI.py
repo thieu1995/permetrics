@@ -19,7 +19,10 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
     return data, centroids, labels
 
 
-num_samples = 100000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# The modified Dunn index divides cluster separation by the largest diameter. Larger is better.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5

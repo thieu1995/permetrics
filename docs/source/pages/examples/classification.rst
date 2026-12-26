@@ -1,60 +1,43 @@
 Classification Metrics
 ======================
 
-.. toctree::
-   :maxdepth: 3
-
-Functional Style
+Binary decisions
 ----------------
 
-+ This is a traditional way to call a specific metric you want to use. Everytime you want to use a metric, you need to pass y_true and y_pred
+A filter checks six messages. A label of 1 means spam. The filter flags
+two messages, catches one spam message and misses the other one.
+Precision and recall are both 1/2. Accuracy also counts the three genuine
+messages that the filter correctly leaves alone.
 
 .. code-block:: python
-	:emphasize-lines: 6,11,14-16,19-20
 
-	## 1. Import packages, classes
-	## 2. Create object
-	## 3. From object call function and use
+    from permetrics import ClassificationMetric
 
-	import numpy as np
-	from permetrics import ClassificationMetric
+    actual = [0, 1, 0, 0, 1, 0]
+    predicted = [0, 1, 0, 0, 0, 1]
 
-	y_true = [0, 1, 0, 0, 1, 0]
-	y_pred = [0, 1, 0, 0, 0, 1]
+    # Supply data when calling a single method.
+    print(ClassificationMetric().precision_score(actual, predicted))  # 0.5
 
-	evaluator = ClassificationMetric()
+    # Store the labels once to evaluate several scores.
+    spam = ClassificationMetric(actual, predicted)
+    print(spam.get_metrics_by_list_names(["PS", "RS", "F1S"]))
+    print(spam.AS())  # 4 correct decisions out of 6
 
-	## 3.1 Call specific function inside object, each function has 2 names like below
-	ps1 = evaluator.precision_score(y_true, y_pred)
-	ps2 = evaluator.PS(y_true, y_pred)
-	ps3 = evaluator.PS(y_true, y_pred)
-	print(f"Precision: {ps1}, {ps2}, {ps3}")
+Class probabilities
+-------------------
 
-	recall = evaluator.recall_score(y_true, y_pred)
-	accuracy = evaluator.accuracy_score(y_true, y_pred)
-	print(f"recall: {recall}, accuracy: {accuracy}")
-
-
-Object-Oriented Style
----------------------
-
-+ This is modern and better way to use metrics. You only need to pass y_true, y_pred one time when creating metric object.
-+ After that, you can get the value of any metrics without passing y_true, y_pred
+For a forecast of rain, use a probability per day. Predicting 0.3 on a dry
+day contributes 0.09 to the sum of squared probability errors. A lower
+Brier score indicates more accurate probabilities.
 
 .. code-block:: python
-	:emphasize-lines: 2,7,11-13
 
-	import numpy as np
-	from permetrics import ClassificationMetric
+    from permetrics import ClassificationMetric
 
-	y_true = [0, 1, 0, 0, 1, 0]
-	y_pred = [0, 1, 0, 0, 0, 1]
+    rain = ClassificationMetric([0, 1, 1, 0], [0.3, 0.7, 0.9, 0.2])
+    print(round(rain.BSL(), 4))  # (0.09 + 0.09 + 0.01 + 0.04) / 4 = 0.0575
 
-	evaluator = ClassificationMetric(y_true, y_pred)
-
-	## Get the result of any function you want to
-
-	hl = evaluator.hamming_loss()
-	mcc = evaluator.matthews_correlation_coefficient()
-	specificity = evaluator.specificity_score()
-	print(f"Hamming: {hl}, MCC: {mcc}, specificity: {specificity}")
+For multiclass decisions, use ``average="macro"`` to give each class equal
+weight, or ``average=None`` to inspect individual classes. See
+:doc:`/pages/classification` for averaging and probability inputs.

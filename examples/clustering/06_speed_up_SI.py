@@ -98,7 +98,10 @@ def silhouette_score_ver3(data_points, cluster_assignments):
 
 
 # Example usage
-num_samples = 20000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Silhouette compares within-group distances with the nearest competing group. Higher is better.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 10
 num_clusters = 15
 cluster_std = 0.5

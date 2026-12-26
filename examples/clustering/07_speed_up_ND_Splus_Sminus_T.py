@@ -33,7 +33,10 @@ def compute_nd_splus_sminus_t_old_version(y_true=None, y_pred=None):
     return nd, s_plus, s_minus, t
 
 
-num_samples = 100000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Identical label arrays provide a check on concordant, discordant and tied pair counts.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 4
 num_clusters = 8
 cluster_std = 0.5

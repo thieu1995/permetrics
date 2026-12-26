@@ -1,5 +1,7 @@
 """Evaluate DBSCAN with DBCVI and optionally compare against hdbscan."""
 
+# The two arcs are noisy clusters. DBSCAN labels isolated points -1 and DBCVI counts them only in the overall denominator.
+# Larger scores indicate stronger density separation. The per-cluster scores show which arc is harder to isolate.
 from sklearn.cluster import DBSCAN
 from sklearn.datasets import make_moons
 

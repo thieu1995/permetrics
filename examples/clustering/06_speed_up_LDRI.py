@@ -19,7 +19,10 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
     return data, centroids, labels
 
 
-num_samples = 10000000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# The log determinant ratio compares overall scatter with the scatter within groups.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5

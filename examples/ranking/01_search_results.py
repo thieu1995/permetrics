@@ -2,7 +2,7 @@
 
 from permetrics import RankingMetric
 
-
+# A higher predicted score moves a document toward the top. k=2 restricts evaluation to the first two results.
 # Relevance ranges from 0 (irrelevant) to 3 (highly relevant).
 # Each row holds the candidates for one query in a fixed order.
 grades = [[3, 0, 1], [0, 2, 0, 1]]
@@ -10,6 +10,8 @@ baseline = [[0.5, 0.9, 0.3], [0.2, 0.1, 0.4, 0.8]]
 reranker = [[0.9, 0.5, 0.3], [0.1, 0.7, 0.3, 0.8]]
 
 metric = RankingMetric(grades, baseline)
+
+# The first useful result moves from rank 2 to rank 1 on query one. Query two already starts with a hit.
 print("Baseline MRR", metric.mean_reciprocal_rank())  # 0.75
 print("Reranked MRR", metric.MRR(y_pred=reranker))  # 1.0
 

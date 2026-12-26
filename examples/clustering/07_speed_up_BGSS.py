@@ -38,9 +38,12 @@ def compute_BGSS_old_version(X, labels):
     return between_var
 
 
-num_samples = 10000000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Between-group sum of squares weights each squared center offset by the size of its group.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 10
-num_clusters = 1000
+num_clusters = 10
 cluster_std = 0.5
 
 data, centroids, labels = generate_dataset(num_samples, num_features, num_clusters, cluster_std)

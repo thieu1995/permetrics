@@ -1,3 +1,5 @@
+# One of two predicted positives is correct. Of the four predicted negatives, three are correct.
+# Changing pos_label changes which of these two groups supplies the precision denominator.
 from permetrics.classification import ClassificationMetric
 
 # ==============================================================================

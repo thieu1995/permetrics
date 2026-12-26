@@ -2,6 +2,7 @@
 
 from permetrics import ForecastingMetric
 
+# Predict demand for two products over the next two days. The first product has no sales before launch.
 # Rows are days, columns are products. Preserve zeros after the first sale.
 metric = ForecastingMetric(
     y_train=[[0, 3], [0, 1], [1, 0], [3, 2], [2, 5]],
@@ -9,6 +10,8 @@ metric = ForecastingMetric(
     y_pred=[[4, 3], [1, 7]],
     horizon_weight=[2, 1],
 )
+
+# Horizon weights [2, 1] count day one twice. Series weights [300, 100] later give product one 75% of the total.
 print("WAPE per product", metric.WAPE())
 print("RMSSE per product", metric.RMSSE(trim_leading_zeros=True))
 

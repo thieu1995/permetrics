@@ -4,16 +4,14 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Compare the confusion matrix against scikit-learn, then compare hard and smoothed training targets.
+# The first example has six observations and four correct predictions on the diagonal.
+import warnings
+
 import numpy as np
-from sklearn.metrics import accuracy_score, f1_score, fbeta_score, precision_score, recall_score, brier_score_loss, confusion_matrix
+from sklearn.metrics import confusion_matrix
 from permetrics import ClassificationMetric
 from permetrics.utils.classifier_util import calculate_confusion_matrix
-
-
-def is_close_enough(x1, x2, eps=1e-5):
-    if abs(x1 - x2) <= eps:
-        return True
-    return False
 
 
 y_true = [2, 0, 2, 2, 0, 1]
@@ -28,11 +26,6 @@ y_pred = ["ant", "ant", "cat", "cat", "ant", "cat"]
 t1 = confusion_matrix(y_true, y_pred, labels=["bird", "cat"], normalize="true")
 t2 = calculate_confusion_matrix(y_true, y_pred, labels=["bird", "cat"], normalize="true")
 print(t1, t2)
-
-
-
-
-
 
 
 # ==============================================================================
@@ -59,50 +52,10 @@ cm_soft = ClassificationMetric(y_true_soft, y_pred_prob)
 print(f"Smoothed CEL : {cm_soft.CEL()}")
 
 
-
-# y_true = [0, 1, 2, 3, 0, 1]
-# y_pred = [0, 1, 2, 3, 1, 4]
-#
-# y_true = ["cat", "dog", "dog", "cat"]
-# y_pred = ["cat", "dog", "dog", "dog"]
-#
-# # CHẾ ĐỘ MẶC ĐỊNH: labels=None
-# print("Mặc định (labels=None):", precision_score(y_true, y_pred, average=None))
-# # Kết quả chỉ trả về 4 số: [0.5, 0.5, 1.0, 1.0] -> Mất dấu class 4!
-#
-# # CHẾ ĐỘ CHỦ ĐỘNG: Định nghĩa rõ labels
-# print("Chủ động (labels=[0,1,2,3,4]):", precision_score(y_true, y_pred, labels=[0, 1, 2, 3, 4], average=None))
-# #
-# cm = ClassificationMetric(y_true, y_pred)
-# print(cm.PS(average=None))
-# print(cm.PS(average="binary", pos_label="dog"))
-#
-# # # Tập dữ liệu nhị phân (0 và 1)
-# # y_true = [0, 0, 1, 1, 1]
-# # y_pred = [0, 1, 0, 1, 1]
-
-
-
-
-# # 1. Chế độ mặc định (Chỉ tính cho lớp 1)
-# print("Mặc định (average='binary'):", precision_score(y_true, y_pred))
-# # Kết quả: 0.6666666666666666
-#
-# # 2. Muốn lấy điểm của cả 2 lớp riêng biệt
-# print("Xem cả 2 lớp (average=None): ", precision_score(y_true, y_pred, average=None))
-# # Kết quả: [0.5        0.66666667]
-#
-# # 3. Muốn lấy giá trị trung bình của 2 lớp
-# print("Trung bình 2 lớp (average='macro'):", precision_score(y_true, y_pred, average='macro'))
-# # Kết quả: 0.5833333333333333  (Chính là (0.5 + 0.6666) / 2)
-
-
-
-
 binary_label_cases = {
     # # --- NORMAL CASES ---
     "normal_perfect": {
-        "comment": "Perfect predictions. All metrics should be 1.0.",
+        "comment": "Every label is correct. Accuracy is 1.0.",
         "y_true": np.array([0, 1, 0, 1, 1, 0]),
         "y_pred": np.array([0, 1, 0, 1, 1, 0])
     },
@@ -156,8 +109,8 @@ binary_label_cases = {
     },
     "single_element": {
         "comment": "Minimum possible array size.",
-        "y_true": 1,
-        "y_pred": [0.1, 0.9]
+        "y_true": [1],
+        "y_pred": [1]
     }
 }
 
@@ -192,7 +145,7 @@ binary_prob_cases = {
         "y_score": np.array([0.5, 0.5, 0.5, 0.5])
     },
     "prob_single_class_true": {
-        "comment": "ROC-AUC should raise an error in sklearn because only 1 class exists in y_true.",
+        "comment": "All observations are positive. Compare the probability losses for this subset.",
         "y_true": np.array([1, 1, 1]),
         "y_score": np.array([0.9, 0.8, 0.7])
     }
@@ -244,49 +197,30 @@ multiclass_prob_cases = {
     # --- EDGE CASES ---
     "multiclass_prob_edge_zeros": {
         "comment": "Contains absolute 0.0 and 1.0 probabilities. Hard test for Log Loss.",
-        "y_true": np.array([0, 1, 5]),
+        "y_true": np.array([0, 1, 2]),
         "y_score": np.array([
             [1.0, 0.0, 0.0],
-            [0.0, 0.0, 1.0] # Completely wrong for class 1
+            [0.0, 0.0, 1.0],  # Completely wrong for class 1
+            [0.0, 0.0, 1.0]
         ])
     }
 }
 
 ## Test cases
 
-from sklearn.metrics import confusion_matrix, roc_auc_score
+# Compare hard decisions separately from probability forecasts.
+# Accuracy counts correct labels. Cross-entropy penalizes confident mistakes.
+for cases in (binary_label_cases, multiclass_label_cases):
+    for name, data in cases.items():
+        metric = ClassificationMetric(data["y_true"], data["y_pred"])
+        with warnings.catch_warnings(record=True) as messages:
+            # Show the zero-support warning once when the model invents class 3.
+            warnings.filterwarnings("once", message="y_pred contains classes", category=UserWarning)
+            print(name, data["comment"], "accuracy", metric.AS(), "macro F1", metric.F1S(average="macro"))
+        for message in messages:
+            print("Label warning", message.message)
 
-for idx, (testcase, data) in enumerate(binary_label_cases.items()):
-    cm1 = ClassificationMetric(y_true=data["y_true"], y_pred=data["y_pred"])
-    # t1 = cm1.AS()
-    # t1 = cm1.PS(average="weighted", pos_label=1)
-    # t1 = cm1.NPV(average="micro")
-    # t1 = cm1.RS(average="macro")
-    # t1 = cm1.specificity_score(average="micro")
-    # t1 = cm1.F1S(average="macro")
-    # t1 = cm1.F2S(average="micro")
-    # t1 = cm1.FBS(average="macro", beta=1.5)
-    # t1 = cm1.MCC(average="macro")
-    # t1 = cm1.HML(average="macro")
-    # t1 = cm1.LS(average="micro")
-    # t1 = cm1.cohen_kappa_score(average="micro")
-    # t1 = cm1.jaccard_similarity_index(average="macro")
-    # t1 = cm1.g_mean_score(average="micro")
-    # print(cm1.confusion_matrix(normalize=True))
-    # print(confusion_matrix(data["y_true"], data["y_pred"]))
-
-    # t1 = cm1.roc_auc_score(average="weighted")
-    # t1 = cm1.gini_index()
-    # t1 = cm1.crossentropy_loss()
-    # t1 = cm1.kullback_leibler_divergence_loss()
-    # t1 = cm1.hinge_loss()
-    # t1 = cm1.brier_score_loss()
-    t1 = cm1.KLDL()
-
-    # t2 = 0 # f1_score(data["y_true"], data["y_pred"], average="macro")
-    t2 = 0 # roc_auc_score(data["y_true"], data["y_score"])
-    print(t1, t2)
-
-
-
-
+for cases in (binary_prob_cases, multiclass_prob_cases):
+    for name, data in cases.items():
+        metric = ClassificationMetric(data["y_true"], data["y_score"])
+        print(name, data["comment"], "cross-entropy", metric.CEL(), "KL loss", metric.KLDL())

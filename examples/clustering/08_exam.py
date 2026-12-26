@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# The first six items have three reference classes. Predicted group 1 contains one item from each of two classes.
+# Purity counts the majority in each group, giving (2 + 1 + 2) / 6. Entropy measures the remaining uncertainty.
 import numpy as np
 from permetrics.clustering import ClusteringMetric
 

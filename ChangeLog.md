@@ -1,55 +1,93 @@
+# PerMetrics changelog
 
-# Version 2.2.0 (unreleased)
+[Latest release](https://github.com/thieu1995/permetrics/releases/latest) · [PyPI](https://pypi.org/project/permetrics/) · [Documentation](https://permetrics.readthedocs.io/) · [Examples](examples/README.md)
 
-### Added
-* Added [`SignalMetric`](docs/source/pages/signal.rst) with 21 measures for waveform fidelity, noise reduction, delay and spectral agreement across one or more channels.
-* Added [`ReinforcementMetric`](docs/source/pages/reinforcement.rst) with 22 measures for episode returns, rollout reliability, benchmark comparisons and off-policy evaluation from logged actions.
-* Added [`RecommendationMetric`](docs/source/pages/recommendation.rst) with 17 measures for ranked relevance, personalization, exposure and novelty.
-* Added [`ObjectDetectionMetric`](docs/source/pages/object_detection.rst) with 15 measures for scored bounding boxes, per-class precision and recall curves.
-* Added [`SurvivalAnalysisMetric`](docs/source/pages/survival_analysis.rst) with 10 measures for right-censored outcomes, risk rankings and survival probabilities.
-* Added [`FairnessMetric`](docs/source/pages/fairness.rst) with 18 measures for weighted binary decision rates, intersectional group disparities and individual benefit inequality.
-* Added [`CalibrationMetric`](docs/source/pages/calibration.rst) with 13 measures for binary and multiclass calibration errors, reliability diagrams and probabilistic scores.
-* Added [`ImageQualityMetric`](docs/source/pages/image_quality.rst) with 14 measures for full-reference spatial, intensity and spectral fidelity.
-* Added [`TextGenerationMetric`](docs/source/pages/text_generation.rst) with 14 measures for token and character comparisons with support for multiple references.
-* Added [`DimensionalityReductionMetric`](docs/source/pages/dimensionality_reduction.rst) with 16 measures for neighborhood preservation and distance distortion in embeddings.
-* Added [`AssociationRuleMetric`](docs/source/pages/association_rule.rst) with 21 measures for association rules from item baskets, occurrence vectors and contingency tables.
-* Added [`SegmentationMetric`](docs/source/pages/segmentation.rst) with 19 measures for semantic mask overlap, volume agreement and physical boundary distances.
-* Added [`DistributionMetric`](docs/source/pages/distribution.rst) with 21 measures for discrete distributions, histograms and one-dimensional empirical samples.
-* Added [`FeatureSelectionMetric`](docs/source/pages/feature_selection.rst) with 21 measures for feature recovery, subset size and selection stability across runs.
-* Added `AnomalyDetectionMetric` with 38 measures for outlier ranking, point decisions, event detection, range overlap, point adjustment and buffered curves. See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst) for threshold selection, score direction and time series examples.
-* Added `ForecastingMetric` with 30 measures for point, quantile, interval, Gaussian and ensemble forecasts. It supports multiple series, horizon weights, training-only seasonal scales and benchmark comparisons. See the [forecasting guide](docs/source/pages/forecasting.rst) for input shapes and examples.
-* Added `MultiLabelMetric` with 27 measures and per-label or per-sample confusion matrices. It accepts multi-hot indicators, label collections and independent prediction scores. See the [multi-label guide](docs/source/pages/multilabel.rst) for sparse inputs, thresholds, sample weights and averaging.
-* Added `RankingMetric` with 20 measures for retrieval, recommendations and learning to rank. It supports scored candidates, ranked item IDs, graded judgments, variable-length queries and query weights. See the [ranking guide](docs/source/pages/ranking.rst) for cutoff and tie conventions.
-* Added root mean squared logarithmic error (`RMSLE`), weighted absolute percentage error (`WAPE`), mean pinball loss (`MPL`), D² pinball score (`D2PS`) and Lin's concordance correlation coefficient (`CCC`).
-* Added balanced accuracy (`BAS`), top-k accuracy (`TKAS`), average precision (`APS`), expected calibration error (`ECE`) and maximum calibration error (`MCE`).
-* Added the internal C (`CI`), McClain–Rao (`MRI`) and G-plus (`GPI`) indices and the external variation of information score (`VIS`) in bits.
-* Added internal Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices using Euclidean distances and predicted labels. The existing external scores (`GAS`, `HGS`, `TauS`) still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
+## 🚀 2.2.0 · 2026-12-26
 
-### 🐛 Fixed
-* Thanks to Sumit Chaturvedi for the following fixes.
-  * Homogeneity, completeness and V-measure now account for differing numbers of true and predicted groups ([#23](https://github.com/thieu1995/permetrics/pull/23)).
-  * Entropy now weights each cluster by its size ([#24](https://github.com/thieu1995/permetrics/pull/24)).
-  * Multiclass hinge loss now excludes the true class even when all other scores are negative ([#25](https://github.com/thieu1995/permetrics/pull/25)).
-  * Absolute error now uses the absolute residual. Sample correlation and normalization of constant outputs in NRMSE were corrected ([#26](https://github.com/thieu1995/permetrics/pull/26)).
-  * The modified Dunn index now compares each centroid with points in every other cluster regardless of label order ([#27](https://github.com/thieu1995/permetrics/pull/27)).
-* Single-cluster partitions that agree now score 1 by default for `HS`, `CS`, `VMS` and `NMIS`. Zero mutual information with a positive normalizer yields 0 even when a custom fallback is set. Empty external clustering labels raise `ValueError`.
-* Restored name-based lookup of the `ROC-AUC` key advertised by `ClassificationMetric.get_support()`.
-* Corrected the inverse-distance core formula in `ClusteringMetric.DBCVI`. Noise and singleton clusters now affect only the overall sample count. Per-cluster scores retain the input labels, and insufficient clusters respect the configured fallback.
-* Updated the packaging metadata to use the GPL-3.0-only SPDX expression and removed a reference to a nonexistent requirements file. The source distribution now includes the tests.
-* Empty regression inputs now raise `ValueError` before numerical aggregation.
-* `SLE` now uses the documented squared difference of `log1p` values, matching `MSLE`. This changes results for positive inputs and makes zero a valid input.
-* `CE`, `KLD` and `JSD` now treat zero probability mass as a zero contribution. Negative probabilities invalidate only the affected output.
-* Regression metrics handle zero denominators without numerical warnings and retain the configured fallback for non-finite results.
-* Banfeld–Raftery now applies the configured fallback to clusters with zero dispersion. Silhouette distinguishes singleton clusters from repeated samples at the same location.
-* The Calinski–Harabasz index now honors `force_finite` and `finite_value` on both the instance and the method. Method arguments take precedence ([#20](https://github.com/thieu1995/permetrics/issues/20), [#21](https://github.com/thieu1995/permetrics/pull/21)).
-* Binary specificity now returns `1.0` when all samples are negative and correctly classified ([#22](https://github.com/thieu1995/permetrics/pull/22)).
+PerMetrics now covers **21 evaluation tasks** with **485 documented metric entries**.
+This release adds 18 evaluators and extends the three original families. Counts include
+measures that apply to more than one task.
 
-### Documentation
-* Restored the Neptune.ai reference in the precision and specificity guides using an archived copy ([#17](https://github.com/thieu1995/permetrics/pull/17)).
+### 🐍 Python and installation
 
----------------------------------------------------------------------
+- Python **3.8–3.14** is tested in CI. The runtime dependencies are NumPy ≥ 1.24.4 and SciPy ≥ 1.10.1.
+- Install or upgrade with `python -m pip install --upgrade permetrics`.
+- For a source checkout, use `python -m pip install -e ".[dev]"` to run the tests and comparison examples.
 
-# Version 2.1.0
+### 🧩 New evaluators
+
+| Evaluator | Metrics | Try it |
+| --- | ---: | --- |
+| [`MultiLabelMetric`](docs/source/pages/multilabel.rst) | 27 | [How can the ranking be perfect when one weather tag is missed?](examples/multilabel/01_independent_thresholds.py) |
+| [`RankingMetric`](docs/source/pages/ranking.rst) | 20 | [Does reranking bring the first relevant search result closer to the top?](examples/ranking/01_search_results.py) |
+| [`ForecastingMetric`](docs/source/pages/forecasting.rst) | 30 | [Does the forecast improve on repeating the previous season?](examples/forecasting/01_seasonal_forecasts.py) |
+| [`AnomalyDetectionMetric`](docs/source/pages/anomaly_detection.rst) | 38 | [What does point F1 miss about late and fragmented alarms?](examples/anomaly_detection/03_events_and_ranges.py) |
+| [`DimensionalityReductionMetric`](docs/source/pages/dimensionality_reduction.rst) | 16 | [Which neighbors change when a projection swaps two points?](examples/dimensionality_reduction/01_neighborhoods.py) |
+| [`AssociationRuleMetric`](docs/source/pages/association_rule.rst) | 21 | [Are buyers of tea and milk more likely to buy bread?](examples/association_rule/01_baskets.py) |
+| [`SegmentationMetric`](docs/source/pages/segmentation.rst) | 19 | [Why do Dice and IoU differ for the same mask?](examples/segmentation/01_binary_masks.py) |
+| [`DistributionMetric`](docs/source/pages/distribution.rst) | 21 | [How far apart are two samples of delivery times?](examples/distribution/02_empirical_samples.py) |
+| [`FeatureSelectionMetric`](docs/source/pages/feature_selection.rst) | 21 | [Do repeated fits select the same variables?](examples/feature_selection/02_stability.py) |
+| [`RecommendationMetric`](docs/source/pages/recommendation.rst) | 17 | [How much of the catalog do users actually see?](examples/recommendation/02_list_exposure.py) |
+| [`ObjectDetectionMetric`](docs/source/pages/object_detection.rst) | 15 | [How does a duplicate detection affect precision?](examples/object_detection/01_duplicate_boxes.py) |
+| [`SurvivalAnalysisMetric`](docs/source/pages/survival_analysis.rst) | 10 | [How does loss to follow-up affect risk evaluation?](examples/survival_analysis/01_right_censoring.py) |
+| [`FairnessMetric`](docs/source/pages/fairness.rst) | 18 | [How do acceptance rates differ across groups?](examples/fairness/01_group_rates.py) |
+| [`CalibrationMetric`](docs/source/pages/calibration.rst) | 13 | [How often do orders in each probability bin get returned?](examples/calibration/01_reliability.py) |
+| [`ImageQualityMetric`](docs/source/pages/image_quality.rst) | 14 | [How much do four darkened pixels affect reconstruction quality?](examples/image_quality/01_reconstruction.py) |
+| [`TextGenerationMetric`](docs/source/pages/text_generation.rst) | 14 | [What happens to ROUGE when two words change places?](examples/text_generation/02_tokenized.py) |
+| [`SignalMetric`](docs/source/pages/signal.rst) | 21 | [Can we recover a delay from an inverted pulse?](examples/signal/02_multichannel_delay.py) |
+| [`ReinforcementMetric`](docs/source/pages/reinforcement.rst) | 22 | [How do discounting and episode length change measured return?](examples/reinforcement/01_rollouts.py) |
+
+### 📈 More metrics for existing tasks
+
+- **Regression** adds RMSLE, WAPE, mean pinball loss (`MPL`), D² pinball score (`D2PS`) and Lin’s concordance correlation coefficient (`CCC`).
+- **Classification** adds balanced accuracy (`BAS`), top-k accuracy (`TKAS`), average precision (`APS`) and calibration errors (`ECE`, `MCE`).
+- **Clustering** adds C (`CI`), McClain–Rao (`MRI`), G-plus (`GPI`), Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices, plus variation of information (`VIS`) in bits. The internal Gamma and Tau indices use features and cluster assignments. The external scores still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
+
+### ⚠️ Changes that can affect existing scores
+
+If you compare results with 2.1.0, recalculate saved baselines for the affected metrics.
+
+| Area | What changed |
+| --- | --- |
+| Classification | Binary `BSL` uses the positive-class squared error for both vector and two-column inputs. Previous results counted both complementary errors. Multiclass Brier loss still sums class errors. |
+| Probability losses | `CEL` and `KLDL` preserve soft targets. Numeric class indices stay aligned with the probability columns when a class is missing from a batch. |
+| Regression | `SLE` uses the squared difference of `log1p` values, matching `MSLE`. Zero is valid. Empty inputs raise `ValueError`. |
+| Probability mass | Regression `CE`, `KLD` and `JSD` treat zero mass as a zero contribution. Negative probabilities invalidate only the affected output. |
+| Density-based clustering | `DBCVI` uses inverse-distance core distances. Noise and singletons affect only the overall sample count. Per-cluster scores keep the original labels. |
+| Partition agreement | Matching single-cluster partitions score 1 by default for `HS`, `CS`, `VMS` and `NMIS`. Zero mutual information with a positive normalizer gives 0. Empty external labels raise `ValueError`. |
+
+### 🐛 Fixes and contributions
+
+Thanks to Sumit Chaturvedi for five corrections.
+
+- Homogeneity, completeness and V-measure include every predicted cluster ([#23](https://github.com/thieu1995/permetrics/pull/23)).
+- Entropy weights each cluster by its size ([#24](https://github.com/thieu1995/permetrics/pull/24)).
+- Hinge loss excludes the true class even when every competing score is negative ([#25](https://github.com/thieu1995/permetrics/pull/25)).
+- Absolute error uses the absolute residual. Sample correlation and per-output NRMSE now handle normalization correctly ([#26](https://github.com/thieu1995/permetrics/pull/26)).
+- Modified Dunn scores are invariant to cluster label order ([#27](https://github.com/thieu1995/permetrics/pull/27)).
+
+Other fixes include the following.
+
+- Correct negative-only binary specificity ([#22](https://github.com/thieu1995/permetrics/pull/22)) and restore `ROC-AUC` in name-based lookups.
+- Honor instance and method fallback settings for Calinski–Harabasz ([#20](https://github.com/thieu1995/permetrics/issues/20), [#21](https://github.com/thieu1995/permetrics/pull/21)). Explicit method settings take precedence.
+- Handle zero denominators in regression, zero dispersion for Banfeld–Raftery and insufficient clusters for DBCV. Silhouette distinguishes singletons from coincident points.
+
+### 🧪 Testing and packaging
+
+- Run tests and executable examples on seven Python versions with warnings treated as errors.
+- Build the HTML documentation, check both distribution formats and install the wheel in a clean environment before publishing.
+- Include tests in the source distribution, declare the GPL-3.0-only license and remove the obsolete requirements file entry.
+
+### 📚 Documentation
+
+- The [example directory](examples/README.md) links each task to a worked question. Scripts explain the inputs, expected scores and edge cases.
+- Restore the archived Neptune.ai reference in the precision and specificity guides ([#17](https://github.com/thieu1995/permetrics/pull/17)).
+
+[Compare 2.1.0 and 2.2.0](https://github.com/thieu1995/permetrics/compare/v2.1.0...v2.2.0)
+
+---
+
+## 📦 2.1.0
 
 ### 🚀 Added & Updated
 * Refactored `evaluator` class to handle edge cases (e.g., 1-sample calculations for `y_true` and `y_pred`).
@@ -71,10 +109,9 @@
 * Fixed normalization factor bug in `NRMSE`.
 * Fixed calculation bug in `DBCVI` clustering metric.
 
+---
 
----------------------------------------------------------------------
-
-# Version 2.0.0
+## 📦 2.0.0
 
 + Resolve problems pointed out by reviewers for JOSS journal
 + Update documents, examples, and README
@@ -83,9 +120,9 @@
 + Replace `non_zero`, `positive` parameters by `force_finite`, `finite_value` in many metrics.
 + Add features tests and comparisons tests
 
----------------------------------------------------------------------
+---
 
-# Version 1.5.0
+## 📦 1.5.0
 
 + Add metrics to ClusteringMetric class:
   + Mean Squared Error Index (MSEI)
@@ -96,9 +133,9 @@
 + Add speed up examples for clustering metrics (10x-100x faster than previous version) 
 + Update documents, ChangeLog, Readme
 
----------------------------------------------------------------------
+---
 
-# Version 1.4.3
+## 📦 1.4.3
 
 + Reformat ClassificationMetric, RegressionMetric, and ClusteringMetric
 + Fix bugs in metrics:
@@ -112,17 +149,17 @@
   + Hinge Loss (HL)
 + Update docs, examples
 
----------------------------------------------------------------------
+---
 
-# Version 1.4.2
+## 📦 1.4.2
 
 + Fix bug in get_support() function
 + Fix bug rounding number in ClassificationMetric 
 + Update logo and docs
 
----------------------------------------------------------------------
+---
 
-# Version 1.4.1
+## 📦 1.4.1
 
 + Remove all lowercase shortname of all metrics
 + Fix bugs in GINI function belongs to ClassificationMetric
@@ -142,9 +179,9 @@
 + Update and add more examples to all classes.
 + Update documents for all metrics.
 
----------------------------------------------------------------------
+---
 
-# Version 1.4.0
+## 📦 1.4.0
 
 + Add ClusteringMetric:
   + Add internal metrics (Need X features and y_pred)
@@ -183,11 +220,11 @@
 + Add examples for ClusteringMetric
 + Add LabelEncoder class 
 
----------------------------------------------------------------------
+---
 
-# Version 1.3.3
+## 📦 1.3.3
 
-### Update
+### 🔄 Updates
 
 Update ClassificationMetric:
 + Rename confusion_matrix() in util file
@@ -198,13 +235,11 @@ Update ClassificationMetric:
 + Add GINI index 
 + Add ROC-AUC metric 
 
+---
 
----------------------------------------------------------------------
+## 📦 1.3.2
 
-
-# Version 1.3.2
-
-### Update
+### 🔄 Updates
 
 Add regression metrics:
 + covariance (COV): https://corporatefinanceinstitute.com/resources/data-science/covariance/
@@ -213,13 +248,11 @@ Add regression metrics:
 + overall index (OI): https://doi.org/10.1016/j.solener.2019.01.037
 + coefficient of residual mass (CRM): https://doi.org/10.1016/j.solener.2019.01.037
 
+---
 
----------------------------------------------------------------------
+## 📦 1.3.1
 
-
-# Version 1.3.1
-
-### Update
+### 🔄 Updates
 
 Add classification metrics: 
 + Fix bug in MCC metric
@@ -227,12 +260,11 @@ Add classification metrics:
 + Update documents
 + Update examples
 
----------------------------------------------------------------------
+---
 
+## 📦 1.3.0
 
-# Version 1.3.0
-
-### Update
+### 🔄 Updates
 
 Add classification metrics: 
 + Add Precision Score (PS)
@@ -250,11 +282,11 @@ Add classification metrics:
 + Update reference documents
 + Update examples
 
----------------------------------------------------------------------
+---
 
-# Version 1.2.2
+## 📦 1.2.2
 
-### Update
+### 🔄 Updates
 
 + Add Absolute R metric (AR) 
 + Add A30 metric (A30)
@@ -264,12 +296,11 @@ Add classification metrics:
 + Update reference documents
 + Update examples
 
----------------------------------------------------------------------
+---
 
+## 📦 1.2.1
 
-# Version 1.2.1
-
-### Update
+### 🔄 Updates
 
 + Fix bugs copy original data from Evaluator class 
 + Fix bugs of some methods in Regression class 
@@ -277,11 +308,11 @@ Add classification metrics:
 + Update reference documents
 + Update examples
 
----------------------------------------------------------------------
+---
 
-# Version 1.2.0
+## 📦 1.2.0
 
-### Change models
+### 🧩 Model changes
 
 + Add Evaluator class, the base class for all metrics
 + Rename class Metrics in regression to RegressionMetric
@@ -293,19 +324,19 @@ Add classification metrics:
 + Update examples
 + Add new documents and website
 
----------------------------------------------------------------------
+---
 
-# Version 1.1.1 / 1.1.2 / 1.1.3 
+## 📦 1.1.1 / 1.1.2 / 1.1.3
 
-### Fix bugs
+### 🐛 Bug fixes
 
 + Fix bugs of R2S, MAPE and some other functions
 
----------------------------------------------------------------------
+---
 
-# Version 1.1.0
+## 📦 1.1.0
 
-### Change models
+### 🧩 Model changes
 
 + Change class Metrics in regression.py to take both OOP style and Functional style. 
 + Add some new metrics including
@@ -321,17 +352,17 @@ Add classification metrics:
 32. NRMSE: Normalized root Mean Square Error
 33. RSE: Residual Standard Error
 
-### Change others
+### 🛠️ Other changes
 
 + Examples:
   + Update examples of old metrics
   + Add examples for new metrics
 
----------------------------------------------------------------------
+---
 
-# Version 1.0.4
+## 📦 1.0.4
 
-### Change models
+### 🧩 Model changes
 + Add some new methods to regression.py
 21. Gini coefficient
     + Based on other code (Mathlab code)
@@ -349,46 +380,47 @@ Add classification metrics:
 1. Mean Log Likelihood
     
     
-### Change others
+### 🛠️ Other changes
 + Examples: 
     + Add examples
     + Add documents
 
----------------------------------------------------------------------
+---
 
-# Version 1.0.2
+## 📦 1.0.2
 
-### Change models
+### 🧩 Model changes
 + Add some new methods:
 18. Kling-Gupta Efficiency (KGE)
 19. Deviation of Runoff Volume (DRV)
 20. (Pearson’s Correlation Index)**2 or R2s (or R2)
     
-### Change others
+### 🛠️ Other changes
 + Examples: 
     + Add examples
     + Add documents
 
----------------------------------------------------------------------
+---
 
-# Version 1.0.1 
+## 📦 1.0.1
 
-### Change models
+### 🧩 Model changes
 + Add method for multiple metrics called at the same time
     + Call by list of function names (default function parameters)
     + Call by list of function names and parameters (can change function parameters)
-### Change others
+### 🛠️ Other changes
 + Examples: 
     + Add all examples for all metrics
     + Add example for multiple metrics called at the same time
 + Documents: Add all documents for all metrics
     
----------------------------------------------------------------------
-# Version 1.0.0 (First version)
+---
+## 📦 1.0.0 (First version)
 
-## Models
+### 🧩 Models
 
-### Regression models, we have 17 metrics 
+#### Regression metrics (17)
+
 1. Explained Variance Score
 2. Max Error
 3. Mean Absolute Error

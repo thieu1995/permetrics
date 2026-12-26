@@ -1,5 +1,7 @@
 """Evaluate point forecasts and a high quantile for the same demand series."""
 
+# Each position is daily demand. The point forecast misses by 1, 1, 2 and 1 units over a total demand of 14.
+# WAPE is 5/14 despite zero demand on day one. At alpha 0.9 the pinball loss penalizes underprediction more heavily.
 from permetrics import RegressionMetric
 
 

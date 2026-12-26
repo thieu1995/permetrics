@@ -20,7 +20,10 @@ def generate_dataset(n_samples, n_features, n_clusters, random_state=42):
     return X, y_true, y_pred, centers
 
 
-num_samples = 10000000
+# Generated blob IDs are the reference classes. Predicted groups are assigned at random.
+# Purity is the fraction of samples in the majority class of their predicted group.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 7
 cluster_std = 0.5
@@ -31,8 +34,8 @@ data, y_true, y_pred, centers = generate_dataset(num_samples, num_features, num_
 time02 = time.perf_counter()
 cm = ClusteringMetric(y_true=y_true, y_pred=y_pred)
 res = cm.purity_score()
-print("res: ", res, time.perf_counter() - time02 )
+print("PuS", res, "seconds", time.perf_counter() - time02)
 
 time03 = time.perf_counter()
 s3 = cut.calculate_purity_score(y_true, y_pred)
-print("res: ", s3, time.perf_counter() - time03)
+print("PuS", s3, "seconds", time.perf_counter() - time03)

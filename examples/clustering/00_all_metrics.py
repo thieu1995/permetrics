@@ -4,17 +4,16 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## 1. Import packages, classes
-## 2. Create object
-## 3. From object call function and use
-
+# Four groups generate the points. Random labels give a reproducible baseline unrelated to their locations.
+# Ball-Hall measures within-group dispersion. The full method name and BHI should give the same number.
 import numpy as np
 from permetrics import ClusteringMetric
 from sklearn.datasets import make_blobs
 
 # generate sample data
+rng = np.random.default_rng(42)
 X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
-y_pred = np.random.randint(0, 4, size=300)
+y_pred = rng.integers(0, 4, size=300)
 
 evaluator = ClusteringMetric(y_true=y_true, y_pred=y_pred, X=X)
 

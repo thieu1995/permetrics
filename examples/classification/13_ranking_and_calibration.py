@@ -1,5 +1,7 @@
 """Compare hard predictions, rankings and probability calibration."""
 
+# The majority classifier gets three of four labels right but misses the only positive.
+# Balanced accuracy averages the two recalls (1 and 0), giving 0.5.
 from permetrics import ClassificationMetric
 
 

@@ -4,13 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## This is a traditional way to call a specific metric you want to use.
-## Everytime, you want to use a function, you need to pass y_true and y_pred
-
-## 1. Import packages, classes
-## 2. Create object
-## 3. From object call function and use
-
+# Each 1 means an alert. Of two alerts only one is correct, so precision is 0.5.
+# Passing the arrays with each call lets the same evaluator score several detectors.
 from permetrics.classification import ClassificationMetric
 
 y_true = [0, 1, 0, 0, 1, 0]

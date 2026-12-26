@@ -3,23 +3,23 @@
 Installation
 ============
 
-* Install the `current PyPI release <https://pypi.org/project/permetrics/>`_::
+PerMetrics requires Python 3.8 or newer. Pip installs compatible versions of
+NumPy (at least 1.24.4) and SciPy (at least 1.10.1). For new projects, choose
+a Python version that still receives security updates.
 
-   $ python -m pip install permetrics
+Install from `PyPI <https://pypi.org/project/permetrics/>`_::
 
+   $ python -m pip install --upgrade permetrics
 
-* Install directly from source code::
+To run the `annotated examples <https://github.com/thieu1995/permetrics/tree/v2.2.0/examples>`_
+from a checkout, install the development dependencies as well::
 
-   $ git clone https://github.com/thieu1995/permetrics.git
+   $ git clone --branch v2.2.0 https://github.com/thieu1995/permetrics.git
    $ cd permetrics
-   $ python -m pip install .
+   $ python -m pip install -e ".[dev]"
+   $ python examples/segmentation/01_binary_masks.py
 
-* To try the 2.2.0 examples before the release, install the development branch::
-
-   $ python -m pip install git+https://github.com/thieu1995/permetrics.git@dev/2.2.0
-
-
-After installation, you can import Permetrics as any other Python module::
+Check the installed version::
 
    $ python
    >>> import permetrics

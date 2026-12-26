@@ -56,16 +56,18 @@ Here are some ways to contribute:
 - Review code submissions
 - Test the application and report issues
 
-Use Python 3.11 or newer in a virtual environment. From the repository root,
+Use Python 3.8 or newer in a virtual environment. From the repository root,
 install the development dependencies and run the same checks as CI.
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest -W error --doctest-modules tests/
 python -m flake8 permetrics tests setup.py
+python -W error .github/scripts/check_examples.py
 ```
 
-For documentation changes, build the HTML pages with warnings treated as errors.
+Build the documentation in a separate Python 3.11 or newer environment for Sphinx.
+Run the following commands from the repository root.
 
 ```bash
 python -m pip install -r docs/requirements.txt

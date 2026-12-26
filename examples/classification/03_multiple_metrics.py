@@ -4,9 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## To reduce coding time for using multiple metrics. There are few ways to do it with permetrics
-## We have to use OOP style
-
+# Score a spam filter on six messages. There is one true positive, one false alarm and one miss.
+# PS and RS both equal 0.5 for class 1. The final dictionary changes how results are averaged across classes.
 from permetrics.classification import ClassificationMetric
 
 y_true = [0, 1, 0, 0, 1, 0]

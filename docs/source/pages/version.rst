@@ -5,8 +5,12 @@ Version Usage
    :maxdepth: 3
 
 
-PerMetrics 2.2.0 (in development)
----------------------------------
+PerMetrics 2.2.0
+----------------
+
+The library runs on Python 3.8 and later. The following examples use
+evaluators introduced in 2.2.0. Select a task from the sidebar for the input
+format, worked examples and metric definitions.
 
 .. code-block:: python
 

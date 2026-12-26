@@ -65,8 +65,8 @@ signal reconstructions and reinforcement learning policies.
   17 recommendation, 15 object detection, 10 survival analysis, 18 fairness,
   13 calibration, 14 image quality, 14 text generation, 21 signal and 22 reinforcement learning)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
-* **Python versions:** >= 3.11
-* **Dependencies:** numpy, scipy
+* **Python versions:** 3.8 or later
+* **Dependencies:** NumPy 1.24.4 or later and SciPy 1.10.1 or later
 
 
 .. toctree::

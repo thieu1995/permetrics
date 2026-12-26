@@ -4,10 +4,12 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# The registry describes each measure without needing observations.
+# The best RMSE is zero. Its units are the same as those of the target.
 from permetrics import RegressionMetric
 
-rmse = RegressionMetric.get_support(name="RMSE", verbose=True)
+rmse = RegressionMetric.get_support(name="RMSE", verbose=False)
 print(rmse)
 
-all_metrics = RegressionMetric.get_support(name="all", verbose=True)
+all_metrics = RegressionMetric.get_support(name="all", verbose=False)
 print(all_metrics)

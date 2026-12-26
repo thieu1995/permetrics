@@ -19,7 +19,10 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
     return data, centroids, labels
 
 
-num_samples = 10000000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# The determinant ratio compares total scatter with within-cluster scatter.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5
@@ -29,8 +32,8 @@ data, centroids, labels = generate_dataset(num_samples, num_features, num_cluste
 time02 = time.perf_counter()
 cm = ClusteringMetric(y_true=labels, y_pred=labels, X=data)
 res = cm.det_ratio_index()
-print("res: ", res, time.perf_counter() - time02 )
+print("DRI", res, "seconds", time.perf_counter() - time02)
 
 time03 = time.perf_counter()
 s3 = cut.calculate_det_ratio_index(data, labels)
-print("res: ", s3, time.perf_counter() - time03)
+print("DRI", s3, "seconds", time.perf_counter() - time03)

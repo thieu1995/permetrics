@@ -4,14 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## This is modern and better way to use metrics
-## You only need to pass y_true, y_pred one time when creating metric object,
-## After that, you can get the value of any metrics without passing y_true, y_pred
-
-## 1. Import packages, classes
-## 2. Create object
-## 3. From object call function and use
-
+# Store six binary decisions once. Two mistakes give Hamming loss 2/6.
+# Three of the four true negatives are identified correctly, giving specificity 0.75.
 from permetrics.classification import ClassificationMetric
 
 y_true = [0, 1, 0, 0, 1, 0]

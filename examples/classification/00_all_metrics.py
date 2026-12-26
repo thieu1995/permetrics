@@ -4,10 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## 1. Import packages, classes
-## 2. Create object
-## 3. From object call function and use
-
+# The six entries are spam decisions. A 1 marks spam. One of two spam messages is found and one genuine message is flagged.
+# Binary F1 is 0.5. Macro F1 gives spam and genuine messages equal weight.
 from permetrics.classification import ClassificationMetric
 
 ## For integer labels or categorical labels

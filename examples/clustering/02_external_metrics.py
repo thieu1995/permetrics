@@ -4,16 +4,16 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## Better to use OOP to call all of the available functions
-## External metrics: Need y_true and y_pred and has suffix as score
-
+# The four generated blobs supply reference labels. Compare these with random assignments for the same points.
+# A normalized mutual information score near zero indicates that assignments reveal little about the reference groups.
 import numpy as np
 from permetrics import ClusteringMetric
 from sklearn.datasets import make_blobs
 
 # generate sample data
+rng = np.random.default_rng(42)
 X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
-y_pred = np.random.randint(0, 4, size=300)
+y_pred = rng.integers(0, 4, size=300)
 
 evaluator = ClusteringMetric(y_true=y_true, y_pred=y_pred)
 

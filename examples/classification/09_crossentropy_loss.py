@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Rows are observations. The one-hot row identifies the correct class and the corresponding probability sets its loss.
+# For the first row the model assigns only 0.2 to class 0, contributing -log(0.2) to the mean.
 import numpy as np
 from permetrics import ClassificationMetric
 

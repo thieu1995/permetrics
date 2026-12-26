@@ -4,8 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-## Scikit-learn library is limited with multi-output metrics, but permetrics can produce multi-output for all of metrics
-
+# Rows are three measurements. Each of the four columns is a separate sensor.
+# Raw scores keep one error per sensor. The first weight of 0.5 gives sensor one half the overall influence.
 import numpy as np
 from permetrics.regression import RegressionMetric
 
@@ -20,23 +20,11 @@ y_pred = np.array([ [2.5, 0.0, 2, 8],
 
 evaluator = RegressionMetric(y_true, y_pred)
 
-## 1. By default, all metrics can automatically return the multi-output results
-# rmse = evaluator.RMSE()
-# print(rmse)
+print("RMSE by sensor", evaluator.RMSE())
+print("Mean RMSE", evaluator.RMSE(multi_output="mean"))
+print("Weighted RMSE", evaluator.RMSE(multi_output=[0.5, 0.2, 0.1, 0.2]))
 
-## 2. If you want to take mean of all outputs, can set the parameter: multi-output = "mean"
-# rmse_2 = evaluator.RMSE(multi_output="mean")
-# print(rmse_2)
-
-## 3. If you want a specific metric has more important than other, you can set weight for each output.
-# rmse_3 = evaluator.RMSE(multi_output=[0.5, 0.05, 0.1, 0.35])
-# print(rmse_3)
-
-
-## Get multiple metrics with multi-output or single-output by parameters
-
-
-## 1. Get list metrics by using list_names
+# Align each parameter dictionary with its metric name.
 list_metrics = ["RMSE", "MAE", "MSE"]
 list_paras = [
     {"multi_output": "mean"},
@@ -55,53 +43,3 @@ dict_metrics = {
 }
 dict_result_2 = evaluator.get_metrics_by_dict(dict_metrics)
 print(dict_result_2)
-
-#     EVS = explained_variance_score
-#     ME = max_error
-#     MBE = mean_bias_error
-#     MAE = mean_absolute_error
-#     MSE = mean_squared_error
-#     RMSE = root_mean_squared_error
-#     MSLE = mean_squared_log_error
-#     MedAE = median_absolute_error
-#     MRE = MRB = mean_relative_bias = mean_relative_error
-#     MPE = mean_percentage_error
-#     MAPE = mean_absolute_percentage_error
-#     SMAPE = symmetric_mean_absolute_percentage_error
-#     MAAPE = mean_arctangent_absolute_percentage_error
-#     MASE = mean_absolute_scaled_error
-#     NSE = nash_sutcliffe_efficiency
-#     NNSE = normalized_nash_sutcliffe_efficiency
-#     WI = willmott_index
-#     R = PCC = pearson_correlation_coefficient
-#     AR = APCC = absolute_pearson_correlation_coefficient
-#     RSQ = R2s = pearson_correlation_coefficient_square
-#     CI = confidence_index
-#     COD = R2 = coefficient_of_determination
-#     ACOD = AR2 = adjusted_coefficient_of_determination
-#     DRV = deviation_of_runoff_volume
-#     KGE = kling_gupta_efficiency
-#     PCD = prediction_of_change_in_direction
-#     CE = cross_entropy
-#     KLD = kullback_leibler_divergence
-#     JSD = jensen_shannon_divergence
-#     VAF = variance_accounted_for
-#     RAE = relative_absolute_error
-#     RRSE = root_relative_squared_error
-#     A10 = a10_index
-#     A20 = a20_index
-#     A30 = a30_index
-#     NRMSE = normalized_root_mean_square_error
-#     RSE = residual_standard_error
-#     COV = covariance
-#     COR = correlation
-#     EC = efficiency_coefficient
-#     OI = overall_index
-#     CRM = coefficient_of_residual_mass
-#     NGINI = normalized_gini_coefficient
-#     RGINI = residual_gini_index
-#
-#     RE = RB = single_relative_bias = single_relative_error
-#     AE = single_absolute_error
-#     SE = single_squared_error
-#     SLE = single_squared_log_error

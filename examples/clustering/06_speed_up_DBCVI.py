@@ -20,7 +20,10 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
 
 
 
-num_samples = 10000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# DBCV rewards separation in sparse regions. Values near 1 indicate well-separated dense groups.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 2
 num_clusters = 5
 cluster_std = 0.5
@@ -31,8 +34,8 @@ data, centroids, labels = generate_dataset(num_samples, num_features, num_cluste
 time02 = time.perf_counter()
 cm = ClusteringMetric(y_true=labels, y_pred=labels, X=data)
 res = cm.density_based_clustering_validation_index()
-print("res: ", res, time.perf_counter() - time02 )
+print("DBCVI", res, "seconds", time.perf_counter() - time02)
 
 time03 = time.perf_counter()
 s3, _ = cut.calculate_dbcv_score(data, labels)
-print("res: ", s3, time.perf_counter() - time03)
+print("DBCVI", s3, "seconds", time.perf_counter() - time03)

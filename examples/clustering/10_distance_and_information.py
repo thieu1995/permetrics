@@ -1,5 +1,7 @@
 """Evaluate the same partition using features or reference labels."""
 
+# The coordinates form two tight pairs, separated by a gap of eight. Each partition assigns one label per coordinate.
+# The first partition preserves the pairs and the second mixes them. VIS below instead compares their memberships.
 from permetrics import ClusteringMetric
 
 

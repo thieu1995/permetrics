@@ -39,7 +39,10 @@ def compute_confusion_matrix_old_version(y_true, y_pred, normalize=False):
     return res
 
 
-num_samples = 100000
+# Each row is a synthetic point. Its label identifies the group that generated it.
+# Identical assignments should give zero disagreements in the pairwise confusion counts.
+# Each timing ends with elapsed seconds. Increase num_samples to benchmark larger inputs.
+num_samples = 500
 num_features = 4
 num_clusters = 8
 cluster_std = 0.5

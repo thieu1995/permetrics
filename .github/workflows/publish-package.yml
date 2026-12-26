@@ -18,11 +18,11 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +46,11 @@ jobs:
         run: |
           python -m pytest -W error --doctest-modules --junitxml=junit/pytest-results-${{ matrix.python-version }}.xml --cov=$PROJECT_NAME --cov-report=xml tests/
           python -m flake8 permetrics tests setup.py
+
+      - name: Run examples and documentation snippets
+        env:
+          MPLBACKEND: Agg
+        run: python -W error .github/scripts/check_examples.py
 
       - name: Upload pytest test results
         uses: actions/upload-artifact@v7

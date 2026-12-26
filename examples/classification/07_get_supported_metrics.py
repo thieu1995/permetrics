@@ -4,10 +4,12 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+# Use the registry to choose a metric before collecting predictions.
+# AS is accuracy. Its best value is 1, so a larger value is better.
 from permetrics import ClassificationMetric
 
-ascore = ClassificationMetric.get_support(name="AS", verbose=True)
+ascore = ClassificationMetric.get_support(name="AS", verbose=False)
 print(ascore)
 
-all_metrics = ClassificationMetric.get_support(name="all", verbose=True)
+all_metrics = ClassificationMetric.get_support(name="all", verbose=False)
 print(all_metrics)
