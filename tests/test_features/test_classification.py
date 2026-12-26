@@ -204,6 +204,16 @@ class TestAggregateEngine:
         )
         assert res == 0.95
 
+    @pytest.mark.parametrize("y_true, y_pred, pos_label, expected", [
+        ([0, 0], [0, 0], 1, 1.0),
+        (["no"], ["no"], "yes", 1.0),
+        ([1, 1], [1, 1], 1, 0.0),  # No actual negatives.
+        ([0, 0, 1], [0, 1, 1], 1, 0.5),
+    ])
+    def test_binary_specificity(self, y_true, y_pred, pos_label, expected):
+        metric = ClassificationMetric(y_true, y_pred)
+        assert metric.specificity_score(pos_label=pos_label, average="binary") == expected
+
     def test_aggregate_none_branch(self, metric, mock_du, mock_cu):
         mock_du.format_classification_data.return_value = (
             np.array([0, 1]),
