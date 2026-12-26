@@ -138,3 +138,8 @@ def test_homogeneity_with_different_numbers_of_clusters(y, pred):
 def test_entropy_score_weights_clusters_by_size():
     # Cluster 0 holds 4 of 6 samples with entropy 1 bit, cluster 1 is pure.
     assert ClusteringMetric([0, 0, 1, 1, 2, 2], [0, 0, 0, 0, 1, 1]).EnS() == pytest.approx(4 / 6)
+
+
+def test_modified_dunn_index_does_not_depend_on_label_order():
+    X = np.array([[0.0], [4.0], [5.0], [9.0], [9.1]])
+    assert ClusteringMetric(X=X, y_pred=[0, 0, 1, 1, 1]).DI() == pytest.approx(ClusteringMetric(X=X, y_pred=[1, 1, 0, 0, 0]).DI())
