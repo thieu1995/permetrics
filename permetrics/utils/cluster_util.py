@@ -894,7 +894,7 @@ def compute_entropy(labels):
 
 
 def compute_conditional_entropy(y_true, y_pred):
-    unique_labels_pred = np.unique(y_true)
+    unique_labels_pred = np.unique(y_pred)
     entropy_sum = 0
     for label in unique_labels_pred:
         mask = y_pred == label

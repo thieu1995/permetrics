@@ -125,3 +125,11 @@ def test_variation_of_information_matches_mutual_information_identity():
     expected = (mutual_info_score(y, y) + mutual_info_score(pred, pred) - 2 * mutual_info_score(y, pred)) / np.log(2)
     assert ClusteringMetric(y, pred).VIS() == pytest.approx(expected)
     assert ClusteringMetric(pred, y).VIS() == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("y, pred", [([0, 1, 0, 1, 0, 1], [0, 0, 1, 1, 2, 2]), ([0, 0, 1, 1, 2, 2], [0, 1, 0, 1, 0, 1])])
+def test_homogeneity_with_different_numbers_of_clusters(y, pred):
+    cm = ClusteringMetric(y, pred)
+    assert cm.HS() == pytest.approx(homogeneity_score(y, pred))
+    assert cm.CS() == pytest.approx(completeness_score(y, pred))
+    assert cm.VMS() == pytest.approx(v_measure_score(y, pred))
