@@ -29,10 +29,11 @@ Where:
 Handling Edge Cases (Finite Values)
 -----------------------------------
 
-The Calinski-Harabasz index is mathematically undefined when there is only one cluster (:math:`K = 1`), as the denominator :math:`(K - 1)` becomes zero. The function provides parameters to safely handle this scenario:
-
-* **force_finite (bool):** If ``True``, the function will catch the undefined mathematical operation and return a safe, finite number instead of raising an exception. Default is ``True``.
-* **finite_value (float):** The specific fallback value returned when ``force_finite=True`` and the clustering has only 1 cluster. Default is ``0.0``.
+The index is undefined for a single cluster, one cluster per sample, or
+zero within-cluster dispersion. By default, ``CHI()`` returns ``0.0`` in
+these cases. Set ``finite_value`` to select another fallback, or set
+``force_finite=False`` to raise ``ValueError``. Arguments passed to ``CHI()``
+override the settings supplied when creating ``ClusteringMetric``.
 
 -------------------------------------------------------------------------------
 
@@ -42,7 +43,6 @@ Properties
 * **Best possible score:** No strict upper bound (Higher value is better).
 * **Worst possible score:** ``0.0``
 * **Range:** ``[0.0, +inf)``
-* **Notes:**  This metric in scikit-learn library is wrong in calculate the intra_disp variable (WGSS) `Scikit-Learn Calinski-Harabasz <https://github.com/scikit-learn/scikit-learn/blob/7f9bad99d/sklearn/metrics/cluster/_unsupervised.py#L351C1-L351C1>`_
 
 -------------------------------------------------------------------------------
 
@@ -50,7 +50,7 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 12,13,23,26
+    :emphasize-lines: 12,13,23-25
 
     from permetrics.clustering import ClusteringMetric
     import numpy as np
@@ -74,8 +74,6 @@ Example Usage
 
     # All data points are predicted to be in the same single cluster (label 0)
     y_pred_single = np.array([0, 0, 0, 0, 0, 0])
-    cm_single = ClusteringMetric(X=X_data, y_pred=y_pred_single)
-
-    # Returns the finite_value (0.0) instead of crashing
-    chi_safe = cm_single.CHI(force_finite=True, finite_value=0.0)
-    print(f"CHI with 1 cluster (Safe Mode): {chi_safe}")
+    cm_single = ClusteringMetric(X=X_data, y_pred=y_pred_single, finite_value=-7.0)
+    print(cm_single.CHI())                  # -7.0
+    print(cm_single.CHI(finite_value=0.0))  # 0.0

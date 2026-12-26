@@ -265,24 +265,25 @@ class ClusteringMetric(Evaluator):
         y_pred, _, _, _ = self.get_processed_internal_data(y_pred)
         return cu.calculate_ball_hall_index(X, y_pred)
 
-    def calinski_harabasz_index(self, X=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
+    def calinski_harabasz_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """
         Compute the Calinski and Harabasz (1974) index. It is also known as the Variance Ratio Criterion.
-        The score is defined as ratio between the within-cluster dispersion and the between-cluster dispersion.
+        The score is the ratio of between-cluster to within-cluster mean squares.
 
         Args:
             X (array-like of shape (n_samples, n_features)):
                 A list of `n_features`-dimensional data points. Each row corresponds to a single data point.
             y_pred (array-like of shape (n_samples,)): Predicted labels for each sample.
-            force_finite (bool): Make result as finite number
-            finite_value (float): The value that used to replace the infinite value or NaN value.
+            force_finite (bool): Override the instance setting (default True). If False,
+                raise ValueError for undefined scores.
+            finite_value (float): Override the instance fallback for undefined scores (default 0.0).
 
         Returns:
             result (float): The resulting Calinski-Harabasz index.
         """
         X = self.check_X(X)
         y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
-        return cu.calculate_calinski_harabasz_index(X, y_pred, force_finite, finite_value)
+        return cu.calculate_calinski_harabasz_index(X, y_pred, force_finite, 0.0 if finite_value is None else finite_value)
 
     def xie_beni_index(self, X=None, y_pred=None, force_finite=True, finite_value=1e10, **kwargs):
         """

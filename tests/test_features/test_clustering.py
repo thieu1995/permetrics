@@ -124,12 +124,26 @@ EDGE_CASES_INTERNAL = {
 }
 
 
-def test_calinski_harabasz_single_cluster_finite_value():
-    X, y_pred = EDGE_CASES_INTERNAL["single_cluster"]
+@pytest.mark.parametrize("data", EDGE_CASES_INTERNAL.values(), ids=EDGE_CASES_INTERNAL.keys())
+def test_calinski_harabasz_finite_value(data):
+    X, y_pred = data
     cm = ClusteringMetric(X=X, y_pred=y_pred)
 
     assert cm.calinski_harabasz_index() == 0.0
     assert cm.calinski_harabasz_index(finite_value=-7.0) == -7.0
+    with pytest.raises(ValueError, match="undefined"):
+        cm.CHI(force_finite=False)
+
+
+def test_calinski_harabasz_instance_defaults_and_overrides():
+    X, y_pred = EDGE_CASES_INTERNAL["single_cluster"]
+    cm = ClusteringMetric(X=X, y_pred=y_pred, finite_value=-7.0)
+    assert cm.CHI() == -7.0
+    assert cm.CHI(finite_value=0.0) == 0.0
+    strict = ClusteringMetric(X=X, y_pred=y_pred, force_finite=False)
+    with pytest.raises(ValueError, match="undefined"):
+        strict.CHI()
+    assert strict.CHI(force_finite=True) == 0.0
 
 
 @pytest.mark.parametrize("edge_name, data", EDGE_CASES_INTERNAL.items())

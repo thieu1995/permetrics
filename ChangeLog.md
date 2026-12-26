@@ -5,7 +5,7 @@
 * Added internal Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices using Euclidean distances and predicted labels. The existing external scores (`GAS`, `HGS`, `TauS`) still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
 
 ### 🐛 Fixed
-* The Calinski–Harabasz index now uses `finite_value` (default `0.0`) when the score is undefined and `force_finite=True` ([#21](https://github.com/thieu1995/permetrics/pull/21)).
+* The Calinski–Harabasz index now honors `force_finite` and `finite_value` on both the instance and the method. Method arguments take precedence ([#20](https://github.com/thieu1995/permetrics/issues/20), [#21](https://github.com/thieu1995/permetrics/pull/21)).
 * Binary specificity now returns `1.0` when all samples are negative and correctly classified ([#22](https://github.com/thieu1995/permetrics/pull/22)).
 
 ### Documentation
