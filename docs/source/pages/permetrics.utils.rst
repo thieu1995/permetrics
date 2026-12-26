@@ -52,3 +52,10 @@ permetrics.utils.multilabel\_util module
 .. automodule:: permetrics.utils.multilabel_util
    :members:
    :show-inheritance:
+
+permetrics.utils.forecasting\_util module
+-----------------------------------------
+
+.. automodule:: permetrics.utils.forecasting_util
+   :members:
+   :show-inheritance:

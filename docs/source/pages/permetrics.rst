@@ -63,6 +63,15 @@ permetrics.ranking module
    :show-inheritance:
    :no-index:
 
+permetrics.forecasting module
+-----------------------------
+
+.. automodule:: permetrics.forecasting
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

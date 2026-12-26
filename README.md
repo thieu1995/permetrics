@@ -25,8 +25,8 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**175 metrics** across regression (53), single-label classification (25), multi-label
-classification (27), clustering (50), and ranking (20).
+**205 metrics** across regression (53), single-label classification (25), multi-label
+classification (27), clustering (50), ranking (20), and forecasting (30).
 
 **Examples of metrics added for 2.2.0**
 
@@ -37,6 +37,7 @@ classification (27), clustering (50), and ranking (20).
 | Predicting multiple labels per sample | AS, HML, F1S, JSI, LRAP, LRL, CE, BCE and [19 more](docs/source/pages/multilabel.rst) | [Multi-label](examples/multilabel/) |
 | Cluster separation and partition comparison | CI, MRI, GPI, VIS | [Clustering](examples/clustering/10_distance_and_information.py) |
 | Retrieval, recommendations and learning to rank | P, R, HR, MAP, MRR, NDCG, ERR, BPREF and [12 more](docs/source/pages/ranking.rst) | [Ranking](examples/ranking/) |
+| Time series, demand and probabilistic forecasts | MASE, RMSSE, WRMSSE, OWA, WIS, CRPS, ES, VS and [22 more](docs/source/pages/forecasting.rst) | [Forecasting](examples/forecasting/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -167,6 +168,23 @@ print(metric.get_metrics_by_dict({"P": {"k": 1}, "R": {"k": 2}}))  # {'P': 0.5, 
 
 For already ranked item IDs, use `input_format="items"`. See the [ranking guide](docs/source/pages/ranking.rst)
 for graded judgments, missing results, tied scores and the two MAP@k conventions.
+
+## Evaluate a forecast (2.2.0 development branch)
+
+Pass the history available at the forecast origin as `y_train`. Each row of
+`y_true` and `y_pred` is a future time step. Here the historical one-step
+changes have magnitude 2 and the forecast misses by 1.5 units on average.
+
+```python
+from permetrics import ForecastingMetric
+
+metric = ForecastingMetric(y_true=[2, 6], y_pred=[3, 4], y_train=[0, 2, 4], m=1)
+print(metric.get_metrics_by_list_names(["MAE", "MASE"]))  # {'MAE': 1.5, 'MASE': 0.75}
+print(metric.CRPS(y_pred=[[1, 3], [3, 5]]))  # 1.0
+```
+
+The [forecasting guide](docs/source/pages/forecasting.rst) explains seasonal
+scaling, benchmark forecasts, quantile grids, prediction intervals and ensemble members.
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 
 for more detailed installation instructions, explanations, and examples.

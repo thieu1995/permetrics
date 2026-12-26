@@ -15,6 +15,12 @@ PerMetrics 2.2.0 (in development)
     print(RankingMetric([1, 0], [0.1, 0.9]).MRR())  # 0.5
     print(MultiLabelMetric([[1, 1]], [[0.8, 0.4]]).HML())  # 0.5
 
+.. code-block:: python
+
+    from permetrics import ForecastingMetric
+
+    print(ForecastingMetric([2, 6], [3, 4], y_train=[0, 2, 4]).MASE())  # 0.75
+
 
 Permetrics version >= 1.4.0
 ---------------------------

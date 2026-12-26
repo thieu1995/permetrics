@@ -34,6 +34,7 @@ setuptools.setup(
     long_description=readme(),
     long_description_content_type="text/markdown",
     keywords=["regression", "classification", "multi-label classification", "clustering", "ranking", "information retrieval", "metrics", "performance metrics",
+              "forecasting", "time series", "probabilistic forecasts", "mase", "rmsse", "crps",
               "rmse", "mae", "mape", "nse", "nash-sutcliffe-efficiency", "willmott-index",
               "precision", "accuracy", "recall", "f1 score", "pearson correlation coefficient",
               "r2", "Kling-Gupta Efficiency", "Gini Coefficient", "Matthews Correlation Coefficient",
