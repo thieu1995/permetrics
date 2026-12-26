@@ -5,6 +5,16 @@ Version Usage
    :maxdepth: 3
 
 
+PerMetrics 2.2.0 (in development)
+---------------------------------
+
+.. code-block:: python
+
+    from permetrics import RankingMetric
+
+    print(RankingMetric([1, 0], [0.1, 0.9]).MRR())  # 0.5
+
+
 Permetrics version >= 1.4.0
 ---------------------------
 

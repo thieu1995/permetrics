@@ -33,13 +33,14 @@ Let's go through some examples.
 Examples
 ========
 
-There are several ways you can use a performance metrics in this library. However, the most used are these two ways: functional-based and object-oriented
-based programming. We will go through detail of how to use 3 main type of metrics (regression, classification, and clustering) with these two methods.
+Pass data to the evaluator once or supply it to individual metric methods.
+The examples cover regression, classification, clustering and ranking.
 
 
 .. include:: examples/regression.rst
 .. include:: examples/classification.rst
 .. include:: examples/clustering.rst
+.. include:: examples/ranking.rst
 
 
 .. toctree::

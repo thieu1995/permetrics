@@ -45,6 +45,15 @@ permetrics.clustering module
    :show-inheritance:
    :no-index:
 
+permetrics.ranking module
+-------------------------
+
+.. automodule:: permetrics.ranking
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

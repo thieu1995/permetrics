@@ -52,12 +52,11 @@ Welcome to Permetrics's documentation!
    :target: https://www.gnu.org/licenses/gpl-3.0
 
 
-PerMetrics is a python library for performance metrics of machine learning models. We aim to implement all
-performance metrics for problems such as regression, classification, clustering, ... problems. Helping users in all
-field access metrics as fast as possible
+PerMetrics is a Python library for evaluating regression, classification,
+clustering and ranking models.
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Total metrics**: 128 (53 regression metrics, 25 classification metrics, 50 clustering metrics)
+* **Total metrics**: 148 (53 regression, 25 classification, 50 clustering, 20 ranking)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
 * **Python versions:** >= 3.11
 * **Dependencies:** numpy, scipy
@@ -77,6 +76,7 @@ field access metrics as fast as possible
    pages/regression.rst
    pages/classification.rst
    pages/clustering.rst
+   pages/ranking.rst
 
 
 .. toctree::

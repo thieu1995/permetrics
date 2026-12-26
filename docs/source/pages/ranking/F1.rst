@@ -1,0 +1,22 @@
+F1 - F1 at k
+============
+
+Balance precision and recall at a shared cutoff.
+Use ``f1_at_k()`` or ``F1()``.
+
+.. math::
+
+    F_1@k = \frac{2 H_k}{k + R}
+
+Here H is the hit count in the prefix and R is the total relevant count.
+PerMetrics computes F1 within each query before averaging. A zero denominator
+uses the configured fallback. See :cite:`mcsherry2008ties`.
+
+.. code-block:: python
+
+    from permetrics import RankingMetric
+
+    metric = RankingMetric([1, 0, 1, 0, 0], [3, 5, 4, 2, 1])
+    print(round(metric.F1(k=3), 4))  # 0.8
+
+See :doc:`../ranking` for input formats and query aggregation.

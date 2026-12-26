@@ -25,15 +25,16 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**128 metrics** across regression (53), classification (25), and clustering (50).
+**148 metrics** across regression (53), classification (25), clustering (50), and ranking (20).
 
 **Examples of metrics added for 2.2.0**
 
 | Evaluation task | Metrics | Example |
 | --- | --- | --- |
 | Forecast errors, quantiles and agreement | RMSLE, WAPE, MPL, D2PS, CCC | [Regression](examples/regression/06_forecast_metrics.py) |
-| Class imbalance, ranking and confidence calibration | BAS, TKAS, APS, ECE, MCE | [Classification](examples/classification/13_ranking_and_calibration.py) |
+| Class imbalance, class scores and confidence calibration | BAS, TKAS, APS, ECE, MCE | [Classification](examples/classification/13_ranking_and_calibration.py) |
 | Cluster separation and partition comparison | CI, MRI, GPI, VIS | [Clustering](examples/clustering/10_distance_and_information.py) |
+| Retrieval, recommendations and learning to rank | P, R, HR, MAP, MRR, NDCG, ERR, BPREF and [12 more](docs/source/pages/ranking.rst) | [Ranking](examples/ranking/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -125,6 +126,22 @@ results = evaluator.get_metrics_by_list_names(
 result01 = evaluator.RMSE(multi_output="raw_values")
 result02 = evaluator.MAE(multi_output="raw_values")
 ```
+
+## Evaluate a search ranking (2.2.0 development branch)
+
+Each row represents one query. Supply a relevance grade and a model score for each
+candidate in the same order. Larger scores rank first.
+
+```python
+from permetrics import RankingMetric
+
+metric = RankingMetric(y_true=[[1, 0, 1], [0, 1]], y_pred=[[0.9, 0.6, 0.2], [0.8, 0.4]])
+print(metric.MRR())  # 0.75
+print(metric.get_metrics_by_dict({"P": {"k": 1}, "R": {"k": 2}}))  # {'P': 0.5, 'R': 0.75}
+```
+
+For already ranked item IDs, use `input_format="items"`. See the [ranking guide](docs/source/pages/ranking.rst)
+for graded judgments, missing results, tied scores and the two MAP@k conventions.
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 
 for more detailed installation instructions, explanations, and examples.
