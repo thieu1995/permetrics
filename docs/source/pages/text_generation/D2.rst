@@ -1,0 +1,23 @@
+D2 - Distinct-2
+===============
+
+Fraction of distinct bigrams without crossing sentence boundaries.
+Use ``distinct_2()`` or ``D2()``.
+
+.. math::
+
+    |\{g:g\in H_2\}|/|H_2|
+
+Score two generated sentences with alternative references for the first sentence.
+
+.. code-block:: python
+
+    from permetrics import TextGenerationMetric
+
+    metric = TextGenerationMetric(
+        [["a red bird", "one red bird"], ["a blue fish"]],
+        ["a red bird", "a small fish"],
+    )
+    print(round(metric.D2(), 5))  # 1.0
+
+See :doc:`../text_generation` for notation, input formats and edge cases.

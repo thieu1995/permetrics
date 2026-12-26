@@ -37,6 +37,7 @@ setuptools.setup(
               "forecasting", "time series", "probabilistic forecasts", "mase", "rmsse", "crps",
               "anomaly detection", "outlier detection", "range precision", "range recall", "vus-pr",
               "dimensionality reduction", "association rules", "segmentation", "distributions", "feature selection",
+              "recommendation", "object detection", "survival analysis", "fairness", "calibration", "image quality", "text generation",
               "rmse", "mae", "mape", "nse", "nash-sutcliffe-efficiency", "willmott-index",
               "precision", "accuracy", "recall", "f1 score", "pearson correlation coefficient",
               "r2", "Kling-Gupta Efficiency", "Gini Coefficient", "Matthews Correlation Coefficient",
@@ -48,7 +49,7 @@ setuptools.setup(
               "spearman correlation coefficient (SCC)", "Performance analysis"],
     url="https://github.com/thieu1995/permetrics",
     project_urls={
-        'Documentation': 'https://mafese.readthedocs.io/',
+        'Documentation': 'https://permetrics.readthedocs.io/',
         'Source Code': 'https://github.com/thieu1995/permetrics',
         'Bug Tracker': 'https://github.com/thieu1995/permetrics/issues',
         'Change Log': 'https://github.com/thieu1995/permetrics/blob/master/ChangeLog.md',

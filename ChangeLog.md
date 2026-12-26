@@ -2,6 +2,13 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added [`RecommendationMetric`](docs/source/pages/recommendation.rst) with 17 measures for ranked relevance, personalization, exposure and novelty.
+* Added [`ObjectDetectionMetric`](docs/source/pages/object_detection.rst) with 15 measures for scored bounding boxes, per-class precision and recall curves.
+* Added [`SurvivalAnalysisMetric`](docs/source/pages/survival_analysis.rst) with 10 measures for right-censored outcomes, risk rankings and survival probabilities.
+* Added [`FairnessMetric`](docs/source/pages/fairness.rst) with 18 measures for weighted binary decision rates, intersectional group disparities and individual benefit inequality.
+* Added [`CalibrationMetric`](docs/source/pages/calibration.rst) with 13 measures for binary and multiclass calibration errors, reliability diagrams and probabilistic scores.
+* Added [`ImageQualityMetric`](docs/source/pages/image_quality.rst) with 14 measures for full-reference spatial, intensity and spectral fidelity.
+* Added [`TextGenerationMetric`](docs/source/pages/text_generation.rst) with 14 measures for token and character comparisons with support for multiple references.
 * Added [`DimensionalityReductionMetric`](docs/source/pages/dimensionality_reduction.rst) with 16 measures for neighborhood preservation and distance distortion in embeddings.
 * Added [`AssociationRuleMetric`](docs/source/pages/association_rule.rst) with 21 measures for association rules from item baskets, occurrence vectors and contingency tables.
 * Added [`SegmentationMetric`](docs/source/pages/segmentation.rst) with 19 measures for semantic mask overlap, volume agreement and physical boundary distances.

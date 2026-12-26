@@ -121,6 +121,62 @@ permetrics.feature_selection module
    :show-inheritance:
    :no-index:
 
+permetrics.recommendation module
+--------------------------------
+
+.. automodule:: permetrics.recommendation
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.object_detection module
+----------------------------------
+
+.. automodule:: permetrics.object_detection
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.survival_analysis module
+-----------------------------------
+
+.. automodule:: permetrics.survival_analysis
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.fairness module
+--------------------------
+
+.. automodule:: permetrics.fairness
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.calibration module
+-----------------------------
+
+.. automodule:: permetrics.calibration
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.image_quality module
+-------------------------------
+
+.. automodule:: permetrics.image_quality
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.text_generation module
+---------------------------------
+
+.. automodule:: permetrics.text_generation
+   :members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

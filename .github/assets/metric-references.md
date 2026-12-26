@@ -165,3 +165,70 @@ larger scores indicate stronger evidence of an anomaly.
 | PS, RS, F1S, FBS, JSI, FDR, FPR, FNR, HML, EMR, MCC, NFS, SR | [Feature extraction and evaluation](https://www.causality.inf.ethz.ch/ciml/FeatureExtractionManuscript.pdf#page=90) and [scikit-learn classification metrics](https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics) | A decision denotes membership of a candidate feature. Compute recovery and size per run before averaging. |
 | NS, KI, LS | [Nogueira et al., 2018](https://www.jmlr.org/papers/v18/17-514.html), [Kuncheva, 2007](https://research.bangor.ac.uk/en/publications/a-stability-index-for-feature-selection/) and [Lustgarten formula](https://rdrr.io/cran/stabm/man/stabilityLustgarten.html) | Use sample variance for Nogueira, equal subset sizes for Kuncheva and the feasible overlap range for Lustgarten. |
 | JS, DS, OS, HS, PSS | [Stability measures in stabm](https://cran.rstudio.com/web/packages/stabm/stabm.pdf) and [stability review](https://doi.org/10.1016/j.jksuci.2019.06.012) | Average pairwise similarities over unordered pairs of runs on the same feature universe. |
+
+## Recommendation
+
+[Guide](../../docs/source/pages/recommendation.rst) and [runnable examples](../../examples/recommendation/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| P, R, F1, HR, MAP, MRR, NDCG | [RecBole](https://recbole.io/docs/v1.0.1/recbole/recbole.evaluator.metrics.html) and [PerMetrics ranking](../../docs/source/pages/ranking.rst) | Evaluate ranked item IDs and binary held-out relevance with the same cutoffs as RankingMetric. |
+| CC, UC, ENT, GINI, POP, NOV | [Recommenders](https://recommenders-team.github.io/recommenders/evaluation.html) and [Kaminskas and Bridge, 2016](https://doi.org/10.1145/2926720) | Include unused catalog items in coverage and Gini. NOV uses historical self-information in bits. |
+| PER, ILD, UNEXP, SER | [Survey of recommendation objectives](https://doi.org/10.1145/2926720) and [RecMetrics](https://github.com/statisticianinstilettos/recmetrics/blob/master/recmetrics/metrics.py) | Use Jaccard distance between lists, cosine distance within lists and a supplied baseline for unexpected items. SER also requires a relevance hit. |
+
+## Object Detection
+
+[Guide](../../docs/source/pages/object_detection.rst) and [runnable examples](../../examples/object_detection/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| PS, RS, F1S, FBS, MR, FPPI, MIOU, VOCAP | [Padilla et al., 2021](https://doi.org/10.3390/electronics10030279) and [Object Detection Metrics](https://github.com/rafaelpadilla/Object-Detection-Metrics) | Use continuous coordinates, greedy matching and the VOC all-points precision envelope. MIOU averages over matched pairs only. |
+| AP, AP50, AP75, MAP, AR, AR1, AR10 | [COCO evaluator](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py) | Use 101 recall levels and ten IoU cutoffs for MAP and AR. Compare ordinary ground truth across all areas, excluding classes without annotations. |
+
+## Survival Analysis
+
+[Guide](../../docs/source/pages/survival_analysis.rst) and [runnable examples](../../examples/survival_analysis/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| CI, DXY, IPCW | [Uno et al., 2011](https://doi.org/10.1002/sim.4154) and [scikit-survival](https://scikit-survival.readthedocs.io/en/stable/api/metrics.html) | Half credit for tied risks. IPCW uses reverse Kaplan-Meier weights and an optional upper event-time limit. |
+| AUC, IAUC, BS, IBS, NBLL, INBLL | [Dynamic AUC](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.cumulative_dynamic_auc.html), [Brier score](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.brier_score.html) and [IPCW log scores](https://pyhealth.readthedocs.io/en/latest/_modules/pyhealth/metrics/survival_curve.html) | Use censoring weights for observed cases and controls. Integrate AUC by survival drops and losses by normalized trapezoids. |
+| NPLL | [Cox partial likelihood](https://opensource.nibr.com/torchsurv/_autosummary/torchsurv.loss.cox.html) | Breslow ties and a mean per observed event. |
+
+## Fairness
+
+[Guide](../../docs/source/pages/fairness.rst) and [runnable examples](../../examples/fairness/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| DPD, DPR, EOD, EOR, EODDS, EORATIO, AAOD | [Hardt et al., 2016](https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html) and [Fairlearn](https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html) | Compare group extrema. Equal opportunity uses TPR. Equalized odds uses both TPR and FPR. AAOD averages the two unsigned gaps. |
+| FPRD, FPRR, PPD, PPR, ACCD, ACCR, ERRD, ERRR, NPVD, NPVR, TI | [AI Fairness 360](https://aif360.readthedocs.io/en/latest/modules/generated/aif360.metrics.ClassificationMetric.html) and [generalized entropy](https://aif360.readthedocs.io/en/latest/modules/generated/aif360.sklearn.metrics.generalized_entropy_error.html) | Group ratios divide the smallest rate by the largest. TI uses individual benefit and the entropy index with alpha one. |
+
+## Calibration
+
+[Guide](../../docs/source/pages/calibration.rst) and [runnable examples](../../examples/calibration/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| ECE, MCE, RMSCE, BIAS, SCE, ACE | [Guo et al., 2017](https://proceedings.mlr.press/v70/guo17a.html), [Nixon et al., 2019](https://arxiv.org/abs/1904.01685) and [calibration curves](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html) | Use positive-event or top-label reliability diagrams. SCE and ACE average over all classes. |
+| BS, BSS, NLL, REL, RES, UNC, BBS | [Murphy, 1973](https://journals.ametsoc.org/view/journals/apme/12/4/1520-0450_1973_012_0595_anvpot_2_0_co_2.xml) and [scikit-learn calibration](https://scikit-learn.org/stable/modules/calibration.html) | Decompose the score of bin means. Evaluate unbinned probabilities separately for BS, BSS and NLL. |
+
+## Image Quality
+
+[Guide](../../docs/source/pages/image_quality.rst) and [runnable examples](../../examples/image_quality/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| MAE, MSE, RMSE, MAXE, NAE, NRMSE, PSNR, SNR, NCC | [scikit-image metrics](https://scikit-image.org/docs/stable/api/skimage.metrics.html) | Use aligned floating-point intensities. NRMSE uses the Euclidean convention. |
+| SSIM, DSSIM, UQI | [Wang et al., 2004](https://ece.uwaterloo.ca/~z70wang/publications/ssim.html) and [Wang and Bovik, 2002](https://www.ece.uwaterloo.ca/~z70wang/publications/uqi.html) | SSIM averages valid local windows. UQI uses one global window per channel. |
+| SAM, ERGAS | [Spectral angle](https://lightning.ai/docs/torchmetrics/1.6.2/image/spectral_angle_mapper) and [ERGAS](https://lightning.ai/docs/torchmetrics/stable/image/error_relative_global_dimensionless_synthesis) | SAM returns radians. ERGAS uses the ratio of pixel sizes. |
+
+## Text Generation
+
+[Guide](../../docs/source/pages/text_generation.rst) and [runnable examples](../../examples/text_generation/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| BLEU, BP, LR | [Papineni et al., 2002](https://aclanthology.org/P02-1040/) and [SacreBLEU](https://github.com/mjpost/sacrebleu) | Pool clipped counts with closest reference lengths. Use whitespace tokens, exponential smoothing and effective order by default. |
+| ROUGE1, ROUGE2, ROUGEN, ROUGEL, CHRF | [Lin, 2004](https://aclanthology.org/W04-1013/), [Popović, 2015](https://aclanthology.org/W15-3049/) and [SacreBLEU chrF](https://github.com/mjpost/sacrebleu/blob/master/sacrebleu/metrics/chrf.py) | Use the best reference for each example. Pool counts for chrF. Return fractions throughout. |
+| WER, CER, EM, D1, D2, DN | [JiWER](https://github.com/jitsi/jiwer) and [Li et al., 2016](https://aclanthology.org/N16-1014/) | Use edit counts for word and character errors, token identity for exact match and corpus-level distinct n-gram fractions. |

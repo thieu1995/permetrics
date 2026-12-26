@@ -25,10 +25,12 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**341 metrics** across regression (53), single-label classification (25), multi-label
+**442 documented metric entries across 19 tasks**, including regression (53), single-label classification (25), multi-label
 classification (27), clustering (50), ranking (20), forecasting (30), anomaly detection (38),
 dimensionality reduction (16), association rules (21), segmentation (19),
-distributions (21), and feature selection (21).
+distributions (21), feature selection (21), recommendation (17), object detection (15),
+survival analysis (10), fairness (18), calibration (13), image quality (14), and text generation (14).
+The count includes metrics shared by multiple tasks, such as precision at k in ranking and recommendation.
 
 **Examples of metrics added for 2.2.0**
 
@@ -46,6 +48,13 @@ distributions (21), and feature selection (21).
 | Image and volume segmentation | DICE, IOU, GDS, HD95, ASSD, NSD and [13 more](docs/source/pages/segmentation.rst) | [Segmentation](examples/segmentation/) |
 | Distributions and samples | KLD, JSD, TVD, HD, WD, KS and [15 more](docs/source/pages/distribution.rst) | [Distribution](examples/distribution/) |
 | Feature selection | EMR, FDR, NS, KI, LS, JS and [15 more](docs/source/pages/feature_selection.rst) | [Feature Selection](examples/feature_selection/) |
+| Recommendation | P, NDCG, CC, GINI, NOV, ILD and [11 more](docs/source/pages/recommendation.rst) | [Recommendation](examples/recommendation/) |
+| Object Detection | AP50, AP75, VOCAP, MAP, AR1, AR10 and [9 more](docs/source/pages/object_detection.rst) | [Object Detection](examples/object_detection/) |
+| Survival Analysis | CI, IPCW, NPLL, AUC, IAUC, IBS and [4 more](docs/source/pages/survival_analysis.rst) | [Survival Analysis](examples/survival_analysis/) |
+| Fairness | DPD, DPR, EOD, EODDS, AAOD, TI and [12 more](docs/source/pages/fairness.rst) | [Fairness](examples/fairness/) |
+| Calibration | ECE, RMSCE, ACE, BSS, REL, RES and [7 more](docs/source/pages/calibration.rst) | [Calibration](examples/calibration/) |
+| Image Quality | PSNR, SSIM, UQI, NCC, SAM, ERGAS and [8 more](docs/source/pages/image_quality.rst) | [Image Quality](examples/image_quality/) |
+| Text Generation | BLEU, ROUGE1, ROUGEL, CHRF, WER, CER and [8 more](docs/source/pages/text_generation.rst) | [Text Generation](examples/text_generation/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -83,7 +92,13 @@ Install the [current PyPI release](https://pypi.python.org/pypi/permetrics):
 $ pip install permetrics
 ```
 
-After installation, you can import Permetrics as any other Python module:
+Install the 2.2.0 development branch to run the new examples.
+
+```sh
+$ pip install git+https://github.com/thieu1995/permetrics.git@dev/2.2.0
+```
+
+Check the installed PerMetrics version.
 
 ```sh
 $ python
@@ -273,6 +288,90 @@ from permetrics import FeatureSelectionMetric
 metric = FeatureSelectionMetric(y_pred=[[1, 1, 0, 0], [1, 0, 1, 0]])
 print(metric.selection_frequency().tolist())  # [1.0, 0.5, 0.5, 0.0]
 print(metric.KI())  # 0.0
+```
+
+## Recommendation (2.2.0 development branch)
+
+Compare ranked item IDs and the fraction of a catalog shown to users.
+
+```python
+from permetrics import RecommendationMetric
+
+metric = RecommendationMetric([["a", "c"], ["b"]], [["a", "b"], ["b", "c"]], catalog=["a", "b", "c", "d"])
+print(metric.P())  # 0.5
+print(metric.CC())  # 0.75
+```
+
+## Object Detection (2.2.0 development branch)
+
+Compare continuous boxes with a single prediction covering half the target.
+
+```python
+from permetrics import ObjectDetectionMetric
+
+metric = ObjectDetectionMetric({"boxes": [[0, 0, 2, 2]]}, {"boxes": [[0, 0, 2, 1]], "scores": [0.8]})
+print(metric.AP50())  # 1.0
+print(metric.AP75())  # 0.0
+```
+
+## Survival Analysis (2.2.0 development branch)
+
+Rank observed events while accounting for a subject censored at time two.
+
+```python
+from permetrics import SurvivalAnalysisMetric
+
+metric = SurvivalAnalysisMetric([1, 2, 3, 4], [4, 1, 2, 3], [1, 0, 1, 1])
+print(metric.CI())  # 0.75
+print(metric.AUC(times=3))  # 0.4
+```
+
+## Fairness (2.2.0 development branch)
+
+Compare positive decision rates between two groups without outcome labels.
+
+```python
+from permetrics import FairnessMetric
+
+metric = FairnessMetric(y_pred=[0, 1, 1, 1], sensitive_features=["a", "a", "b", "b"])
+print(metric.DPD())  # 0.5
+print(metric.DPR())  # 0.5
+```
+
+## Calibration (2.2.0 development branch)
+
+Inspect confidence errors separately from mean squared probability error.
+
+```python
+from permetrics import CalibrationMetric
+
+metric = CalibrationMetric([0, 1, 1, 1], [0.1, 0.3, 0.7, 0.9], n_bins=2)
+print(round(metric.ECE(), 4))  # 0.25
+print(round(metric.BS(), 4))  # 0.15
+```
+
+## Image Quality (2.2.0 development branch)
+
+Measure the effect of changing one pixel in a unit-scale image.
+
+```python
+from permetrics import ImageQualityMetric
+
+metric = ImageQualityMetric([[0, 0], [1, 1]], [[0, 1], [1, 1]], data_range=1)
+print(metric.RMSE())  # 0.5
+print(round(metric.PSNR(), 3))  # 6.021
+```
+
+## Text Generation (2.2.0 development branch)
+
+Compare whitespace tokens with one substitution.
+
+```python
+from permetrics import TextGenerationMetric
+
+metric = TextGenerationMetric("one red bird", "one blue bird")
+print(round(metric.WER(), 3))  # 0.333
+print(round(metric.ROUGE1(), 3))  # 0.667
 ```
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 

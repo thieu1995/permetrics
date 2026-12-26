@@ -38,6 +38,19 @@ PerMetrics 2.2.0 (in development)
     print(DistributionMetric([1, 0], [0, 1]).TVD())  # 1.0
     print(FeatureSelectionMetric(y_pred=[[0, 1], [1, 0]]).KI())  # -1.0
 
+.. code-block:: python
+
+    from permetrics import RecommendationMetric, ObjectDetectionMetric, SurvivalAnalysisMetric
+    from permetrics import FairnessMetric, CalibrationMetric, ImageQualityMetric, TextGenerationMetric
+
+    print(RecommendationMetric(["a"], ["a", "b"]).P())  # 0.5
+    print(ObjectDetectionMetric({"boxes": [[0, 0, 2, 2]]}, {"boxes": []}).MR())  # 1.0
+    print(SurvivalAnalysisMetric([1, 2], [2, 1]).CI())  # 1.0
+    print(FairnessMetric(y_pred=[0, 1], sensitive_features=["a", "b"]).DPD())  # 1.0
+    print(CalibrationMetric([0, 1], [0.25, 0.75]).ECE())  # 0.25
+    print(ImageQualityMetric([[0, 1]], [[0, 0]]).MAE())  # 0.5
+    print(TextGenerationMetric("one bird", "one fish").WER())  # 0.5
+
 
 Permetrics version >= 1.4.0
 ---------------------------

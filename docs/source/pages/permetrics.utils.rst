@@ -94,3 +94,52 @@ permetrics.utils.feature_selection_util module
 .. automodule:: permetrics.utils.feature_selection_util
    :members:
    :show-inheritance:
+
+permetrics.utils.recommendation_util module
+-------------------------------------------
+
+.. automodule:: permetrics.utils.recommendation_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.object_detection_util module
+---------------------------------------------
+
+.. automodule:: permetrics.utils.object_detection_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.survival_analysis_util module
+----------------------------------------------
+
+.. automodule:: permetrics.utils.survival_analysis_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.fairness_util module
+-------------------------------------
+
+.. automodule:: permetrics.utils.fairness_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.calibration_util module
+----------------------------------------
+
+.. automodule:: permetrics.utils.calibration_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.image_quality_util module
+------------------------------------------
+
+.. automodule:: permetrics.utils.image_quality_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.text_generation_util module
+--------------------------------------------
+
+.. automodule:: permetrics.utils.text_generation_util
+   :members:
+   :show-inheritance:
