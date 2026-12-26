@@ -250,8 +250,11 @@ def calculate_banfeld_raftery_index(X=None, y_pred=None, force_finite=True, fini
                 return finite_value
             else:
                 raise ValueError("The Banfeld-Raftery index is undefined when at least 1 cluster has only 1 sample.")
-        if cluster_sizes_dict[k] > 1:
-            res += cluster_sizes_dict[k] * np.log(cluster_dispersion)
+        if cluster_dispersion <= 0:
+            if force_finite:
+                return float(finite_value)
+            raise ValueError("The Banfeld-Raftery index is undefined for a cluster with zero dispersion.")
+        res += cluster_sizes_dict[k] * np.log(cluster_dispersion)
     return res
 
 
@@ -458,6 +461,7 @@ def calculate_silhouette_index(X, y_pred, chunk_size=5000, multi_output=False, f
         D_chunk = cdist(X_chunk, X, metric='euclidean')
 
         a_chunk = np.zeros(len(X_chunk))
+        singleton = np.zeros(len(X_chunk), dtype=bool)
         b_chunk = np.full(len(X_chunk), np.inf)
 
         for label in unique_labels:
@@ -476,7 +480,7 @@ def calculate_silhouette_index(X, y_pred, chunk_size=5000, multi_output=False, f
                 if denom > 0:
                     a_chunk[in_label_mask] = sum_D_to_label[in_label_mask] / denom
                 else:
-                    a_chunk[in_label_mask] = 0.0  # By convention, a_i = 0 if the cluster has only 1 element.
+                    singleton[in_label_mask] = True
 
             # 2. Calculate b(i) - Different cluster
             out_label_mask = ~in_label_mask
@@ -485,13 +489,10 @@ def calculate_silhouette_index(X, y_pred, chunk_size=5000, multi_output=False, f
                 b_chunk[out_label_mask] = np.minimum(b_chunk[out_label_mask], mean_D_to_label)
 
         # 3. Calculate the Silhouette coefficient for the current chunk.
-        valid = (a_chunk != 0) | (b_chunk != np.inf)
-        s_chunk = np.zeros(len(X_chunk))
-        s_chunk[valid] = (b_chunk[valid] - a_chunk[valid]) / np.maximum(a_chunk[valid], b_chunk[valid])
-
-        # If the cluster has only 1 point, silhouette = 0
-        s_chunk[a_chunk == 0.0] = 0.0
-        silhouette_scores[start:end] = s_chunk
+        # A zero within-cluster distance also occurs for distinct samples at the same location.
+        scale = np.maximum(a_chunk, b_chunk)
+        np.divide(b_chunk - a_chunk, scale, out=silhouette_scores[start:end],
+                  where=(scale > 0) & ~singleton)
 
     if multi_output:
         return silhouette_scores

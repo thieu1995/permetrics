@@ -78,6 +78,20 @@ def test_external_metrics_normal(normal_external_data, metric):
     assert not np.isnan(res), f"{metric} returned NaN"
 
 
+def test_banfeld_raftery_zero_dispersion():
+    cm = ClusteringMetric(X=[[0], [0], [2], [3]], y_pred=[0, 0, 1, 1])
+    assert cm.BRI(finite_value=42.0) == 42.0
+    with pytest.raises(ValueError, match="zero dispersion"):
+        cm.BRI(force_finite=False)
+
+
+def test_silhouette_duplicate_samples_and_singletons():
+    cm = ClusteringMetric(X=[[0], [0], [2]], y_pred=[0, 0, 1])
+    np.testing.assert_array_equal(cm.SI(multi_output=True, chunk_size=1), [1, 1, 0])
+    assert cm.SI() == pytest.approx(2 / 3)
+    assert cm.SI(X=[[0], [0], [0]]) == 0.0
+
+
 def test_dbcv_metric_normal(dbcv_data):
     X, y_pred = dbcv_data
     cm = ClusteringMetric(X=X, y_pred=y_pred, force_finite=True)

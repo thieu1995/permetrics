@@ -29,10 +29,11 @@ Where:
 Handling Edge Cases (Finite Values)
 -----------------------------------
 
-The Banfeld-Raftery index relies on the logarithm of the cluster variance. If any cluster contains only 1 data point (:math:`n_k = 1`), its variance is zero, and :math:`\ln(0)` is mathematically undefined.
+The Banfeld-Raftery index uses the logarithm of cluster dispersion. A singleton
+cluster or a cluster of identical points has zero dispersion, so the index is undefined.
 
 * **force_finite (bool):** If ``True``, the function will catch this undefined mathematical operation and return a safe, finite number instead of raising a ``ValueError``. Default is ``True``.
-* **finite_value (float):** The specific fallback value returned when ``force_finite=True`` and at least one cluster has only 1 sample. Since a smaller score is better for BRI, the default fallback is a large penalty value (``1e10``).
+* **finite_value (float):** The fallback for zero dispersion when ``force_finite=True``. The default penalty is ``1e10``.
 
 -------------------------------------------------------------------------------
 
