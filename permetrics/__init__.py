@@ -63,3 +63,4 @@ from .forecasting import ForecastingMetric
 from .anomaly_detection import AnomalyDetectionMetric
 from .dimensionality_reduction import DimensionalityReductionMetric
 from .association_rule import AssociationRuleMetric
+from .segmentation import SegmentationMetric
