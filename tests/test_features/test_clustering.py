@@ -16,12 +16,12 @@ np.random.seed(42)
 
 
 INTERNAL_METRICS = ["BHI", "CHI", "XBI", "DBI", "BRI", "DRI", "KDI", "DI", "LDRI", "LSRI", "SI",
-                    "SSEI", "MSEI", "DHI", "BI", "RSI", "HI", "GAI", "TauI"]
+                    "SSEI", "MSEI", "DHI", "BI", "RSI", "HI", "GAI", "TauI", "CI", "MRI", "GPI"]
 EXTERNAL_METRICS = [
     "MIS", "NMIS", "RaS", "ARS", "FMS", "HS", "CS", "VMS",
     "PrS", "ReS", "FS", "CDS", "HGS",
     "JS", "KS", "MNS", "PhS", "RTS", "RRS", "SS1S", "SS2S", "PuS", "EnS",
-    "TauS", "GAS", "GPS"
+    "TauS", "GAS", "GPS", "VIS"
 ]
 
 
@@ -199,13 +199,21 @@ def test_distance_indices_against_direct_comparisons(positions):
     assert cm.GAI() == pytest.approx((plus - minus) / (plus + minus))
     # Six distances give 15 pairs of distances, including ties.
     assert cm.TauI() == pytest.approx((plus - minus) / np.sqrt(len(within) * len(between) * 15))
+    assert cm.GPI() == pytest.approx(minus / 15)
+    assert cm.MRI() == pytest.approx(np.mean(within) / np.mean(between))
+    ordered = sorted(within + between)
+    minimum = sum(ordered[:len(within)])
+    maximum = sum(ordered[-len(within):])
+    assert cm.CI() == pytest.approx((sum(within) - minimum) / (maximum - minimum))
 
 
-@pytest.mark.parametrize("name", ["gamma_index", "tau_index"])
+@pytest.mark.parametrize("name, default", [
+    ("gamma_index", 0.0), ("tau_index", 0.0), ("gplus_index", 1.0), ("mcclain_rao_index", 1e10), ("c_index", 1.0),
+])
 @pytest.mark.parametrize("labels", [[0, 0, 0], [1, 2, 3]])
-def test_distance_indices_require_both_pair_types(name, labels):
+def test_distance_indices_require_both_pair_types(name, default, labels):
     method = getattr(ClusteringMetric(X=[[0], [1], [2]], y_pred=labels), name)
-    assert method() == 0.0
+    assert method() == default
     assert method(finite_value=-7) == -7.0
     with pytest.raises(ValueError):
         method(force_finite=False)
@@ -217,6 +225,34 @@ def test_distance_indices_all_tied():
     with pytest.raises(ValueError):
         cm.GAI(force_finite=False)
     assert cm.TauI(force_finite=False) == 0.0
+    assert cm.GPI(force_finite=False) == 0.0
+    for metric in (cm.MRI, cm.CI):
+        assert metric(finite_value=7) == 7.0
+        with pytest.raises(ValueError):
+            metric(force_finite=False)
+
+
+def test_distance_indices_instance_overrides():
+    cm = ClusteringMetric(X=[[0], [1], [2]], y_pred=[2, 2, 2], finite_value=-7)
+    for metric in (cm.CI, cm.MRI, cm.GPI, cm.GAI, cm.TauI):
+        assert metric() == -7
+        assert metric(finite_value=0) == 0
+        with pytest.raises(ValueError, match="same number"):
+            metric(y_pred=[0, 0])
+    assert cm.CI(y_pred=[0, 1, 0]) == 1
+    assert cm.MRI(y_pred=[0, 1, 0]) == 2
+    assert cm.GPI(y_pred=[0, 1, 0]) == pytest.approx(2 / 3)
+
+
+def test_variation_of_information_in_bits():
+    cm = ClusteringMetric(y_true=["a", "a", "b", "b"], y_pred=[0, 1, 0, 1])
+    assert cm.VIS() == 2
+    assert cm.VIS(y_pred=[1, 1, 0, 0]) == 0
+    assert cm.VIS(y_pred=[0, 0, 0, 0]) == 1
+    assert cm.VIS(y_pred=[1, 2, 3, 4]) == 1
+    assert cm.VIS([1], [9]) == 0
+    with pytest.raises(ValueError, match="sample"):
+        cm.VIS([], [])
 
 
 def test_distance_indices_with_external_labels_and_overrides():

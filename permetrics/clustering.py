@@ -68,6 +68,10 @@ class ClusteringMetric(Evaluator):
         "HI": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "GAI": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "TauI": {"type": "max", "range": "[-1, 1]", "best": "unknown"},
+        "CI": {"type": "min", "range": "[0, 1]", "best": "0"},
+        "MRI": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "GPI": {"type": "min", "range": "[0, 1]", "best": "0"},
+        "VIS": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "MIS": {"type": "max", "range": "[0, +inf)", "best": "unknown"},
         "NMIS": {"type": "max", "range": "[0, 1]", "best": "1"},
         "RaS": {"type": "max", "range": "[0, 1]", "best": "1"},
@@ -610,6 +614,39 @@ class ClusteringMetric(Evaluator):
         y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
         return cu.calculate_hartigan_index(X, y_pred, force_finite, finite_value)
 
+    def _distance_index(self, calculate, X, y_pred, force_finite, finite_value):
+        """Use the metric's own default fallback unless the caller configured one."""
+        X = self.check_X(X)
+        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
+        if finite_value is None:
+            return calculate(X, y_pred, force_finite)
+        return calculate(X, y_pred, force_finite, finite_value)
+
+    def c_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
+        """Compute the Hubert-Levin C index using Euclidean distances.
+
+        Compare the sum of within-cluster distances to its smallest and largest
+        possible values. Equal extremes use finite_value (default 1.0) or raise
+        ValueError if force_finite is False.
+        """
+        return self._distance_index(cu.calculate_c_index, X, y_pred, force_finite, finite_value)
+
+    def mcclain_rao_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
+        """Return the ratio of mean within-cluster to mean between-cluster distance.
+
+        Missing pairs or zero between-cluster distance use finite_value (default
+        1e10) or raise ValueError if force_finite is False.
+        """
+        return self._distance_index(cu.calculate_mcclain_rao_index, X, y_pred, force_finite, finite_value)
+
+    def gplus_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
+        """Compute G-plus from distances within and between predicted clusters.
+
+        Missing pair types use finite_value (default 1.0) or raise ValueError
+        if force_finite is False. For comparing two partitions use gplus_score.
+        """
+        return self._distance_index(cu.calculate_gplus_index, X, y_pred, force_finite, finite_value)
+
     def gamma_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """Compute the internal Baker-Hubert Gamma index from X and predicted labels.
 
@@ -617,9 +654,7 @@ class ClusteringMetric(Evaluator):
         If no strict comparison exists, return finite_value (default 0.0) or
         raise ValueError when force_finite is False.
         """
-        X = self.check_X(X)
-        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
-        return cu.calculate_gamma_index(X, y_pred, force_finite, 0.0 if finite_value is None else finite_value)
+        return self._distance_index(cu.calculate_gamma_index, X, y_pred, force_finite, finite_value)
 
     def tau_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """Compute the internal clustering Tau index from X and predicted labels.
@@ -628,9 +663,15 @@ class ClusteringMetric(Evaluator):
         If either pair type is missing, return finite_value (default 0.0) or
         raise ValueError when force_finite is False.
         """
-        X = self.check_X(X)
-        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
-        return cu.calculate_tau_index(X, y_pred, force_finite, 0.0 if finite_value is None else finite_value)
+        return self._distance_index(cu.calculate_tau_index, X, y_pred, force_finite, finite_value)
+
+    def variation_of_information_score(self, y_true=None, y_pred=None, **kwargs):
+        """Return the variation of information between two partitions in bits.
+
+        The distance is zero for partitions that differ only by a relabeling.
+        """
+        y_true, y_pred, _, _, _ = self.get_processed_external_data(y_true, y_pred)
+        return cu.calculate_variation_of_information_score(y_true, y_pred)
 
     def mutual_info_score(self, y_true=None, y_pred=None, **kwargs):
         """
@@ -1040,7 +1081,8 @@ class ClusteringMetric(Evaluator):
 
     def gplus_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.0, **kwargs):
         """
-        Computes the Gplus Score
+        Compute the external disagreement rate (one minus the Rand score).
+        For the internal distance-based G-plus index, use gplus_index.
 
         Args:
             y_true (array-like): The true labels for each sample.
@@ -1073,8 +1115,12 @@ class ClusteringMetric(Evaluator):
     RSI = r_squared_index
     DBCVI = density_based_clustering_validation_index
     HI = hartigan_index
+    CI = c_index
+    MRI = mcclain_rao_index
+    GPI = gplus_index
     GAI = gamma_index
     TauI = tau_index
+    VIS = variation_of_information_score
     MIS = mutual_info_score
     NMIS = normalized_mutual_info_score
     RaS = rand_score

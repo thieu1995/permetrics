@@ -116,3 +116,12 @@ def test_DBI(internal_data):
     res1 = cm.DBI()
     res2 = davies_bouldin_score(y_true, y_pred)
     assert is_close_enough(res1, res2)
+
+
+def test_variation_of_information_matches_mutual_information_identity():
+    y = [2, 2, 2, 3, 3, 3, 4, 4]
+    pred = [4, 4, 1, 4, 2, 5, 1, 4]
+    # sklearn uses natural logs, whereas VIS reports bits.
+    expected = (mutual_info_score(y, y) + mutual_info_score(pred, pred) - 2 * mutual_info_score(y, pred)) / np.log(2)
+    assert ClusteringMetric(y, pred).VIS() == pytest.approx(expected)
+    assert ClusteringMetric(pred, y).VIS() == pytest.approx(expected)
