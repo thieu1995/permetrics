@@ -2,6 +2,8 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added [`SignalMetric`](docs/source/pages/signal.rst) with 21 measures for waveform fidelity, noise reduction, delay and spectral agreement across one or more channels.
+* Added [`ReinforcementMetric`](docs/source/pages/reinforcement.rst) with 22 measures for episode returns, rollout reliability, benchmark comparisons and off-policy evaluation from logged actions.
 * Added [`RecommendationMetric`](docs/source/pages/recommendation.rst) with 17 measures for ranked relevance, personalization, exposure and novelty.
 * Added [`ObjectDetectionMetric`](docs/source/pages/object_detection.rst) with 15 measures for scored bounding boxes, per-class precision and recall curves.
 * Added [`SurvivalAnalysisMetric`](docs/source/pages/survival_analysis.rst) with 10 measures for right-censored outcomes, risk rankings and survival probabilities.

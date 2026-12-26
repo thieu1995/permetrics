@@ -232,3 +232,26 @@ larger scores indicate stronger evidence of an anomaly.
 | BLEU, BP, LR | [Papineni et al., 2002](https://aclanthology.org/P02-1040/) and [SacreBLEU](https://github.com/mjpost/sacrebleu) | Pool clipped counts with closest reference lengths. Use whitespace tokens, exponential smoothing and effective order by default. |
 | ROUGE1, ROUGE2, ROUGEN, ROUGEL, CHRF | [Lin, 2004](https://aclanthology.org/W04-1013/), [Popović, 2015](https://aclanthology.org/W15-3049/) and [SacreBLEU chrF](https://github.com/mjpost/sacrebleu/blob/master/sacrebleu/metrics/chrf.py) | Use the best reference for each example. Pool counts for chrF. Return fractions throughout. |
 | WER, CER, EM, D1, D2, DN | [JiWER](https://github.com/jitsi/jiwer) and [Li et al., 2016](https://aclanthology.org/N16-1014/) | Use edit counts for word and character errors, token identity for exact match and corpus-level distinct n-gram fractions. |
+
+## Signal
+
+[Guide](../../docs/source/pages/signal.rst) and [runnable examples](../../examples/signal/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| MAE, MSE, RMSE, ESR, PRD, PRDN | [Waveform errors in auraloss](https://github.com/csteinmetz1/auraloss) and [PRD and PRDN definitions](https://www.mdpi.com/1424-8220/18/11/4024) | Calculate each channel separately. PRDN centers the reference only in the denominator. |
+| SNR, PSNR, SISDR, SISNR, SDSDR, SNRI, SISDRI | [Le Roux et al., 2019](https://arxiv.org/abs/1811.02508), [TorchMetrics SI-SNR](https://lightning.ai/docs/torchmetrics/1.7.1/audio/scale_invariant_signal_noise_ratio) and [PSNR](https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.peak_signal_noise_ratio) | Use the projected target for SI-SDR and SD-SDR. SI-SNR also removes both means. Improvements subtract the baseline in dB. The default PSNR peak is the maximum absolute reference sample. |
+| SSNR | [Time and frequency signal-to-noise ratio measures](https://ecs.utdallas.edu/loizou/cimplants/quality_assessment_chapter.pdf) | Average complete frame scores clipped to −10 through 35 dB by default. |
+| NCC, PNCC, LAG | [SciPy correlation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.correlate.html) and [lag convention](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.correlation_lags.html) | Normalize by full waveform norms. Correlate prediction against reference to make positive lag indicate a delayed prediction. |
+| SC, LSD, LMD, MSC | [Spectral convergence and log magnitudes](https://github.com/csteinmetz1/auraloss/blob/main/auraloss/freq.py), [log spectral distance](https://search.r-project.org/CRAN/refmans/seewave/html/logspec.dist.html), [Welch, 1967](https://doi.org/10.1109/TAU.1967.1161901) and [SciPy coherence](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.coherence.html) | Compare one-sided spectra without padding or detrending. LSD averages frame RMS distances in dB. MSC averages over bins with power in both traces. |
+
+## Reinforcement learning
+
+[Guide](../../docs/source/pages/reinforcement.rst) and [runnable examples](../../examples/reinforcement/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| ER, DR, RPS, EL, SR | [Returns in Spinning Up](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html), [Gymnasium episode statistics](https://gymnasium.farama.org/v0.29.0/_modules/gymnasium/wrappers/record_episode_statistics/) and [Stable Baselines3 logger](https://stable-baselines3.readthedocs.io/en/master/common/logger.html) | Restart discounting at each episode. RPS weights steps equally. SR uses explicit outcomes or an inclusive return threshold. |
+| MEDR, RSTD, IQR, MAD, QR, CVAR | [Chan et al., 2020](https://arxiv.org/abs/1912.05663), [RL Reliability Metrics](https://github.com/google-research/rl-reliability-metrics) and [empirical expected shortfall](https://faculty.washington.edu/ezivot/econ589/acertasc.pdf) | Use undiscounted rollout totals. Lower-tail CVAR includes exactly the requested fraction, splitting the boundary observation if necessary. |
+| MEAN, MEDIAN, IQM, POI, PROFILE, NS | [Agarwal et al., 2021](https://arxiv.org/abs/2108.13264), [rliable](https://github.com/google-research/rliable) and [D4RL normalization](https://github.com/Farama-Foundation/D4RL/blob/master/d4rl/offline_env.py) | Aggregate one column per task. IQM trims pooled scores. POI compares independent runs for each task. NS uses task-specific anchors on a unit scale without clipping. |
+| TIS, WIS, PDIS, WPDIS, ESS | [Thomas and Brunskill, 2016](https://proceedings.mlr.press/v48/thomasa16.html), [SCOPE-RL](https://scope-rl.readthedocs.io/en/latest/documentation/evaluation_implementation.html) and [effective sample size](https://arxiv.org/abs/1602.03572) | Use probabilities of observed discrete actions. Self-normalize final or prefix weights as appropriate. For unequal lengths, retain terminal weights with zero subsequent reward. |

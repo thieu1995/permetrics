@@ -177,6 +177,22 @@ permetrics.text_generation module
    :show-inheritance:
    :no-index:
 
+permetrics.signal module
+------------------------
+
+.. automodule:: permetrics.signal
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.reinforcement module
+-------------------------------
+
+.. automodule:: permetrics.reinforcement
+   :members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

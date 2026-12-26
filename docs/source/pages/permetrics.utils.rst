@@ -143,3 +143,17 @@ permetrics.utils.text_generation_util module
 .. automodule:: permetrics.utils.text_generation_util
    :members:
    :show-inheritance:
+
+permetrics.utils.signal_util module
+-----------------------------------
+
+.. automodule:: permetrics.utils.signal_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.reinforcement_util module
+------------------------------------------
+
+.. automodule:: permetrics.utils.reinforcement_util
+   :members:
+   :show-inheritance:

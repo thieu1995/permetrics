@@ -55,14 +55,15 @@ Welcome to Permetrics's documentation!
 PerMetrics evaluates predictions, rankings, clusters, forecasts, anomaly
 scores, embeddings, association rules, segmentation masks, distributions,
 selected features, recommendations, object detections, survival predictions,
-group disparities, probability calibration, image quality and generated text.
+group disparities, probability calibration, image quality, generated text,
+signal reconstructions and reinforcement learning policies.
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Documented metrics by task**: 442 (53 regression, 25 single-label classification, 27 multi-label classification,
+* **Documented metrics by task**: 485 (53 regression, 25 single-label classification, 27 multi-label classification,
   50 clustering, 20 ranking, 30 forecasting, 38 anomaly detection, 16 dimensionality reduction,
   21 association rules, 19 segmentation, 21 distribution, 21 feature selection,
   17 recommendation, 15 object detection, 10 survival analysis, 18 fairness,
-  13 calibration, 14 image quality and 14 text generation)
+  13 calibration, 14 image quality, 14 text generation, 21 signal and 22 reinforcement learning)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
 * **Python versions:** >= 3.11
 * **Dependencies:** numpy, scipy
@@ -98,6 +99,8 @@ group disparities, probability calibration, image quality and generated text.
    pages/calibration.rst
    pages/image_quality.rst
    pages/text_generation.rst
+   pages/signal.rst
+   pages/reinforcement.rst
 
 
 .. toctree::

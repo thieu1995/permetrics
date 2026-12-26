@@ -25,11 +25,12 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**442 documented metric entries across 19 tasks**, including regression (53), single-label classification (25), multi-label
+**485 documented metric entries across 21 tasks**, including regression (53), single-label classification (25), multi-label
 classification (27), clustering (50), ranking (20), forecasting (30), anomaly detection (38),
 dimensionality reduction (16), association rules (21), segmentation (19),
 distributions (21), feature selection (21), recommendation (17), object detection (15),
-survival analysis (10), fairness (18), calibration (13), image quality (14), and text generation (14).
+survival analysis (10), fairness (18), calibration (13), image quality (14), text generation (14),
+signal reconstruction (21), and reinforcement learning (22).
 The count includes metrics shared by multiple tasks, such as precision at k in ranking and recommendation.
 
 **Examples of metrics added for 2.2.0**
@@ -55,6 +56,8 @@ The count includes metrics shared by multiple tasks, such as precision at k in r
 | Calibration | ECE, RMSCE, ACE, BSS, REL, RES and [7 more](docs/source/pages/calibration.rst) | [Calibration](examples/calibration/) |
 | Image Quality | PSNR, SSIM, UQI, NCC, SAM, ERGAS and [8 more](docs/source/pages/image_quality.rst) | [Image Quality](examples/image_quality/) |
 | Text Generation | BLEU, ROUGE1, ROUGEL, CHRF, WER, CER and [8 more](docs/source/pages/text_generation.rst) | [Text Generation](examples/text_generation/) |
+| Signal reconstruction | SNR, SISDR, PRDN, LAG, LSD, MSC and [15 more](docs/source/pages/signal.rst) | [Signal](examples/signal/) |
+| Reinforcement learning | ER, DR, CVAR, IQM, POI, WPDIS and [16 more](docs/source/pages/reinforcement.rst) | [Reinforcement Learning](examples/reinforcement/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -372,6 +375,33 @@ from permetrics import TextGenerationMetric
 metric = TextGenerationMetric("one red bird", "one blue bird")
 print(round(metric.WER(), 3))  # 0.333
 print(round(metric.ROUGE1(), 3))  # 0.667
+```
+
+## Signal (2.2.0 development branch)
+
+Measure reconstruction noise and the improvement over the original noisy input.
+
+```python
+from permetrics import SignalMetric
+
+reference = [1, -1, 0, 0]
+estimate = [1, -1, 0.5, -0.5]
+metric = SignalMetric(reference, estimate, baseline=[1, -1, 1, -1])
+print(round(metric.SNR(), 3))  # 6.021
+print(round(metric.SNRI(), 3))  # 6.021
+```
+
+## Reinforcement Learning (2.2.0 development branch)
+
+Compare average return with discounted return on two episodes of different lengths.
+
+```python
+from permetrics import ReinforcementMetric
+
+metric = ReinforcementMetric([[1, 2], [4]], gamma=0.5, successes=[0, 1])
+print(metric.ER())  # 3.5
+print(metric.DR())  # 3.0
+print(metric.SR())  # 0.5
 ```
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 

@@ -56,6 +56,8 @@ The examples below cover each task family and its expected input format.
 .. include:: examples/calibration.rst
 .. include:: examples/image_quality.rst
 .. include:: examples/text_generation.rst
+.. include:: examples/signal.rst
+.. include:: examples/reinforcement.rst
 
 
 .. toctree::

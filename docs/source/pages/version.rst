@@ -51,6 +51,13 @@ PerMetrics 2.2.0 (in development)
     print(ImageQualityMetric([[0, 1]], [[0, 0]]).MAE())  # 0.5
     print(TextGenerationMetric("one bird", "one fish").WER())  # 0.5
 
+.. code-block:: python
+
+    from permetrics import SignalMetric, ReinforcementMetric
+
+    print(SignalMetric([1, 0], [1, 1]).SNR())  # 0.0
+    print(ReinforcementMetric([[1, 2], [4]], gamma=0.5).DR())  # 3.0
+
 
 Permetrics version >= 1.4.0
 ---------------------------

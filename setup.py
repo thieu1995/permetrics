@@ -38,6 +38,7 @@ setuptools.setup(
               "anomaly detection", "outlier detection", "range precision", "range recall", "vus-pr",
               "dimensionality reduction", "association rules", "segmentation", "distributions", "feature selection",
               "recommendation", "object detection", "survival analysis", "fairness", "calibration", "image quality", "text generation",
+              "signal processing", "signal reconstruction", "reinforcement learning", "off-policy evaluation",
               "rmse", "mae", "mape", "nse", "nash-sutcliffe-efficiency", "willmott-index",
               "precision", "accuracy", "recall", "f1 score", "pearson correlation coefficient",
               "r2", "Kling-Gupta Efficiency", "Gini Coefficient", "Matthews Correlation Coefficient",
