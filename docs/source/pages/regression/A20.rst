@@ -8,13 +8,13 @@ A20 - A20 Index
    :local:
    :depth: 2
 
-The **A20 Index** :cite:`van2023groundwater` is an empirical evaluation metric that quantifies the proportion of predictions falling within a **±20% deviation** from the experimental (actual) values.
+The The **A20 Index** :cite:`van2023groundwater` measures the fraction of samples whose actual-to-predicted ratio lies between 0.8 and 1.2, inclusive.
 
 A higher A20 score indicates better predictive accuracy, demonstrating that a larger percentage of the model's predictions are practically acceptable within this 20% tolerance margin.
 
 .. math::
 
-    \text{A20}(y, \hat{y}) = \frac{1}{N} \sum_{i=1}^{N} \begin{cases} 1, & \text{if } \frac{|y_i - \hat{y}_i|}{|y_i|} \leq 0.2 \\ 0, & \text{otherwise} \end{cases}
+    \text{A20}(y, \hat{y}) = \frac{1}{N} \sum_{i=1}^{N} \begin{cases} 1, & \text{if } \hat{y}_i \ne 0 \text{ and } \left|\frac{y_i}{\hat{y}_i}-1\right| \leq 0.2 \\ 0, & \text{otherwise} \end{cases}
 
 -------------------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ Description
 
 **Disadvantages:**
 	* **Rigid threshold (Cliff effect):** A prediction with a 20.1% error is penalized exactly the same as a prediction with a 200% error. It treats "near-misses" and "massive failures" equally.
-	* **Zero-target vulnerability:** Because the formula divides by the actual value (:math:`y_i`), the calculation will become undefined (division by zero) if the ground truth data contains absolute zeros.
+	* **Zero predictions:** A zero prediction counts as a miss, including when the actual value is also zero.
 
 -------------------------------------------------------------------------------
 

@@ -156,3 +156,19 @@ def test_negative_probability_fallback_per_output(name):
     metric = getattr(rm, name)
     np.testing.assert_array_equal(metric(finite_value=7), [7, 0])
     assert np.isnan(metric(force_finite=False)[0])
+
+
+@pytest.mark.parametrize("name, expected", [("A10", 0.2), ("A20", 0.4), ("A30", 0.6)])
+def test_accuracy_indices_ignore_undefined_ratios(name, expected):
+    rm = RegressionMetric([0, 1, 9, 12, 13], [0, 0, 10, 10, 10])
+    assert getattr(rm, name)() == pytest.approx(expected)
+
+
+def test_relative_errors_with_zero_targets():
+    rm = RegressionMetric([0, 0], [1, -1])
+    np.testing.assert_array_equal(rm.RE(), [np.inf, -np.inf])
+    assert np.isnan(rm.MPE(force_finite=False))
+    assert np.isposinf(rm.MAPE(force_finite=False))
+    assert rm.MAAPE() == pytest.approx(np.pi / 2)
+    for metric in (rm.MRE, rm.MPE, rm.MAPE):
+        assert metric(finite_value=7) == 7.0

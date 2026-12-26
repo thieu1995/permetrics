@@ -297,7 +297,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): MRE (MRB) metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.mean(np.abs((y_pred - y_true) / y_true), axis=0)
+        result = np.mean(np.abs(ru.divide(y_pred - y_true, y_true)), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def mean_percentage_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
@@ -317,7 +317,10 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): MPE metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.mean((y_true - y_pred) / y_true, axis=0)
+        errors = ru.divide(y_true - y_pred, y_true)
+        # Opposite infinities from zero targets give an undefined signed mean.
+        with np.errstate(invalid="ignore"):
+            result = np.mean(errors, axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def mean_absolute_percentage_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
@@ -336,7 +339,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): MAPE metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.mean(np.abs(y_true - y_pred) / np.abs(y_true), axis=0)
+        result = np.mean(np.abs(ru.divide(y_true - y_pred, y_true)), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def _symmetric_mean_absolute_percentage_error(self, y_true=None, y_pred=None, version="simplified", percentage=False,
@@ -429,7 +432,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): MAAPE metric for single column or multiple columns (radian values)
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.mean(np.arctan(np.abs((y_true - y_pred) / y_true)), axis=0)
+        result = np.mean(np.arctan(np.abs(ru.divide(y_true - y_pred, y_true))), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def mean_absolute_scaled_error(self, y_true=None, y_pred=None, m=1, multi_output="raw_values", force_finite=True, finite_value=1e10, **kwargs):
@@ -924,9 +927,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): A10 metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        div = y_true / y_pred
-        div = np.where(np.logical_and(div >= 0.9, div <= 1.1), 1, 0)
-        result = np.mean(div, axis=0)
+        result = ru.calculate_accuracy_index(y_true, y_pred, 0.1)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def a20_index(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -950,9 +951,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): A20 metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        div = y_true / y_pred
-        div = np.where(np.logical_and(div >= 0.8, div <= 1.2), 1, 0)
-        result = np.mean(div, axis=0)
+        result = ru.calculate_accuracy_index(y_true, y_pred, 0.2)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def a30_index(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -973,9 +972,7 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): A30 metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        div = y_true / y_pred
-        div = np.where(np.logical_and(div >= 0.7, div <= 1.3), 1, 0)
-        result = np.mean(div, axis=0)
+        result = ru.calculate_accuracy_index(y_true, y_pred, 0.3)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def normalized_root_mean_square_error(self, y_true=None, y_pred=None, normalization="mean",
@@ -1247,7 +1244,7 @@ class RegressionMetric(Evaluator):
             result (np.ndarray): RE metric
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        return y_pred / y_true - 1
+        return ru.divide(y_pred, y_true) - 1
 
     def single_absolute_error(self, y_true=None, y_pred=None, **kwargs):
         """

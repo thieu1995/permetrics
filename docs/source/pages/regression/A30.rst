@@ -8,13 +8,13 @@ A30 - A30 Index
    :local:
    :depth: 2
 
-The **A30 Index** :cite:`van2023groundwater` is an empirical evaluation metric that quantifies the proportion of predictions falling within a **±30% deviation** from the experimental (actual) values.
+The The **A30 Index** :cite:`van2023groundwater` measures the fraction of samples whose actual-to-predicted ratio lies between 0.7 and 1.3, inclusive.
 
 This metric is often utilized in highly variable domains or early-stage modeling where a wider tolerance margin (30%) is practically acceptable. A higher A30 score indicates better predictive accuracy, demonstrating that a larger percentage of the model's predictions are close to the actual values.
 
 .. math::
 
-    \text{A30}(y, \hat{y}) = \frac{1}{N} \sum_{i=1}^{N} \begin{cases} 1, & \text{if } \frac{|y_i - \hat{y}_i|}{|y_i|} \leq 0.3 \\ 0, & \text{otherwise} \end{cases}
+    \text{A30}(y, \hat{y}) = \frac{1}{N} \sum_{i=1}^{N} \begin{cases} 1, & \text{if } \hat{y}_i \ne 0 \text{ and } \left|\frac{y_i}{\hat{y}_i}-1\right| \leq 0.3 \\ 0, & \text{otherwise} \end{cases}
 
 -------------------------------------------------------------------------------
 
@@ -28,7 +28,7 @@ Description
 
 **Disadvantages:**
 	* **Rigid threshold (Cliff effect):** A prediction with a 30.1% error is penalized exactly the same as a prediction with a 500% error. It ignores the concept of "near-misses".
-	* **Zero-target vulnerability:** Because the formula divides by the actual value (:math:`y_i`), the calculation will become undefined (division by zero) if the ground truth data contains absolute zeros.
+	* **Zero predictions:** A zero prediction counts as a miss, including when the actual value is also zero.
 
 -------------------------------------------------------------------------------
 

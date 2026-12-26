@@ -8,6 +8,18 @@ import numpy as np
 from scipy.special import rel_entr, xlogy
 
 
+def divide(numerator, denominator):
+    """Keep IEEE NaN and signed infinities for the caller's force_finite policy."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.divide(numerator, denominator)
+
+
+def calculate_accuracy_index(y_true, y_pred, tolerance):
+    """A zero prediction has no defined ratio and counts as a miss."""
+    ratio = np.divide(y_true, y_pred, out=np.zeros_like(y_true, dtype=float), where=y_pred != 0)
+    return np.mean((ratio >= 1 - tolerance) & (ratio <= 1 + tolerance), axis=0)
+
+
 def calculate_squared_log_error(y_true, y_pred):
     """Compute element-wise squared log1p differences on the common domain."""
     valid = (y_true > -1) & (y_pred > -1)
