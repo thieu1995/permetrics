@@ -1,5 +1,16 @@
 
-# Version 2.0.1
+# Version 2.2.0 (unreleased)
+
+### 🐛 Fixed
+* The Calinski–Harabasz index now uses `finite_value` (default `0.0`) when the score is undefined and `force_finite=True` ([#21](https://github.com/thieu1995/permetrics/pull/21)).
+* Binary specificity now returns `1.0` when all samples are negative and correctly classified ([#22](https://github.com/thieu1995/permetrics/pull/22)).
+
+### Documentation
+* Restored the Neptune.ai reference in the precision and specificity guides using an archived copy ([#17](https://github.com/thieu1995/permetrics/pull/17)).
+
+---------------------------------------------------------------------
+
+# Version 2.1.0
 
 ### 🚀 Added & Updated
 * Refactored `evaluator` class to handle edge cases (e.g., 1-sample calculations for `y_true` and `y_pred`).
