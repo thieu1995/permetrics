@@ -436,6 +436,8 @@ def format_external_clustering_data(y_true, y_pred):
     yt = _to_numpy(y_true, "y_true").ravel()
     yp = _to_numpy(y_pred, "y_pred").ravel()
 
+    if yt.size == 0 or yp.size == 0:
+        raise ValueError("External clustering scores require at least one sample.")
     if yt.shape != yp.shape:
         raise ValueError(f"Clustering shape mismatch: {yt.shape} vs {yp.shape}.")
 

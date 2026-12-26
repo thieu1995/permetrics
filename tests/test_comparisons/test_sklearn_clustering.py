@@ -143,3 +143,18 @@ def test_entropy_score_weights_clusters_by_size():
 def test_modified_dunn_index_does_not_depend_on_label_order():
     X = np.array([[0.0], [4.0], [5.0], [9.0], [9.1]])
     assert ClusteringMetric(X=X, y_pred=[0, 0, 1, 1, 1]).DI() == pytest.approx(ClusteringMetric(X=X, y_pred=[1, 1, 0, 0, 0]).DI())
+
+
+@pytest.mark.parametrize("y, pred", [
+    ([1], [0]),
+    (["a", "a"], ["b", "b"]),
+    ([1, 1, 1], [1, 1, 2]),
+    ([1, 1, 2], [1, 1, 1]),
+    ([0, 0, 1, 1], [0, 1, 0, 1]),
+])
+def test_partition_scores_with_zero_entropy_or_information(y, pred):
+    cm = ClusteringMetric(y, pred)
+    assert cm.HS() == pytest.approx(homogeneity_score(y, pred))
+    assert cm.CS() == pytest.approx(completeness_score(y, pred))
+    assert cm.VMS() == pytest.approx(v_measure_score(y, pred))
+    assert cm.NMIS() == pytest.approx(normalized_mutual_info_score(y, pred))

@@ -690,7 +690,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, _, _ = self.get_processed_external_data(y_true, y_pred)
         return cu.calculate_mutual_info_score(y_true, y_pred)
 
-    def normalized_mutual_info_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
+    def normalized_mutual_info_score(self, y_true=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """
         Computes the normalized mutual information
         It is a variation of the mutual information score that normalizes the result to take values between 0 and 1.
@@ -753,7 +753,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_fowlkes_mallows_score(y_true, y_pred, force_finite, finite_value)
 
-    def homogeneity_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
+    def homogeneity_score(self, y_true=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """
         Computes the Homogeneity Score
 
@@ -773,7 +773,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_homogeneity_score(y_true, y_pred, force_finite, finite_value)
 
-    def completeness_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0., **kwargs):
+    def completeness_score(self, y_true=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
         """
         Computes the Completeness Score
 
@@ -789,7 +789,7 @@ class ClusteringMetric(Evaluator):
         y_true, y_pred, _, force_finite, finite_value = self.get_processed_external_data(y_true, y_pred, force_finite, finite_value)
         return cu.calculate_completeness_score(y_true, y_pred, force_finite, finite_value)
 
-    def v_measure_score(self, y_true=None, y_pred=None, beta=1.0, force_finite=True, finite_value=0., **kwargs):
+    def v_measure_score(self, y_true=None, y_pred=None, beta=1.0, force_finite=None, finite_value=None, **kwargs):
         """
         Computes the V Measure Score
 

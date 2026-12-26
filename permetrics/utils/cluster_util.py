@@ -806,26 +806,19 @@ def calculate_mutual_info_score(y_true=None, y_pred=None):
     return mi
 
 
-def calculate_normalized_mutual_info_score(y_true=None, y_pred=None, force_finite=True, finite_value=0.0):
+def calculate_normalized_mutual_info_score(y_true=None, y_pred=None, force_finite=True, finite_value=None):
+    # MIS uses nats, whereas compute_entropy reports bits.
+    entropy_true = compute_entropy(y_true)
+    entropy_pred = compute_entropy(y_pred)
+    if entropy_true == entropy_pred == 0:
+        if not force_finite:
+            _raise_err("Normalized Mutual Information", "both partitions have zero entropy")
+        return 1.0 if finite_value is None else float(finite_value)
+    if entropy_true == 0 or entropy_pred == 0:
+        return 0.0
     mi = calculate_mutual_info_score(y_true, y_pred)
-    n_samples = y_true.shape[0]
-    n_clusters_true = len(np.unique(y_true))
-    n_clusters_pred = len(np.unique(y_pred))
-    if n_clusters_true == 1 or n_clusters_pred == 1 or mi == 0:
-        # If either of the clusterings has only one cluster, MI is not defined
-        if force_finite:
-            return finite_value
-        else:
-            raise ValueError("The Normalized Mutual Info Score is undefined when MIS = 0 or y_true, y_pred has only 1 cluster.")
-    # Calculate entropy of true and predicted clusterings
-    entropy_true = -np.sum((np.bincount(y_true) / n_samples) * np.log(np.bincount(y_true) / n_samples))
-    entropy_pred = -np.sum((np.bincount(y_pred) / n_samples) * np.log(np.bincount(y_pred) / n_samples))
-    # Calculate normalized mutual information
-    denominator = (entropy_true + entropy_pred) / 2.0
-    if denominator == 0:
-        return 1.0  # Perfect agreement when both entropies are 0 (all samples in one cluster)
-    nmi = mi / denominator
-    return nmi
+    denominator = (entropy_true + entropy_pred) * np.log(2) / 2.0
+    return float(np.clip(mi / denominator, 0.0, 1.0))
 
 
 def calculate_rand_score(y_true=None, y_pred=None):
@@ -902,35 +895,34 @@ def compute_conditional_entropy(y_true, y_pred):
     return entropy_sum
 
 
-def calculate_homogeneity_score(y_true=None, y_pred=None, force_finite=True, finite_value=1.0):
-    if len(np.unique(y_pred)) == 1:
-        if force_finite:
-            return finite_value
-        else:
-            raise ValueError("The Homogeneity Score is undefined when y_pred has only 1 cluster.")
-
-    h_labels_true = compute_entropy(y_true)
-    h_labels_true_given_pred = compute_conditional_entropy(y_true, y_pred)
-    if h_labels_true == 0:
-        res = 1.0
-    else:
-        res = 1. - h_labels_true_given_pred / h_labels_true
-    return res
+def calculate_homogeneity_score(y_true=None, y_pred=None, force_finite=True, finite_value=None):
+    entropy = compute_entropy(y_true)
+    if entropy == 0:
+        if not force_finite:
+            raise ValueError("Cannot normalize conditional entropy by a partition with zero entropy.")
+        return 1.0 if finite_value is None else float(finite_value)
+    conditional = compute_conditional_entropy(y_true, y_pred)
+    return float(np.clip(1.0 - conditional / entropy, 0.0, 1.0))
 
 
-def calculate_completeness_score(y_true=None, y_pred=None, force_finite=True, finite_value=1.0):
+def calculate_completeness_score(y_true=None, y_pred=None, force_finite=True, finite_value=None):
     return calculate_homogeneity_score(y_pred, y_true, force_finite, finite_value)
 
 
-def calculate_v_measure_score(y_true=None, y_pred=None, beta=1.0, force_finite=True, finite_value=1.0):
-    h = calculate_homogeneity_score(y_true, y_pred, force_finite, finite_value)
-    c = calculate_completeness_score(y_true, y_pred, force_finite, finite_value)
-    # Handle the boundary case where both homogeneity and completeness are zero
-    if h + c == 0.0:
-        res = 0.0
-    else:
-        res = ((1.0 + beta) * h * c) / (beta * h + c)
-    return float(res)
+def calculate_v_measure_score(y_true=None, y_pred=None, beta=1.0, force_finite=True, finite_value=None):
+    if not np.isfinite(beta) or beta < 0:
+        raise ValueError("beta must be finite and non-negative.")
+    # Use the standard scores for constant partitions. Custom V-measure
+    # fallbacks apply to its own denominator, never to intermediate scores.
+    h = calculate_homogeneity_score(y_true, y_pred)
+    if beta == 0:
+        return h
+    c = calculate_completeness_score(y_true, y_pred)
+    if h + c == 0:
+        if not force_finite:
+            _raise_err("V-measure", "both homogeneity and completeness are zero")
+        return 0.0 if finite_value is None else float(finite_value)
+    return float((1.0 + beta) * h * c / (beta * h + c))
 
 
 def calculate_precision_score(y_true=None, y_pred=None, force_finite=True, finite_value=1.0):

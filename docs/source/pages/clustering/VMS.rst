@@ -34,10 +34,13 @@ Where:
 Handling Edge Cases (Finite Values)
 -----------------------------------
 
-The calculation of VMS involves division by the sum of Homogeneity and Completeness. If both :math:`\text{HS}` and :math:`\text{CS}` are exactly zero (indicating the clustering partition is completely uninformative and random), the denominator becomes zero, causing an undefined mathematical operation.
+For positive ``beta``, the denominator is zero only when both homogeneity and
+completeness are zero. The default result is then ``0.0``. Set ``finite_value``
+to choose a fallback or ``force_finite=False`` to raise a ``ValueError``.
 
-* **force_finite (bool):** If ``True``, the function catches the zero-division error when :math:`\text{HS} + \text{CS} = 0` and returns a safe fallback value instead of raising a ``ValueError``. Default is ``True``.
-* **finite_value (float):** The specific fallback value returned when ``force_finite=True`` and the calculation fails. Since the worst possible valid score is 0.0, the default fallback is ``0.0``.
+The intermediate scores use the usual single-cluster conventions. Two
+single-cluster partitions give ``1.0``. At ``beta=0`` only homogeneity is used.
+Negative and non-finite weights are invalid.
 
 -------------------------------------------------------------------------------
 

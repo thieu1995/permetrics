@@ -28,10 +28,13 @@ Where:
 Handling Edge Cases (Finite Values)
 -----------------------------------
 
-The calculation of NMIS becomes undefined if either the ground truth or the predicted labels consist of only a single cluster (i.e., entropy is zero), as this would lead to division by zero.
+Two single-cluster partitions agree perfectly. Both entropies vanish, so
+``NMIS()`` uses the conventional value of ``1.0``. Set ``finite_value`` to choose
+another fallback or ``force_finite=False`` to raise a ``ValueError`` in this case.
 
-* **force_finite (bool):** If ``True``, the function catches the undefined operation and returns a safe, finite number instead of raising a ``ValueError``. Default is ``True``.
-* **finite_value (float):** The specific fallback value returned when ``force_finite=True`` and the clustering has only 1 cluster. Default is ``0.0``.
+If only one partition has zero entropy, the mean entropy remains positive.
+The score is then ``0.0``, as it is for any independent pair of partitions
+with positive mean entropy.
 
 -------------------------------------------------------------------------------
 
@@ -52,7 +55,7 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 13,15,24,27
+    :emphasize-lines: 13,15,24,26-28
 
     from permetrics.clustering import ClusteringMetric
     import numpy as np
@@ -76,9 +79,9 @@ Example Usage
     # ==============================================================================
     print("\n--- 2. EDGE CASE (1 CLUSTER) EXAMPLE ---")
 
-    # One partition has only 1 cluster, causing undefined entropy
+    # Both partitions put every sample in the same cluster.
     cm_single = ClusteringMetric(y_true=[0, 0, 0], y_pred=[0, 0, 0])
 
-    # Returns the finite_value (0.0) instead of crashing
-    nmis_safe = cm_single.NMIS(force_finite=True, finite_value=0.0)
-    print(f"NMIS with 1 cluster (Safe Mode): {nmis_safe}")
+    print(cm_single.NMIS())                  # 1.0
+    print(cm_single.NMIS(finite_value=0.0))  # 0.0 with a custom fallback
+    print(cm_single.NMIS(y_pred=[0, 0, 1]))  # 0.0 because the partitions disagree

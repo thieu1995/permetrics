@@ -337,3 +337,31 @@ def test_mathematical_identities():
     # 3. Hierarchy Check
     assert cm.SS1S() <= cm.JS() <= cm.CDS()
     assert cm.RTS() <= cm.RaS() <= cm.SS2S()
+
+
+@pytest.mark.parametrize("name", ["HS", "CS", "NMIS"])
+def test_partition_zero_entropy_fallbacks(name):
+    metric = getattr(ClusteringMetric([1, 1], [2, 2], finite_value=-1), name)
+    assert metric() == -1
+    assert metric(finite_value=0) == 0
+    with pytest.raises(ValueError, match="zero entropy"):
+        metric(force_finite=False)
+
+
+def test_zero_information_is_valid_with_nonzero_entropy():
+    cm = ClusteringMetric([0, 0, 1, 1], [0, 1, 0, 1], finite_value=-1)
+    assert cm.NMIS(force_finite=False) == 0
+    assert cm.VMS() == -1
+    with pytest.raises(ValueError, match="both homogeneity"):
+        cm.VMS(force_finite=False)
+    assert cm.VMS(beta=0) == cm.HS()
+    with pytest.raises(ValueError, match="beta"):
+        cm.VMS(beta=-1)
+
+
+def test_single_predicted_cluster_is_complete_but_impure():
+    cm = ClusteringMetric([0, 1], [1, 1], finite_value=-1)
+    assert cm.HS(force_finite=False) == 0
+    assert cm.NMIS(force_finite=False) == 0
+    assert cm.VMS() == 0
+    assert cm.CS() == -1

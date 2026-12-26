@@ -32,6 +32,7 @@
   * Multiclass hinge loss now excludes the true class even when all other scores are negative ([#25](https://github.com/thieu1995/permetrics/pull/25)).
   * Absolute error now uses the absolute residual. Sample correlation and normalization of constant outputs in NRMSE were corrected ([#26](https://github.com/thieu1995/permetrics/pull/26)).
   * The modified Dunn index now compares each centroid with points in every other cluster regardless of label order ([#27](https://github.com/thieu1995/permetrics/pull/27)).
+* Single-cluster partitions that agree now score 1 by default for `HS`, `CS`, `VMS` and `NMIS`. Zero mutual information with a positive normalizer yields 0 even when a custom fallback is set. Empty external clustering labels raise `ValueError`.
 * Restored name-based lookup of the `ROC-AUC` key advertised by `ClassificationMetric.get_support()`.
 * Corrected the inverse-distance core formula in `ClusteringMetric.DBCVI`. Noise and singleton clusters now affect only the overall sample count. Per-cluster scores retain the input labels, and insufficient clusters respect the configured fallback.
 * Updated the packaging metadata to use the GPL-3.0-only SPDX expression and removed a reference to a nonexistent requirements file. The source distribution now includes the tests.
