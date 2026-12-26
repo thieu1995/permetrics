@@ -125,3 +125,8 @@ def test_variation_of_information_matches_mutual_information_identity():
     expected = (mutual_info_score(y, y) + mutual_info_score(pred, pred) - 2 * mutual_info_score(y, pred)) / np.log(2)
     assert ClusteringMetric(y, pred).VIS() == pytest.approx(expected)
     assert ClusteringMetric(pred, y).VIS() == pytest.approx(expected)
+
+
+def test_entropy_score_weights_clusters_by_size():
+    # Cluster 0 holds 4 of 6 samples with entropy 1 bit, cluster 1 is pure.
+    assert ClusteringMetric([0, 0, 1, 1, 2, 2], [0, 0, 0, 0, 1, 1]).EnS() == pytest.approx(4 / 6)

@@ -1122,10 +1122,10 @@ def calculate_entropy_score(y_true=None, y_pred=None):
     cluster_sizes = cluster_sizes[non_empty]
 
     probs = contingency / cluster_sizes  # Distribute y_true inside each y_pred
-    probs = probs[probs > 0]  # Avoid log(0)
 
     # Calculate entropy of each cluster and multiply size of cluster
-    cluster_entropies = -np.sum(probs * np.log2(probs), axis=0)
+    log_probs = np.log2(probs, out=np.zeros_like(probs), where=probs > 0)  # Avoid log(0)
+    cluster_entropies = -np.sum(probs * log_probs, axis=0)
     return np.sum((cluster_sizes / N) * cluster_entropies)
 
 
