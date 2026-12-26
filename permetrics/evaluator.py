@@ -33,6 +33,17 @@ class Evaluator:
     def get_processed_data(self, y_true=None, y_pred=None):
         pass
 
+    @classmethod
+    def get_support(cls, name=None, verbose=True):
+        """Return metadata for a short metric name or the entire registry with 'all'."""
+        if name != "all" and name not in cls.SUPPORT:
+            raise ValueError(f"{cls.__name__} doesn't support metric named: {name}")
+        selected = cls.SUPPORT if name == "all" else {name: cls.SUPPORT[name]}
+        if verbose:
+            for key, value in selected.items():
+                print(f"Metric {key}: {value}")
+        return selected if name == "all" else selected[name]
+
     def get_output_result(self, result=None, n_out=None, multi_output=None, force_finite=None, finite_value=None):
         """
         Get final output result based on selected parameter
