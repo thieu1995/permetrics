@@ -5,7 +5,7 @@ import pytest
 
 from permetrics import (
     RecommendationMetric, ObjectDetectionMetric, SurvivalAnalysisMetric, FairnessMetric,
-    CalibrationMetric, ImageQualityMetric, TextGenerationMetric,
+    CalibrationMetric, ImageQualityMetric, TextGenerationMetric, SignalMetric, ReinforcementMetric,
 )
 
 
@@ -63,9 +63,20 @@ def text_generation_example():
     return metric
 
 
+def signal_example():
+    return SignalMetric([1, 0, 2, 1, -1, 2, -1, -2], [0.8, 0.2, 2, 1, -0.5, 2, -1, -1], baseline=[1, 1, 1, 0, 0, 1, -1, -2])
+
+
+def reinforcement_example():
+    return ReinforcementMetric(
+        [[1, 2], [3, 4]], gamma=0.5, successes=[0, 1], scores=[[1, 2], [3, 4]],
+        lower=0, upper=4, baseline=[[1, 3]], behavior_probs=[[0.5, 1], [1, 1]], target_probs=[[1, 0.5], [0.5, 1]],
+    )
+
+
 @pytest.mark.parametrize("example", [
     recommendation_example, object_detection_example, survival_analysis_example, fairness_example,
-    calibration_example, image_quality_example, text_generation_example,
+    calibration_example, image_quality_example, text_generation_example, signal_example, reinforcement_example,
 ])
 def test_dispatch_and_metadata(example):
     metric = example()

@@ -74,3 +74,4 @@ from .calibration import CalibrationMetric
 from .image_quality import ImageQualityMetric
 from .text_generation import TextGenerationMetric
 from .signal import SignalMetric
+from .reinforcement import ReinforcementMetric
