@@ -844,7 +844,8 @@ class ClassificationMetric(Evaluator):
         """
         y_true, y_pred, _, _ = self.get_processed_data2(y_true, y_pred)
         y_true_oh = np.eye(y_pred.shape[1] if y_pred.ndim > 1 else 2)[y_true.astype(int)]
-        return float(np.mean(np.maximum(0.0, np.max((1.0 - y_true_oh) * y_pred, axis=1) - np.sum(y_true_oh * y_pred, axis=1) + 1.0)))
+        best_other = np.max(np.where(y_true_oh == 1, -np.inf, y_pred), axis=1)
+        return float(np.mean(np.maximum(0.0, best_other - np.sum(y_true_oh * y_pred, axis=1) + 1.0)))
 
     def kullback_leibler_divergence_loss(self, y_true=None, y_pred=None, **kwargs):
         """

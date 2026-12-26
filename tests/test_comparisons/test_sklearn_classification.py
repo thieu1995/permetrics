@@ -13,6 +13,7 @@ from sklearn.metrics import (
     top_k_accuracy_score,
     f1_score,
     fbeta_score,
+    hinge_loss,
     precision_score,
     recall_score,
 )
@@ -160,3 +161,9 @@ def test_top_k_accuracy_with_ties(k, normalize):
     scores = [[5, 5, 5], [1, 1, 0], [0, 3, 4], [4, 1, 2], [2, 2, 2]]
     expected = top_k_accuracy_score(target, scores, k=k, normalize=normalize)
     assert ClassificationMetric(target, scores).TKAS(k=k, normalize=normalize) == expected
+
+
+def test_hinge_loss_with_negative_scores():
+    y = [0, 1, 2, 1]
+    scores = np.array([[0.5, -2, -1], [-3, -1, -2.5], [1, 0, -0.5], [-1, 0.2, -4]])
+    assert ClassificationMetric(y, scores).HGL() == pytest.approx(hinge_loss(y, scores))
