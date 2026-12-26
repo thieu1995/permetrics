@@ -59,3 +59,10 @@ permetrics.utils.forecasting\_util module
 .. automodule:: permetrics.utils.forecasting_util
    :members:
    :show-inheritance:
+
+permetrics.utils.anomaly_detection\_util module
+-----------------------------------------------
+
+.. automodule:: permetrics.utils.anomaly_detection_util
+   :members:
+   :show-inheritance:

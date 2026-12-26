@@ -21,6 +21,12 @@ PerMetrics 2.2.0 (in development)
 
     print(ForecastingMetric([2, 6], [3, 4], y_train=[0, 2, 4]).MASE())  # 0.75
 
+.. code-block:: python
+
+    from permetrics import AnomalyDetectionMetric
+
+    print(AnomalyDetectionMetric([0, 1, 1], [0, 0, 1]).ER())  # 1.0
+
 
 Permetrics version >= 1.4.0
 ---------------------------

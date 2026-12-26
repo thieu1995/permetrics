@@ -95,3 +95,22 @@ The [examples](../../examples/forecasting/) use only PerMetrics and NumPy.
 | CRPS, CRPSS | [Empirical CRPS](https://scoringrules.readthedocs.io/en/latest/generated/scoringrules.crps_ensemble.html), [Ferro, 2014](https://doi.org/10.1002/qj.2270) and [ECMWF forecast verification](https://confluence.ecmwf.int/spaces/FUG/pages/673551875/Section%2B12.B%2BStatistical%2BConcepts%2B-%2BProbabilistic%2BData) | Use equally weighted members with an optional fair correction for independent draws. CRPSS compares mean scores. |
 | GCRPS, NLL | [Gaussian CRPS](https://scoringrules.readthedocs.io/en/latest/generated/scoringrules.crps_normal.html) and [Gaussian NLL](https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.loss.GaussianNLLLoss.html) | Supply standard deviations. The log score includes the density normalization constant. |
 | ES, VS | [Gneiting and Raftery, 2007](https://doi.org/10.1198/016214506000001437) and [Scheuerer and Hamill, 2015](https://doi.org/10.1175/MWR-D-14-00269.1) | ES uses Euclidean distances. VS sums over all ordered series pairs with unit weights. Both preserve member correspondence across series. |
+
+## Anomaly detection
+
+The [anomaly detection guide](../../docs/source/pages/anomaly_detection.rst) and
+[examples](../../examples/anomaly_detection/) distinguish individual records,
+alert runs and true incidents. Unless specified, an anomaly has label 1 and
+larger scores indicate stronger evidence of an anomaly.
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| AS, PS, RS, F1S, FBS, SS, FPR, FNR, BAS, GMS, MCC, JSI | [Binary classification measures](https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics) and [geometric mean](https://imbalanced-learn.org/stable/references/generated/imblearn.metrics.geometric_mean_score.html) | Threshold decisions inclusively. Compute the confusion matrix and scores separately for each stream. |
+| AUC, PAUC | [scikit-learn ROC AUC](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html) | Tie groups enter together. Interpolate at the false positive rate limit and apply the McClish standardization for partial area. |
+| APS, PRAUC, BF1 | [Average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html), [precision-recall curve](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html) and [Garg et al., 2022](https://arxiv.org/abs/2109.11428) | Report stepwise average precision separately from trapezoidal PR area. Select the strictest best-F1 cutoff on validation data. |
+| PAK, RAK, F1K, LIFT | [PyOD precision at rank n](https://pyod.readthedocs.io/en/latest/pyod.utils.html) and [PerMetrics ranking](../../docs/source/pages/ranking.rst) | Default to the observed anomaly count. Choose exactly k records, breaking ties in input order. Lift divides precision at k by prevalence. |
+| EP, ER, EF1, CF1 | [Anomaly detection metric taxonomy](https://doi.org/10.1007/s10618-023-00988-8) and [Garg et al., 2022](https://doi.org/10.1109/TNNLS.2021.3105827) | Event matches need at least one shared sample. Composite F1 uses point precision and event recall. |
+| MTTD | [Event-level evaluation and first-hit delay](https://www.mdpi.com/2076-3417/16/11/5450) | Average the first detection delay over detected events in samples. No detections give positive infinity. Report event recall alongside delay. |
+| RP, RR, RF1, RFBS | [Tatbul et al., 2018](https://proceedings.neurips.cc/paper/2018/hash/8f468c873a32bb0619eaeb2050ba45d1-Abstract.html) and [PRTS](https://github.com/CompML/PRTS) | Default to uniform position weights, no existence bonus and a reciprocal penalty for fragmentation or merging. |
+| PAP, PAR, PAF1, AUPAF1 | [Kim et al., 2022](https://doi.org/10.1609/aaai.v36i7.20680) and [open manuscript](https://arxiv.org/abs/2109.05257) | Fill an event only above the specified percentage of hits. Integrate exactly over all percentage cutoffs for the normalized area under adjusted F1. |
+| RAUCROC, RAUCPR, VUSROC, VUSPR | [Paparrizos et al., 2022](https://doi.org/10.14778/3551793.3551830), [VUS](https://github.com/TheDatumOrg/VUS) and [TimeEval](https://timeeval.readthedocs.io/en/stable/api/timeeval.metrics.html) | Use symmetric linear buffers with separate event identities. Evaluate all distinct thresholds. For VUS average over all integer widths from zero through the maximum. |

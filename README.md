@@ -25,8 +25,8 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**205 metrics** across regression (53), single-label classification (25), multi-label
-classification (27), clustering (50), ranking (20), and forecasting (30).
+**243 metrics** across regression (53), single-label classification (25), multi-label
+classification (27), clustering (50), ranking (20), forecasting (30), and anomaly detection (38).
 
 **Examples of metrics added for 2.2.0**
 
@@ -38,6 +38,7 @@ classification (27), clustering (50), ranking (20), and forecasting (30).
 | Cluster separation and partition comparison | CI, MRI, GPI, VIS | [Clustering](examples/clustering/10_distance_and_information.py) |
 | Retrieval, recommendations and learning to rank | P, R, HR, MAP, MRR, NDCG, ERR, BPREF and [12 more](docs/source/pages/ranking.rst) | [Ranking](examples/ranking/) |
 | Time series, demand and probabilistic forecasts | MASE, RMSSE, WRMSSE, OWA, WIS, CRPS, ES, VS and [22 more](docs/source/pages/forecasting.rst) | [Forecasting](examples/forecasting/) |
+| Outlier scores and time series alerts | APS, PAUC, PAK, ER, MTTD, RF1, PAF1, VUSPR and [30 more](docs/source/pages/anomaly_detection.rst) | [Anomaly detection](examples/anomaly_detection/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -185,6 +186,27 @@ print(metric.CRPS(y_pred=[[1, 3], [3, 5]]))  # 1.0
 
 The [forecasting guide](docs/source/pages/forecasting.rst) explains seasonal
 scaling, benchmark forecasts, quantile grids, prediction intervals and ensemble members.
+
+## Evaluate anomaly detection (2.2.0 development branch)
+
+Use 1 for an anomaly and 0 for a normal observation. A detector can find
+every incident while missing many anomalous samples. Here it catches both
+incidents and only half of the affected samples.
+
+```python
+from permetrics import AnomalyDetectionMetric
+
+metric = AnomalyDetectionMetric(
+    y_true=[0, 1, 1, 1, 0, 1, 0, 0],
+    y_pred=[0.1, 0.4, 0.8, 0.2, 0.3, 0.9, 0.7, 0.1],
+    threshold=0.5,
+)
+print(metric.get_metrics_by_list_names(["RS", "ER", "MTTD"]))  # {'RS': 0.5, 'ER': 1.0, 'MTTD': 0.5}
+print(metric.precision_at_k(k=2))  # 1.0
+```
+
+See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst)
+for score direction, alert budgets, event boundaries and time tolerances.
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 
 for more detailed installation instructions, explanations, and examples.

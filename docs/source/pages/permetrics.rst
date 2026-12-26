@@ -72,6 +72,15 @@ permetrics.forecasting module
    :show-inheritance:
    :no-index:
 
+permetrics.anomaly_detection module
+-----------------------------------
+
+.. automodule:: permetrics.anomaly_detection
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

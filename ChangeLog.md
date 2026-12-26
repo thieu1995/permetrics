@@ -2,6 +2,7 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added `AnomalyDetectionMetric` with 38 measures for outlier ranking, point decisions, event detection, range overlap, point adjustment and buffered curves. See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst) for threshold selection, score direction and time series examples.
 * Added `ForecastingMetric` with 30 measures for point, quantile, interval, Gaussian and ensemble forecasts. It supports multiple series, horizon weights, training-only seasonal scales and benchmark comparisons. See the [forecasting guide](docs/source/pages/forecasting.rst) for input shapes and examples.
 * Added `MultiLabelMetric` with 27 measures and per-label or per-sample confusion matrices. It accepts multi-hot indicators, label collections and independent prediction scores. See the [multi-label guide](docs/source/pages/multilabel.rst) for sparse inputs, thresholds, sample weights and averaging.
 * Added `RankingMetric` with 20 measures for retrieval, recommendations and learning to rank. It supports scored candidates, ranked item IDs, graded judgments, variable-length queries and query weights. See the [ranking guide](docs/source/pages/ranking.rst) for cutoff and tie conventions.

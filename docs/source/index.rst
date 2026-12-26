@@ -53,10 +53,10 @@ Welcome to Permetrics's documentation!
 
 
 PerMetrics is a Python library for evaluating regression, single-label and
-multi-label classification, clustering, ranking and forecasting models.
+multi-label classification, clustering, ranking, forecasting and anomaly detection models.
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Total metrics**: 205 (53 regression, 25 single-label classification, 27 multi-label classification, 50 clustering, 20 ranking, 30 forecasting)
+* **Total metrics**: 243 (53 regression, 25 single-label classification, 27 multi-label classification, 50 clustering, 20 ranking, 30 forecasting, 38 anomaly detection)
 * **Documentation:** https://permetrics.readthedocs.io/en/latest/
 * **Python versions:** >= 3.11
 * **Dependencies:** numpy, scipy
@@ -79,6 +79,7 @@ multi-label classification, clustering, ranking and forecasting models.
    pages/clustering.rst
    pages/ranking.rst
    pages/forecasting.rst
+   pages/anomaly_detection.rst
 
 
 .. toctree::
