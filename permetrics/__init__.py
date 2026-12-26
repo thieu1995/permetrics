@@ -60,3 +60,4 @@ from .clustering import ClusteringMetric
 from .ranking import RankingMetric
 from .multilabel import MultiLabelMetric
 from .forecasting import ForecastingMetric
+from .anomaly_detection import AnomalyDetectionMetric
