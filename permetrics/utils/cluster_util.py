@@ -353,11 +353,9 @@ def calculate_dunn_index(X=None, y_pred=None, use_modified=True, force_finite=Tr
     # Calculate dmin (Inter-cluster separation)
     dmin = np.inf
     if use_modified:
-        for k0 in range(n_clusters - 1):
-            for k1 in range(k0 + 1, n_clusters):
-                points = X[y_pred == unique_labels[k1]]
-                dkk = np.min(cdist(points, centers[k0].reshape(1, -1), metric='euclidean'))
-                dmin = min(dmin, dkk)
+        for k, label in enumerate(unique_labels):
+            others = X[y_pred != label]
+            dmin = min(dmin, np.min(cdist(others, centers[k].reshape(1, -1), metric='euclidean')))
     else:
         for k0 in range(n_clusters - 1):
             for k1 in range(k0 + 1, n_clusters):

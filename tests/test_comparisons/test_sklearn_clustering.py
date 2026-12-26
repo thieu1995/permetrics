@@ -125,3 +125,8 @@ def test_variation_of_information_matches_mutual_information_identity():
     expected = (mutual_info_score(y, y) + mutual_info_score(pred, pred) - 2 * mutual_info_score(y, pred)) / np.log(2)
     assert ClusteringMetric(y, pred).VIS() == pytest.approx(expected)
     assert ClusteringMetric(pred, y).VIS() == pytest.approx(expected)
+
+
+def test_modified_dunn_index_does_not_depend_on_label_order():
+    X = np.array([[0.0], [4.0], [5.0], [9.0], [9.1]])
+    assert ClusteringMetric(X=X, y_pred=[0, 0, 1, 1, 1]).DI() == pytest.approx(ClusteringMetric(X=X, y_pred=[1, 1, 0, 0, 0]).DI())
