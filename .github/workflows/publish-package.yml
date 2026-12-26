@@ -7,9 +7,11 @@ on:
   push:
     branches:
       - master
+      - "dev/**"
   pull_request:
-    branches:
-      - "*"
+
+permissions:
+  contents: read
 
 env:
   PROJECT_NAME: permetrics
@@ -23,42 +25,77 @@ jobs:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            setup.py
+            docs/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install .[dev]  # Cài gói + các phụ thuộc dev (nếu vẫn dùng requirements.txt thì sửa dòng này)
+          python -m pip install ".[dev]"
 
       - name: Run tests & Lint
         run: |
-          pytest --doctest-modules --junitxml=junit/pytest-results-${{ matrix.python-version }}.xml --cov=$PROJECT_NAME --cov-report=xml tests/
-          flake8 tests/
+          python -m pytest -W error --doctest-modules --junitxml=junit/pytest-results-${{ matrix.python-version }}.xml --cov=$PROJECT_NAME --cov-report=xml tests/
+          python -m flake8 permetrics tests setup.py
 
       - name: Upload pytest test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-results-${{ matrix.python-version }}
           path: junit/pytest-results-${{ matrix.python-version }}.xml
         if: always()
 
-      - name: Build distribution package
+      - name: Build documentation
         if: matrix.python-version == '3.11'
         run: |
-          pip install build
-          python -m build
+          python -m pip install -r docs/requirements.txt
+          python -m sphinx -W -b html docs/source docs/build/html
+
+      - name: Build and validate distributions
+        shell: bash
+        if: matrix.python-version == '3.11'
+        run: |
+          python -m pip install build twine check-wheel-contents
+          python -m build 2>&1 | tee "$RUNNER_TEMP/package.log"
+          if grep -i 'warning:' "$RUNNER_TEMP/package.log"; then
+            exit 1
+          fi
+          python -m twine check --strict dist/*
+          check-wheel-contents --package permetrics dist/*.whl
+
+      - name: Check installed wheel and release version
+        if: matrix.python-version == '3.11'
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel"
+          cd "$RUNNER_TEMP"
+          wheel/bin/python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          wheel/bin/python -m pip check
+          wheel/bin/python -I - <<'PY'
+          import os
+          from importlib.metadata import version
+          import permetrics
+
+          installed = version("permetrics")
+          assert installed == permetrics.__version__
+          assert permetrics.RegressionMetric([1, 2], [1, 2]).MAE() == 0
+          if os.environ["GITHUB_EVENT_NAME"] == "release":
+              tag = os.environ["GITHUB_REF_NAME"]
+              if tag != f"v{installed}":
+                  raise SystemExit(f"Release tag {tag} does not match expected v{installed}")
+          PY
 
       - name: Upload distribution artifacts
         if: matrix.python-version == '3.11'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-package
           path: dist/
@@ -74,7 +111,7 @@ jobs:
 
     steps:
       - name: Download distribution artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist-package
           path: dist/

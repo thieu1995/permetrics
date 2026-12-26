@@ -16,16 +16,20 @@ All contributors are expected to adhere to the project's [Code of Conduct](CODE_
 
 ## Getting Started
 
-1. Fork the project repository and clone your fork:
+1. Fork the project repository and clone your fork. If your fork contains only
+   the default branch, fetch the development branch from the upstream repository.
 
     ```
-    git clone https://github.com/thieu1995/permetrics.git
+    git clone https://github.com/YOUR-USERNAME/permetrics.git
+    cd permetrics
+    git remote add upstream https://github.com/thieu1995/permetrics.git
+    git fetch upstream dev/2.2.0
     ```
 
-2. Create a new branch for your changes:
+2. Start from the target branch. For the 2.2.0 development cycle, use `dev/2.2.0`.
 
     ```
-    git checkout -b name-of-your-branch
+    git switch -c name-of-your-branch upstream/dev/2.2.0
     ```
 
 3. Make your changes and commit them:
@@ -40,7 +44,7 @@ All contributors are expected to adhere to the project's [Code of Conduct](CODE_
     git push origin name-of-your-branch
     ```
 
-5. Create a pull request from your branch to the Permetrics main branch.
+5. Create a pull request from your branch to the same target branch in `thieu1995/permetrics`.
 
 ## How Can I Contribute?
 
@@ -52,29 +56,27 @@ Here are some ways to contribute:
 - Review code submissions
 - Test the application and report issues
 
-However, before contributing, make sure that the unit tests pass and that new functionality is covered by unit tests. 
-The unit tests can be run using `pytest`. Change working directory to permetrics and then use:
+Use Python 3.11 or newer in a virtual environment. From the repository root,
+install the development dependencies and run the same checks as CI.
 
-```python
-# Test features
-python -m pytest tests/test_features
-
-# Test comparisons
-python -m pytest tests/test_comparisons
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -W error --doctest-modules tests/
+python -m flake8 permetrics tests setup.py
 ```
 
-Or you can test all files by:
+For documentation changes, build the HTML pages with warnings treated as errors.
 
-```python
-python -m pytest
+```bash
+python -m pip install -r docs/requirements.txt
+python -m sphinx -W -b html docs/source docs/build/html
 ```
-
 
 ## Pull Requests
 
 [Pull requests](https://github.com/thieu1995/permetrics/pulls) are the best way to propose changes to the codebase. We actively welcome your pull requests:
 
-1. Fork the repo and create your branch from `main`.
+1. Fork the repo and create your branch from the target branch.
 2. If you've added code that should be tested, add tests.
 3. If you've changed APIs, update the documentation.
 4. Ensure the test suite passes.
