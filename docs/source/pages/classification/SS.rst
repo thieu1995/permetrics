@@ -26,6 +26,12 @@ Where:
 * :math:`TN` (True Negatives) is the number of correctly predicted negative instances.
 * :math:`FP` (False Positives) is the number of actual negative instances incorrectly predicted as positive (Type I error).
 
+With ``average="binary"``, ``pos_label`` determines which samples count as
+negative. For example, if both arrays are ``[0, 0]`` and ``pos_label=1``,
+both predictions are true negatives and specificity is ``1.0``. Changing
+``pos_label`` to ``0`` leaves no actual negatives, so the denominator is
+zero and PerMetrics returns ``0.0``.
+
 -------------------------------------------------------------------------------
 
 Averaging Strategies (Multiclass / Multilabel)
