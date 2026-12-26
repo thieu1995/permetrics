@@ -443,33 +443,15 @@ class TestROCAndLosses:
                 {"classA": 0.6}
             )
 
-    def test_loss_functions_normal_and_mix(self, metric, mock_du):
-        # Set the input Mix: y_true as a string/number formatted as an int label [0, 1]
-        y_true = np.array([0.0, 1.0])
+    def test_loss_functions_normal_and_mix(self, metric):
         y_pred = np.array([[0.8, 0.2], [0.1, 0.9]])
-        mock_du.format_y_score.return_value = (y_true, y_pred, True, "mix")
-
-        # 1. Brier Score Loss
-        bsl = metric.brier_score_loss([0, 1], y_pred)
-        assert bsl >= 0.0
+        assert metric.brier_score_loss([0, 1], y_pred) == pytest.approx(0.025)
         assert metric.BSL == metric.brier_score_loss
-
-        # 2. Cross Entropy Loss (with clip traps having extreme probabilities of 0.0 and 1.0)
-        y_pred_extreme = np.array([[1.0, 0.0], [0.0, 1.0]])
-        mock_du.format_y_score.return_value = (y_true, y_pred_extreme, True, "num")
-        cel = metric.crossentropy_loss([0, 1], y_pred_extreme)
-        assert cel >= 0.0
+        assert metric.crossentropy_loss([0, 1], np.eye(2)) == 0.0
         assert metric.CEL == metric.crossentropy_loss
-
-        # 3. Hinge Loss
-        mock_du.format_y_score.return_value = (y_true, y_pred, True, "num")
-        hl = metric.hinge_loss([0, 1], y_pred)
-        assert hl >= 0.0
+        assert metric.hinge_loss([0, 1], y_pred) == pytest.approx(0.3)
         assert metric.HGL == metric.hinge_loss
-
-        # 4. Kullback-Leibler Divergence Loss
-        kldl = metric.kullback_leibler_divergence_loss([0, 1], y_pred)
-        assert kldl >= 0.0
+        assert metric.kullback_leibler_divergence_loss([0, 1], y_pred) == pytest.approx(-np.log([0.8, 0.9]).mean())
         assert metric.KLDL == metric.kullback_leibler_divergence_loss
 
 
@@ -795,3 +777,50 @@ def test_invalid_rank_or_bin_count(arg):
 def test_invalid_score_inputs(y, scores, labels):
     with pytest.raises((TypeError, ValueError)):
         ClassificationMetric(y, scores).APS(labels=labels)
+
+
+@pytest.mark.parametrize("target, scores", [
+    ([0, 1, 1, 0], [0.3, 0.7, 0.9, 0.2]),
+    ([0, 1, 1, 0], [[0.7, 0.3], [0.3, 0.7], [0.1, 0.9], [0.8, 0.2]]),
+    (["a", "b", "b", "a"], [0.3, 0.7, 0.9, 0.2]),
+])
+def test_binary_brier_probability_scale(target, scores):
+    assert ClassificationMetric(target, scores).BSL() == pytest.approx(0.0575)
+
+
+def test_distribution_losses_keep_soft_targets_and_absent_classes():
+    target = np.array([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1]])
+    scores = np.array([[0.8, 0.1, 0.1], [0.2, 0.7, 0.1]])
+    cm = ClassificationMetric(target, scores)
+    assert cm.CEL() == pytest.approx(-np.sum(target * np.log(scores)) / 2)
+    assert cm.KLDL() == pytest.approx(np.sum(target * np.log(target / scores)) / 2)
+    assert cm.KLDL(y_pred=target) == pytest.approx(0.0)
+    assert cm.BSL() == pytest.approx(0.02)
+    assert cm.CEL(y_true=[0, 1]) == pytest.approx(-np.mean(np.log([0.8, 0.7])))
+    assert ClassificationMetric([1, 1, 1], [0.9, 0.8, 0.7]).CEL() == pytest.approx(-np.log([0.9, 0.8, 0.7]).mean())
+    assert ClassificationMetric([0, 0], [1, 1]).BSL() == 1.0
+
+
+@pytest.mark.parametrize("method", ["BSL", "CEL", "KLDL"])
+def test_probability_loss_validation(method):
+    loss = getattr(ClassificationMetric(), method)
+    with pytest.raises(ValueError):
+        loss([[0.2, 0.6]], [[0.5, 0.5]])
+    with pytest.raises(ValueError):
+        loss([[0.4, 0.6]], [[0.5, 0.5], [0.1, 0.9]])
+    with pytest.raises(ValueError):
+        loss([1, 0], [0.7])
+
+
+def test_probability_loss_shorthand_and_validation():
+    cm = ClassificationMetric()
+    assert cm.BSL(["a", "b"], ["b", "b"]) == 0.5
+    assert cm.BSL([0, 1], [[0.1], [0.8]]) == pytest.approx(0.025)
+    assert cm.BSL([[0.7, 0.3], [0.4, 0.6]], [0.3, 0.6]) == pytest.approx(0.0)
+    assert cm.BSL([0, 1, 2], [0, 1, 0]) == pytest.approx(2 / 3)
+    with pytest.raises(ValueError, match="required"):
+        cm.BSL()
+    with pytest.raises(ValueError, match="finite"):
+        cm.CEL([[0.7, 0.3]], [[0.3, np.nan]])
+    with pytest.raises(ValueError, match="number of samples"):
+        cm.BSL(["a", "b"], ["a"])

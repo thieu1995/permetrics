@@ -13,6 +13,10 @@ The **Brier Score Loss (BSL)** :cite:`glenn1950verification` measures the mean s
 
 Originally developed for weather forecasting validation, the Brier Score is a strictly proper scoring rule. In modern machine learning, it serves as the definitive benchmark for **Probability Calibration** — evaluating not just whether a model correctly classifies an instance, but whether its predicted confidence scores mirror true real-world empirical frequencies.
 
+For binary outcomes, PerMetrics averages the squared error of the positive-class
+probability. A vector of probabilities and its two-column complement give the
+same score. For three or more classes it uses the full sum over class columns.
+
 .. math::
 
     \text{BSL} = \frac{1}{N} \sum_{i=1}^{N} \sum_{k=1}^{K} (y_{ik} - \hat{p}_{ik})^2
@@ -43,7 +47,7 @@ Architectural Design: Dynamic One-Hot Vectorization
 
 Unlike standard implementations that demand pre-binarized indicator matrices, ``permetrics`` dynamically infers the target classification space and projects the integer ground truth array into an internal One-Hot matrix at runtime:
 
-1. **Binary Classification:** Accepts either a 1D array of positive-class probabilities (e.g., ``[0.1, 0.8]``) or a explicit 2D complementary matrix (e.g., ``[[0.9, 0.1], [0.2, 0.8]]``).
+1. **Binary Classification:** Accepts either a 1D array of positive-class probabilities (e.g., ``[0.1, 0.8]``) or an explicit 2D complementary matrix (e.g., ``[[0.9, 0.1], [0.2, 0.8]]``).
 2. **Multiclass Extension:** Automatically evaluates continuous probability distributions across :math:`K` mutually exclusive classes without requiring external preprocessing pipelines.
 
 -------------------------------------------------------------------------------
@@ -52,7 +56,7 @@ Properties
 ----------
 
 * **Best possible score:** ``0.0`` (Lower value is better; perfect calibration where forecasted probabilities match deterministic reality 100%).
-* **Worst possible score:** ``1.0`` (for binary 1D) or ``2.0`` (for unnormalized multiclass one-hot distributions).
+* **Worst possible score:** ``1.0`` (binary) or ``2.0`` (multiclass).
 * **Range:** ``[0.0, 1.0]`` or ``[0.0, 2.0]``
 * **Optimizer Note:** BSL is a **Loss** metric. When configuring automated hyperparameter sweepers (such as `Optuna` or `GridSearchCV`), ensure the direction is explicitly configured to *minimize*.
 * **References:** `Scikit-Learn brier_score_loss <https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html>`_

@@ -156,7 +156,7 @@ class ClassificationMetric(Evaluator):
         "HML": {"type": "min", "range": "[0, 1]", "best": "0"},
         "HGL": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "KLDL": {"type": "min", "range": "[0, +inf)", "best": "0"},
-        "BSL": {"type": "min", "range": "[0, 1]", "best": "0"}
+        "BSL": {"type": "min", "range": "[0, 2]", "best": "0"}
     }
 
     def __init__(self, y_true=None, y_pred=None, **kwargs):
@@ -785,6 +785,40 @@ class ClassificationMetric(Evaluator):
         auc_val = self.roc_auc_score(y_true, y_pred, **kwargs)
         return {k: 2 * v - 1.0 for k, v in auc_val.items()} if isinstance(auc_val, dict) else float(2 * auc_val - 1.0)
 
+    def _probability_targets(self, y_true, y_pred):
+        """Keep probability targets intact and align hard labels with the score columns."""
+        target = self.y_true if y_true is None else y_true
+        prediction = self.y_pred if y_pred is None else y_pred
+        if target is None or prediction is None:
+            raise ValueError("Both y_true and y_pred are required for probability losses.")
+        target = np.asarray(target)
+        scores = np.asarray(prediction)
+        if scores.ndim == 2 and scores.shape[1] == 1:
+            scores = scores.ravel()
+        if target.ndim == 2 and target.shape[1] > 1:
+            if scores.ndim == 1 and target.shape[1] == 2:
+                scores = np.column_stack((1.0 - scores.astype(float), scores))
+            if target.shape != scores.shape or not len(target):
+                raise ValueError("Probability targets and scores must have matching shapes.")
+            target = target.astype(float)
+            if np.any(target < 0) or not np.allclose(target.sum(axis=1), 1.0):
+                raise ValueError("Target probabilities must be nonnegative and sum to one per row.")
+            if not np.isfinite(scores).all():
+                raise ValueError("Predicted probabilities must be finite.")
+            return target, scores.astype(float)
+
+        categorical = scores.dtype.kind in "US" or (scores.dtype.kind in "iu" and (len(np.unique(target)) > 2 or not np.isin(scores, [0, 1]).all()))
+        if scores.ndim == 1 and categorical:
+            # Preserve the hard-label shorthand for categorical predictions.
+            labels, scores, _, _ = du.format_y_score(target, scores)
+            if len(labels) != len(scores):
+                raise ValueError("y_true and y_pred must have the same number of samples.")
+        else:
+            labels, scores, _ = du.format_classification_scores(target, scores)
+            if scores.ndim == 1:
+                scores = np.column_stack((1.0 - scores.astype(float), scores))
+        return np.eye(scores.shape[1])[labels], scores.astype(float)
+
     def brier_score_loss(self, y_true=None, y_pred=None, **kwargs):
         """
         Parameters
@@ -797,10 +831,13 @@ class ClassificationMetric(Evaluator):
         Returns
         -------
         float
-            Brier score loss.
+            Brier score loss. Binary problems use the positive-class error.
+            For three or more classes the squared errors are summed per row.
         """
-        y_true, y_pred, _, _ = self.get_processed_data2(y_true, y_pred)
-        return float(np.mean(np.sum((np.eye(y_pred.shape[1] if y_pred.ndim > 1 else 2)[y_true.astype(int)] - y_pred) ** 2, axis=1)))
+        target, scores = self._probability_targets(y_true, y_pred)
+        if scores.shape[1] == 2:
+            return float(np.mean((target[:, 1] - scores[:, 1]) ** 2))
+        return float(np.mean(np.sum((target - scores) ** 2, axis=1)))
 
     def crossentropy_loss(self, y_true=None, y_pred=None, **kwargs):
         """
@@ -816,15 +853,7 @@ class ClassificationMetric(Evaluator):
         float
             Cross-entropy loss.
         """
-        y_true, y_pred, _, _ = self.get_processed_data2(y_true, y_pred)
-
-        # 1. Transmit 1D hard labels [0, 2] or 2D soft labels [[0.9, 0.1]]
-        if y_true.ndim == 1 or (y_true.ndim == 2 and y_true.shape[1] == 1):
-            n_classes = y_pred.shape[1] if y_pred.ndim > 1 else 2
-            y_t = np.eye(n_classes)[y_true.ravel().astype(int)]
-        else:
-            y_t = y_true.astype(float)
-        # 2. ONLY the lower bound clip to avoid the log(0) trap, the upper bound 1.0 is absolutely safe.
+        y_t, y_pred = self._probability_targets(y_true, y_pred)
         y_p = np.clip(y_pred, self.EPSILON, 1.0)
         return float(-np.mean(np.sum(y_t * np.log(y_p), axis=1)))
 
@@ -861,15 +890,7 @@ class ClassificationMetric(Evaluator):
         float
             Kullback-Leibler divergence loss.
         """
-        y_true, y_pred, _, _ = self.get_processed_data2(y_true, y_pred)
-
-        # 1. Pass Hard label [0, 2, 1] or pass Soft label [[0.8, 0.2]]
-        if y_true.ndim == 1 or (y_true.ndim == 2 and y_true.shape[1] == 1):
-            n_classes = y_pred.shape[1] if y_pred.ndim > 1 else 2
-            y_t = np.eye(n_classes)[y_true.ravel().astype(int)]
-        else:
-            y_t = y_true.astype(float)
-        # 2. Only clip y_pred to avoid log(0), preserve the purity of y_true.
+        y_t, y_pred = self._probability_targets(y_true, y_pred)
         y_p = np.clip(y_pred, self.EPSILON, 1.0)
         # 3. Technique to eliminate the "0 * -inf = nan" trap:
         # Where y_t == 0, force the ratio y_t / y_p = 1.0 -> log(1.0) = 0 -> 0 * 0 = 0
