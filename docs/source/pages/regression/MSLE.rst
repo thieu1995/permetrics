@@ -29,7 +29,7 @@ Description
 	* **Zero-Value Safe:** The :math:`\ln(1+x)` transformation perfectly handles cases where the actual or predicted value is exactly ``0.0``.
 
 **Disadvantages:**
-	* **Strict Domain Constraint:** Actual and predicted values **must** be strictly non-negative (:math:`\ge 0`). If the model outputs a negative prediction (or if the dataset contains negative values), the calculation will crash or return NaN due to an invalid logarithmic domain.
+	* **Domain:** Both inputs must exceed -1. If any element falls outside this domain, the corresponding output is NaN, replaced by ``finite_value`` (default ``1.0``) when ``force_finite=True``.
 	* **Interpretation:** The absolute value of MSLE is not intuitive on its own; it is primarily used for comparing the relative performance of different models.
 
 -------------------------------------------------------------------------------
@@ -45,7 +45,7 @@ Properties
 Example Usage
 -------------
 
-*Note: Ensure that all target and predicted values are non-negative.*
+*Each input must be strictly greater than -1.*
 
 .. code-block:: python
     :emphasize-lines: 10, 18

@@ -44,7 +44,7 @@ Description
 	* **Bounded Output:** By interpolating the KLD with the mean distribution, JSD successfully avoids the infinite penalty problem when one distribution has a probability of zero where the other does not.
 
 **Disadvantages:**
-	* **Strict Domain Constraint:** The input arrays must represent probability distributions or, at the very least, strictly non-negative values. Passing negative numbers will immediately crash the logarithmic calculations.
+	* **Domain:** Use non-negative inputs. Negative values give NaN for the affected column, replaced by ``finite_value`` (default ``1.0``) when ``force_finite=True``.
 	* **Not a pure Regression Metric:** JSD is inherently designed for classification probabilities, clustering, and information retrieval (e.g., comparing word frequencies in NLP). Applying it to standard continuous regression targets without prior normalization can yield meaningless results.
 
 -------------------------------------------------------------------------------

@@ -253,13 +253,13 @@ class RegressionMetric(Evaluator):
             multi_output: Can be "raw_values" or list weights of variables such as [0.5, 0.2, 0.3] for 3 columns, (Optional, default = "raw_values")
             force_finite (bool): When result is not finite, it can be NaN or Inf.
                 Their result will be replaced by `finite_value` (Optional, default = True)
-            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 0.0)
+            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 1.0)
 
         Returns:
             result (float, int, np.ndarray): MSLE metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.sum(np.log((y_true + 1) / (y_pred + 1)) ** 2, axis=0) / len(y_true)
+        result = np.mean(ru.calculate_squared_log_error(y_true, y_pred), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def median_absolute_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
@@ -774,7 +774,7 @@ class RegressionMetric(Evaluator):
             multi_output: Can be "raw_values" or list weights of variables such as [0.5, 0.2, 0.3] for 3 columns, (Optional, default = "raw_values")
             force_finite (bool): When result is not finite, it can be NaN or Inf.
                 Their result will be replaced by `finite_value` (Optional, default = True)
-            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 0.0)
+            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = -1.0)
 
         Returns:
             result (float, int, np.ndarray): CE metric for single column or multiple columns
@@ -794,13 +794,13 @@ class RegressionMetric(Evaluator):
             multi_output: Can be "raw_values" or list weights of variables such as [0.5, 0.2, 0.3] for 3 columns, (Optional, default = "raw_values")
             force_finite (bool): When result is not finite, it can be NaN or Inf.
                 Their result will be replaced by `finite_value` (Optional, default = True)
-            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 0.0)
+            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = -1.0)
 
         Returns:
             result (float, int, np.ndarray): KLD metric (bits) for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        result = np.sum(y_true * np.log2(y_true / y_pred), axis=0)
+        result = ru.calculate_kld(y_true, y_pred)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def jensen_shannon_divergence(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1., **kwargs):
@@ -814,14 +814,14 @@ class RegressionMetric(Evaluator):
             multi_output: Can be "raw_values" or list weights of variables such as [0.5, 0.2, 0.3] for 3 columns, (Optional, default = "raw_values")
             force_finite (bool): When result is not finite, it can be NaN or Inf.
                 Their result will be replaced by `finite_value` (Optional, default = True)
-            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 0.0)
+            finite_value (float): The finite value used to replace Inf or NaN result (Optional, default = 1.0)
 
         Returns:
             result (float, int, np.ndarray): JSD metric (bits) for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         m = 0.5 * (y_true + y_pred)
-        result = 0.5 * np.sum(y_true * np.log2(y_true / m), axis=0) + 0.5 * np.sum(y_pred * np.log2(y_pred / m), axis=0)
+        result = 0.5 * (ru.calculate_kld(y_true, m) + ru.calculate_kld(y_pred, m))
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def variance_accounted_for(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -1292,7 +1292,7 @@ class RegressionMetric(Evaluator):
             result (np.ndarray): SLE metric
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        return (np.log(y_true) - np.log(y_pred)) ** 2
+        return ru.calculate_squared_log_error(y_true, y_pred)
 
     EVS = explained_variance_score
     ME = max_error

@@ -12,9 +12,9 @@ The **Kullback-Leibler Divergence (KLD)** :cite:`hershey2007approximating`, also
 
 .. math::
 
-    D_{KL}(y || \hat{y}) = \sum_{i=1}^{N} y_i \ln\left(\frac{y_i}{\hat{y}_i}\right)
+    D_{KL}(y || \hat{y}) = \sum_{i=1}^{N} y_i \log_2\left(\frac{y_i}{\hat{y}_i}\right)
 
-Note: :math:`\ln` denotes the natural logarithm. The formula calculates the expectation of the logarithmic difference between the probabilities.
+The implementation uses base-2 logarithms and reports divergence in bits. A term with zero target mass contributes zero, including when both inputs are zero.
 
 -------------------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ Description
 
 **Disadvantages:**
 	* **Asymmetry (Crucial Limitation):** KLD is **not** a true statistical distance metric because it is inherently asymmetric. :math:`D_{KL}(A || B)` does not equal :math:`D_{KL}(B || A)`. It also does not satisfy the triangle inequality. If you need a symmetric distance, use the Jensen-Shannon Divergence (JSD).
-	* **Zero-Probability Crash:** The formula divides by :math:`\hat{y}_i`. If your model predicts exactly ``0.0`` for an event that actually occurs in the ground truth (:math:`y_i > 0`), the formula involves division by zero and will explode to infinity. *(Implementation note: Always add a tiny epsilon to the denominator).*
+	* **Zero predictions:** A positive target with a zero prediction gives positive infinity. By default, the method replaces non-finite results with ``finite_value`` (default ``-1.0``).
 	* **Strict Domain Constraint:** Both arrays must strictly contain non-negative values (ideally representing valid probability distributions where the sum equals 1).
 
 -------------------------------------------------------------------------------

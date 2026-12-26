@@ -26,7 +26,7 @@ Description
 	* **Relative deviation:** It measures the ratio of the true to the predicted value. An error between predicting 10 for a true value of 20 is heavily penalized, while an error between 1010 and 1020 is treated as practically negligible.
 
 **Disadvantages:**
-	* **Domain restriction (Crucial):** Because the mathematical formulation uses :math:`\log(x + 1)`, the input values for both actual and predicted data **must be strictly greater than -1**. If your dataset contains negative values (e.g., temperatures below zero), SLE will return undefined bounds (NaN/Inf) and crash your evaluation pipeline.
+	* **Domain:** Inputs must be strictly greater than -1. Each invalid pair produces NaN without affecting other samples.
 	* **Non-aggregated:** SLE computes an array of element-wise errors. To evaluate the entire model, it must be aggregated into Mean Squared Logarithmic Error (MSLE).
 
 -------------------------------------------------------------------------------

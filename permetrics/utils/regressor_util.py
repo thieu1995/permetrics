@@ -5,6 +5,15 @@
 # --------------------------------------------------%
 
 import numpy as np
+from scipy.special import rel_entr, xlogy
+
+
+def calculate_squared_log_error(y_true, y_pred):
+    """Compute element-wise squared log1p differences on the common domain."""
+    valid = (y_true > -1) & (y_pred > -1)
+    log_true = np.log1p(y_true, where=valid, out=np.full_like(y_true, np.nan, dtype=float))
+    log_pred = np.log1p(y_pred, where=valid, out=np.full_like(y_pred, np.nan, dtype=float))
+    return (log_true - log_pred) ** 2
 
 
 def calculate_nse(y_true, y_pred):
@@ -31,7 +40,17 @@ def calculate_absolute_pcc(y_true, y_pred):
 
 
 def calculate_entropy(y_true, y_pred):
-    return -np.sum(y_true * np.log2(y_pred), axis=0)
+    """Cross entropy in bits, with zero contribution from zero probability mass."""
+    invalid = (y_true < 0) | (y_pred < 0)
+    terms = np.where(invalid, np.nan, xlogy(y_true, y_pred))
+    return -np.sum(terms, axis=0) / np.log(2.0)
+
+
+def calculate_kld(y_true, y_pred):
+    """Relative entropy in bits, including 0 log(0/q) = 0 for q >= 0."""
+    invalid = (y_true < 0) | (y_pred < 0)
+    terms = np.where(invalid, np.nan, rel_entr(y_true, y_pred))
+    return np.sum(terms, axis=0) / np.log(2.0)
 
 
 def calculate_ec(y_true, y_pred):

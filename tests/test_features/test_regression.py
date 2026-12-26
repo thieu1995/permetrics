@@ -126,3 +126,33 @@ def test_sample_wise_regression_metrics(rm_data, metric_name):
         assert isinstance(
             res, (list, tuple, np.ndarray)
         ), f"{metric_name} failed. Expected an array-like container for per-sample outputs, got {type(res)}."
+
+
+def test_squared_log_errors_share_log1p_domain():
+    rm = RegressionMetric([0, -0.5, 3], [1, 0, 3])
+    expected = np.array([np.log(2) ** 2, np.log(2) ** 2, 0])
+    np.testing.assert_allclose(rm.SLE(), expected)
+    assert rm.MSLE() == pytest.approx(expected.mean())
+    invalid = RegressionMetric([[-1, 0], [-2, 1]], [[0, 0], [-3, 1]])
+    assert np.isnan(invalid.SLE()[:, 0]).all()
+    np.testing.assert_array_equal(invalid.MSLE(finite_value=7), [7, 0])
+
+
+def test_information_metrics_zero_probability_in_bits():
+    rm = RegressionMetric([0, 1, 0], [0, 0.5, 0.5])
+    assert rm.CE() == pytest.approx(1.0)
+    assert rm.KLD() == pytest.approx(1.0)
+    assert rm.JSD() == pytest.approx(0.31127812445913283)
+    disjoint = RegressionMetric([1, 0], [0, 1])
+    assert disjoint.JSD(force_finite=False) == pytest.approx(1.0)
+    for metric in (disjoint.CE, disjoint.KLD):
+        assert np.isposinf(metric(force_finite=False))
+        assert metric(finite_value=42) == 42.0
+
+
+@pytest.mark.parametrize("name", ["CE", "KLD", "JSD"])
+def test_negative_probability_fallback_per_output(name):
+    rm = RegressionMetric([[-1, 0], [2, 1]], [[0, 0], [1, 1]])
+    metric = getattr(rm, name)
+    np.testing.assert_array_equal(metric(finite_value=7), [7, 0])
+    assert np.isnan(metric(force_finite=False)[0])
