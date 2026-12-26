@@ -3,10 +3,10 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to Permetrics's documentation!
-======================================
+PerMetrics documentation
+=========================
 
-.. image:: https://img.shields.io/badge/release-2.1.0-yellow.svg
+.. image:: https://img.shields.io/github/v/release/thieu1995/permetrics
    :target: https://github.com/thieu1995/permetrics/releases
 
 .. image:: https://badge.fury.io/py/permetrics.svg

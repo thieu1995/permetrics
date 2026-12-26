@@ -12,16 +12,19 @@
 #
 import os
 import sys
-sys.path.insert(0, os.path.abspath('../../'))
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from permetrics import __version__
 
 # -- Project information -----------------------------------------------------
 
-project = 'Permetrics'
+project = 'PerMetrics'
 copyright = '2021, Thieu'
 author = 'Thieu'
 
 # The full version, including alpha/beta/rc tags
-release = '2.1.0'
+release = __version__
 
 
 # -- General configuration ---------------------------------------------------

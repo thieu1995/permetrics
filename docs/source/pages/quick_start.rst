@@ -3,20 +3,20 @@
 Installation
 ============
 
-* Install the `current PyPI release <https://pypi.python.org/pypi/permetrics />`_::
+* Install the `current PyPI release <https://pypi.org/project/permetrics/>`_::
 
-   $ pip install permetrics
+   $ python -m pip install permetrics
 
 
 * Install directly from source code::
 
    $ git clone https://github.com/thieu1995/permetrics.git
    $ cd permetrics
-   $ python setup.py install
+   $ python -m pip install .
 
-* In case, you want to install the development version from Github::
+* To try the 2.2.0 examples before the release, install the development branch::
 
-   $ pip install git+https://github.com/thieu1995/permetrics@dev/2.2.0
+   $ python -m pip install git+https://github.com/thieu1995/permetrics.git@dev/2.2.0
 
 
 After installation, you can import Permetrics as any other Python module::

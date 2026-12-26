@@ -19,19 +19,29 @@ def get_version():
     raise RuntimeError("Unable to find version string.")
 
 
-def readme():
+def readme(version):
+    """Resolve repository links in the package description displayed by PyPI."""
     with open('README.md', encoding='utf-8') as f:
-        res = f.read()
-    return res
+        markdown = f.read()
+
+    def repository_link(match):
+        path = match.group(1).lstrip("/")
+        kind = "tree" if path.endswith("/") else "blob"
+        return f"](https://github.com/thieu1995/permetrics/{kind}/v{version}/{path})"
+
+    return re.sub(r"\]\((?![a-zA-Z]+:|#)([^)\s]+)\)", repository_link, markdown)
+
+
+version = get_version()
 
 
 setuptools.setup(
     name="permetrics",
-    version=get_version(),
+    version=version,
     author="Thieu",
     author_email="nguyenthieu2102@gmail.com",
     description="PerMetrics: A Framework of Performance Metrics for Machine Learning Models",
-    long_description=readme(),
+    long_description=readme(version),
     long_description_content_type="text/markdown",
     keywords=["regression", "classification", "multi-label classification", "clustering", "ranking", "information retrieval", "metrics", "performance metrics",
               "forecasting", "time series", "probabilistic forecasts", "mase", "rmsse", "crps",
@@ -58,14 +68,14 @@ setuptools.setup(
     },
     packages=setuptools.find_packages(exclude=['tests*', 'examples*']),
     include_package_data=True,
-    license="GPLv3",
+    license_expression="GPL-3.0-only",
+    license_files=["LICENSE"],
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
         "Intended Audience :: Education",
         "Intended Audience :: Information Technology",
         "Intended Audience :: Science/Research",
-        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Natural Language :: English",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.11",

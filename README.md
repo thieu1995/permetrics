@@ -8,7 +8,7 @@ alt="PERMETRICS"/>
 
 ---
 
-[![GitHub release](https://img.shields.io/badge/release-2.1.0-yellow.svg)](https://github.com/thieu1995/permetrics/releases)
+[![GitHub release](https://img.shields.io/github/v/release/thieu1995/permetrics)](https://github.com/thieu1995/permetrics/releases)
 [![PyPI version](https://badge.fury.io/py/permetrics.svg)](https://badge.fury.io/py/permetrics)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/permetrics.svg)
 ![PyPI - Status](https://img.shields.io/pypi/status/permetrics.svg)
@@ -95,7 +95,7 @@ Install the [current PyPI release](https://pypi.python.org/pypi/permetrics):
 $ pip install permetrics
 ```
 
-Install the 2.2.0 development branch to run the new examples.
+The new examples require PerMetrics 2.2.0 or later. To try the development branch before release, run
 
 ```sh
 $ pip install git+https://github.com/thieu1995/permetrics.git@dev/2.2.0
@@ -156,7 +156,7 @@ result01 = evaluator.RMSE(multi_output="raw_values")
 result02 = evaluator.MAE(multi_output="raw_values")
 ```
 
-## Evaluate multiple labels per sample (2.2.0 development branch)
+## Evaluate multiple labels per sample (new in 2.2.0)
 
 Use `ClassificationMetric` when each sample has one correct class. Use
 `MultiLabelMetric` when a sample can have several labels or none. Each
@@ -179,7 +179,7 @@ print(metric.LRAP())  # 1.0
 The [multi-label guide](docs/source/pages/multilabel.rst) covers label sets,
 sparse indicators, averaging, ties and independent probabilities.
 
-## Evaluate a search ranking (2.2.0 development branch)
+## Evaluate a search ranking (new in 2.2.0)
 
 Each row represents one query. Supply a relevance grade and a model score for each
 candidate in the same order. Larger scores rank first.
@@ -195,7 +195,7 @@ print(metric.get_metrics_by_dict({"P": {"k": 1}, "R": {"k": 2}}))  # {'P': 0.5, 
 For already ranked item IDs, use `input_format="items"`. See the [ranking guide](docs/source/pages/ranking.rst)
 for graded judgments, missing results, tied scores and the two MAP@k conventions.
 
-## Evaluate a forecast (2.2.0 development branch)
+## Evaluate a forecast (new in 2.2.0)
 
 Pass the history available at the forecast origin as `y_train`. Each row of
 `y_true` and `y_pred` is a future time step. Here the historical one-step
@@ -212,7 +212,7 @@ print(metric.CRPS(y_pred=[[1, 3], [3, 5]]))  # 1.0
 The [forecasting guide](docs/source/pages/forecasting.rst) explains seasonal
 scaling, benchmark forecasts, quantile grids, prediction intervals and ensemble members.
 
-## Evaluate anomaly detection (2.2.0 development branch)
+## Evaluate anomaly detection (new in 2.2.0)
 
 Use 1 for an anomaly and 0 for a normal observation. A detector can find
 every incident while missing many anomalous samples. Here it catches both
@@ -233,7 +233,7 @@ print(metric.precision_at_k(k=2))  # 1.0
 See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst)
 for score direction, alert budgets, event boundaries and time tolerances.
 
-## Dimensionality reduction (2.2.0 development branch)
+## Dimensionality reduction (new in 2.2.0)
 
 Compare matching rows of original and embedded coordinates. Doubling every distance preserves the neighbors and changes the distance scale.
 
@@ -245,7 +245,7 @@ print(metric.TW(k=1))  # 1.0
 print(metric.NS())  # 1.0
 ```
 
-## Association rules (2.2.0 development branch)
+## Association rules (new in 2.2.0)
 
 Evaluate a rule from the counts of transactions containing both items, only the antecedent, only the consequent or neither.
 
@@ -257,7 +257,7 @@ print(round(metric.CONF(), 4))  # 0.75
 print(round(metric.LIFT(), 4))  # 1.5
 ```
 
-## Image and volume segmentation (2.2.0 development branch)
+## Image and volume segmentation (new in 2.2.0)
 
 Evaluate integer label maps. Overlap scores focus on foreground by default. A probability map needs an explicit threshold.
 
@@ -269,7 +269,7 @@ print(metric.IOU())  # 0.5
 print(metric.DICE(threshold=0.4))  # 1.0
 ```
 
-## Distributions and samples (2.2.0 development branch)
+## Distributions and samples (new in 2.2.0)
 
 Compare aligned histograms directly or use two independent samples. Moving a unit point mass by three units costs three in Wasserstein distance.
 
@@ -281,7 +281,7 @@ print(metric.WD())  # 3.0
 print(metric.JSD(base=2))  # 1.0
 ```
 
-## Feature selection (2.2.0 development branch)
+## Feature selection (new in 2.2.0)
 
 Measure stability between runs even without a reference subset. Each column represents the same candidate feature in every run.
 
@@ -293,7 +293,7 @@ print(metric.selection_frequency().tolist())  # [1.0, 0.5, 0.5, 0.0]
 print(metric.KI())  # 0.0
 ```
 
-## Recommendation (2.2.0 development branch)
+## Recommendation (new in 2.2.0)
 
 Compare ranked item IDs and the fraction of a catalog shown to users.
 
@@ -305,7 +305,7 @@ print(metric.P())  # 0.5
 print(metric.CC())  # 0.75
 ```
 
-## Object Detection (2.2.0 development branch)
+## Object Detection (new in 2.2.0)
 
 Compare continuous boxes with a single prediction covering half the target.
 
@@ -317,7 +317,7 @@ print(metric.AP50())  # 1.0
 print(metric.AP75())  # 0.0
 ```
 
-## Survival Analysis (2.2.0 development branch)
+## Survival Analysis (new in 2.2.0)
 
 Rank observed events while accounting for a subject censored at time two.
 
@@ -329,7 +329,7 @@ print(metric.CI())  # 0.75
 print(metric.AUC(times=3))  # 0.4
 ```
 
-## Fairness (2.2.0 development branch)
+## Fairness (new in 2.2.0)
 
 Compare positive decision rates between two groups without outcome labels.
 
@@ -341,7 +341,7 @@ print(metric.DPD())  # 0.5
 print(metric.DPR())  # 0.5
 ```
 
-## Calibration (2.2.0 development branch)
+## Calibration (new in 2.2.0)
 
 Inspect confidence errors separately from mean squared probability error.
 
@@ -353,7 +353,7 @@ print(round(metric.ECE(), 4))  # 0.25
 print(round(metric.BS(), 4))  # 0.15
 ```
 
-## Image Quality (2.2.0 development branch)
+## Image Quality (new in 2.2.0)
 
 Measure the effect of changing one pixel in a unit-scale image.
 
@@ -365,7 +365,7 @@ print(metric.RMSE())  # 0.5
 print(round(metric.PSNR(), 3))  # 6.021
 ```
 
-## Text Generation (2.2.0 development branch)
+## Text Generation (new in 2.2.0)
 
 Compare whitespace tokens with one substitution.
 
@@ -377,7 +377,7 @@ print(round(metric.WER(), 3))  # 0.333
 print(round(metric.ROUGE1(), 3))  # 0.667
 ```
 
-## Signal (2.2.0 development branch)
+## Signal (new in 2.2.0)
 
 Measure reconstruction noise and the improvement over the original noisy input.
 
@@ -391,7 +391,7 @@ print(round(metric.SNR(), 3))  # 6.021
 print(round(metric.SNRI(), 3))  # 6.021
 ```
 
-## Reinforcement Learning (2.2.0 development branch)
+## Reinforcement Learning (new in 2.2.0)
 
 Compare average return with discounted return on two episodes of different lengths.
 
@@ -404,15 +404,13 @@ print(metric.DR())  # 3.0
 print(metric.SR())  # 0.5
 ```
 
-The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 
-for more detailed installation instructions, explanations, and examples.
+See the [examples](examples/) and [documentation](https://permetrics.readthedocs.io/) for more advanced uses.
 
 
 # Contributing
 
-There are lots of ways how you can contribute to Permetrics's development, and you are welcome to join in! For example, 
-you can report problems or make feature requests on the [issues](/issues) pages. To facilitate contributions, 
-please check for the guidelines in the [CONTRIBUTING.md](/CONTRIBUTING.md) file.
+Report problems or request features on the [issue tracker](https://github.com/thieu1995/permetrics/issues).
+See the [contribution guide](CONTRIBUTING.md) for development and testing instructions.
 
 
 # Official channels 
