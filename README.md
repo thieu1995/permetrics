@@ -25,8 +25,10 @@ alt="PERMETRICS"/>
 
 
 PerMetrics is a Python library for evaluating machine learning models. It provides
-**243 metrics** across regression (53), single-label classification (25), multi-label
-classification (27), clustering (50), ranking (20), forecasting (30), and anomaly detection (38).
+**341 metrics** across regression (53), single-label classification (25), multi-label
+classification (27), clustering (50), ranking (20), forecasting (30), anomaly detection (38),
+dimensionality reduction (16), association rules (21), segmentation (19),
+distributions (21), and feature selection (21).
 
 **Examples of metrics added for 2.2.0**
 
@@ -39,6 +41,11 @@ classification (27), clustering (50), ranking (20), forecasting (30), and anomal
 | Retrieval, recommendations and learning to rank | P, R, HR, MAP, MRR, NDCG, ERR, BPREF and [12 more](docs/source/pages/ranking.rst) | [Ranking](examples/ranking/) |
 | Time series, demand and probabilistic forecasts | MASE, RMSSE, WRMSSE, OWA, WIS, CRPS, ES, VS and [22 more](docs/source/pages/forecasting.rst) | [Forecasting](examples/forecasting/) |
 | Outlier scores and time series alerts | APS, PAUC, PAK, ER, MTTD, RF1, PAF1, VUSPR and [30 more](docs/source/pages/anomaly_detection.rst) | [Anomaly detection](examples/anomaly_detection/) |
+| Dimensionality reduction | TW, CT, QNX, RNX, NS, SE and [10 more](docs/source/pages/dimensionality_reduction.rst) | [Dimensionality Reduction](examples/dimensionality_reduction/) |
+| Association rules | SUP, CONF, LIFT, CONV, LEV, ZHANG and [15 more](docs/source/pages/association_rule.rst) | [Association Rule](examples/association_rule/) |
+| Image and volume segmentation | DICE, IOU, GDS, HD95, ASSD, NSD and [13 more](docs/source/pages/segmentation.rst) | [Segmentation](examples/segmentation/) |
+| Distributions and samples | KLD, JSD, TVD, HD, WD, KS and [15 more](docs/source/pages/distribution.rst) | [Distribution](examples/distribution/) |
+| Feature selection | EMR, FDR, NS, KI, LS, JS and [15 more](docs/source/pages/feature_selection.rst) | [Feature Selection](examples/feature_selection/) |
 
 See the [metric references](.github/assets/metric-references.md) for formulas, papers and comparison implementations.
 
@@ -207,6 +214,66 @@ print(metric.precision_at_k(k=2))  # 1.0
 
 See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst)
 for score direction, alert budgets, event boundaries and time tolerances.
+
+## Dimensionality reduction (2.2.0 development branch)
+
+Compare matching rows of original and embedded coordinates. Doubling every distance preserves the neighbors and changes the distance scale.
+
+```python
+from permetrics import DimensionalityReductionMetric
+
+metric = DimensionalityReductionMetric([[0, 0], [1, 0], [3, 0]], [[0], [2], [6]])
+print(metric.TW(k=1))  # 1.0
+print(metric.NS())  # 1.0
+```
+
+## Association rules (2.2.0 development branch)
+
+Evaluate a rule from the counts of transactions containing both items, only the antecedent, only the consequent or neither.
+
+```python
+from permetrics import AssociationRuleMetric
+
+metric = AssociationRuleMetric.from_counts(n11=3, n10=1, n01=2, n00=4)
+print(round(metric.CONF(), 4))  # 0.75
+print(round(metric.LIFT(), 4))  # 1.5
+```
+
+## Image and volume segmentation (2.2.0 development branch)
+
+Evaluate integer label maps. Overlap scores focus on foreground by default. A probability map needs an explicit threshold.
+
+```python
+from permetrics import SegmentationMetric
+
+metric = SegmentationMetric([[0, 1], [1, 0]], [[0.1, 0.8], [0.4, 0.2]], threshold=0.5)
+print(metric.IOU())  # 0.5
+print(metric.DICE(threshold=0.4))  # 1.0
+```
+
+## Distributions and samples (2.2.0 development branch)
+
+Compare aligned histograms directly or use two independent samples. Moving a unit point mass by three units costs three in Wasserstein distance.
+
+```python
+from permetrics import DistributionMetric
+
+metric = DistributionMetric.from_samples([1, 1, 1], [4, 4])
+print(metric.WD())  # 3.0
+print(metric.JSD(base=2))  # 1.0
+```
+
+## Feature selection (2.2.0 development branch)
+
+Measure stability between runs even without a reference subset. Each column represents the same candidate feature in every run.
+
+```python
+from permetrics import FeatureSelectionMetric
+
+metric = FeatureSelectionMetric(y_pred=[[1, 1, 0, 0], [1, 0, 1, 0]])
+print(metric.selection_frequency().tolist())  # [1.0, 0.5, 0.5, 0.0]
+print(metric.KI())  # 0.0
+```
 
 The more complicated cases in the folder: [examples](/examples). You can also read the [documentation](https://permetrics.readthedocs.io/) 
 for more detailed installation instructions, explanations, and examples.

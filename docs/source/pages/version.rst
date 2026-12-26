@@ -27,6 +27,17 @@ PerMetrics 2.2.0 (in development)
 
     print(AnomalyDetectionMetric([0, 1, 1], [0, 0, 1]).ER())  # 1.0
 
+.. code-block:: python
+
+    from permetrics import DimensionalityReductionMetric, AssociationRuleMetric, SegmentationMetric
+    from permetrics import DistributionMetric, FeatureSelectionMetric
+
+    print(DimensionalityReductionMetric([[0], [1], [3]], [[0], [2], [6]]).TW())  # 1.0
+    print(round(AssociationRuleMetric.from_counts(3, 1, 2, 4).CONF(), 4))  # 0.75
+    print(SegmentationMetric([[1, 1]], [[0, 1]]).IOU())  # 0.5
+    print(DistributionMetric([1, 0], [0, 1]).TVD())  # 1.0
+    print(FeatureSelectionMetric(y_pred=[[0, 1], [1, 0]]).KI())  # -1.0
+
 
 Permetrics version >= 1.4.0
 ---------------------------

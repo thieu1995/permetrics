@@ -34,7 +34,7 @@ Examples
 ========
 
 Pass data to the evaluator once or supply it to individual metric methods.
-The examples cover regression, single-label and multi-label classification, clustering, ranking, forecasting and anomaly detection.
+The examples below cover each task family and its expected input format.
 
 
 .. include:: examples/regression.rst
@@ -44,6 +44,11 @@ The examples cover regression, single-label and multi-label classification, clus
 .. include:: examples/ranking.rst
 .. include:: examples/forecasting.rst
 .. include:: examples/anomaly_detection.rst
+.. include:: examples/dimensionality_reduction.rst
+.. include:: examples/association_rule.rst
+.. include:: examples/segmentation.rst
+.. include:: examples/distribution.rst
+.. include:: examples/feature_selection.rst
 
 
 .. toctree::

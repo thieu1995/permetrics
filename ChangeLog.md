@@ -2,6 +2,11 @@
 # Version 2.2.0 (unreleased)
 
 ### Added
+* Added [`DimensionalityReductionMetric`](docs/source/pages/dimensionality_reduction.rst) with 16 measures for neighborhood preservation and distance distortion in embeddings.
+* Added [`AssociationRuleMetric`](docs/source/pages/association_rule.rst) with 21 measures for association rules from item baskets, occurrence vectors and contingency tables.
+* Added [`SegmentationMetric`](docs/source/pages/segmentation.rst) with 19 measures for semantic mask overlap, volume agreement and physical boundary distances.
+* Added [`DistributionMetric`](docs/source/pages/distribution.rst) with 21 measures for discrete distributions, histograms and one-dimensional empirical samples.
+* Added [`FeatureSelectionMetric`](docs/source/pages/feature_selection.rst) with 21 measures for feature recovery, subset size and selection stability across runs.
 * Added `AnomalyDetectionMetric` with 38 measures for outlier ranking, point decisions, event detection, range overlap, point adjustment and buffered curves. See the [anomaly detection guide](docs/source/pages/anomaly_detection.rst) for threshold selection, score direction and time series examples.
 * Added `ForecastingMetric` with 30 measures for point, quantile, interval, Gaussian and ensemble forecasts. It supports multiple series, horizon weights, training-only seasonal scales and benchmark comparisons. See the [forecasting guide](docs/source/pages/forecasting.rst) for input shapes and examples.
 * Added `MultiLabelMetric` with 27 measures and per-label or per-sample confusion matrices. It accepts multi-hot indicators, label collections and independent prediction scores. See the [multi-label guide](docs/source/pages/multilabel.rst) for sparse inputs, thresholds, sample weights and averaging.

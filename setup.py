@@ -36,6 +36,7 @@ setuptools.setup(
     keywords=["regression", "classification", "multi-label classification", "clustering", "ranking", "information retrieval", "metrics", "performance metrics",
               "forecasting", "time series", "probabilistic forecasts", "mase", "rmsse", "crps",
               "anomaly detection", "outlier detection", "range precision", "range recall", "vus-pr",
+              "dimensionality reduction", "association rules", "segmentation", "distributions", "feature selection",
               "rmse", "mae", "mape", "nse", "nash-sutcliffe-efficiency", "willmott-index",
               "precision", "accuracy", "recall", "f1 score", "pearson correlation coefficient",
               "r2", "Kling-Gupta Efficiency", "Gini Coefficient", "Matthews Correlation Coefficient",

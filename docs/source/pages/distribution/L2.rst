@@ -1,0 +1,21 @@
+L2 - Euclidean Distance
+=======================
+
+Euclidean distance between corresponding probability vectors.
+Use ``euclidean_distance()`` or ``L2()``.
+
+.. math::
+
+    \sqrt{\sum_i(p_i-q_i)^2}
+
+Each bin contributes according to its mass. The positions of the bins do not affect
+this score.
+
+.. code-block:: python
+
+    from permetrics import DistributionMetric
+
+    metric = DistributionMetric([0.5, 0.25, 0.25], [0.25, 0.25, 0.5])
+    print(round(metric.L2(), 5))  # 0.35355
+
+See :doc:`../distribution` for notation, input formats and edge cases.

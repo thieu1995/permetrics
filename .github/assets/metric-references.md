@@ -114,3 +114,54 @@ larger scores indicate stronger evidence of an anomaly.
 | RP, RR, RF1, RFBS | [Tatbul et al., 2018](https://proceedings.neurips.cc/paper/2018/hash/8f468c873a32bb0619eaeb2050ba45d1-Abstract.html) and [PRTS](https://github.com/CompML/PRTS) | Default to uniform position weights, no existence bonus and a reciprocal penalty for fragmentation or merging. |
 | PAP, PAR, PAF1, AUPAF1 | [Kim et al., 2022](https://doi.org/10.1609/aaai.v36i7.20680) and [open manuscript](https://arxiv.org/abs/2109.05257) | Fill an event only above the specified percentage of hits. Integrate exactly over all percentage cutoffs for the normalized area under adjusted F1. |
 | RAUCROC, RAUCPR, VUSROC, VUSPR | [Paparrizos et al., 2022](https://doi.org/10.14778/3551793.3551830), [VUS](https://github.com/TheDatumOrg/VUS) and [TimeEval](https://timeeval.readthedocs.io/en/stable/api/timeeval.metrics.html) | Use symmetric linear buffers with separate event identities. Evaluate all distinct thresholds. For VUS average over all integer widths from zero through the maximum. |
+
+## Dimensionality reduction
+
+[Guide](../../docs/source/pages/dimensionality_reduction.rst) and [runnable examples](../../examples/dimensionality_reduction/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| TW, CT | [scikit-learn trustworthiness](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.trustworthiness.html) and [quadra](https://jlmelville.github.io/quadra/reference/trustworthiness.html) | Penalize intrusions or omissions, using one-based ranks and excluding the sample itself. |
+| QNX, LCMC, NJS, RNX, AUC_RNX | [Lee and Verleysen, 2009](https://doi.org/10.1016/j.neucom.2008.12.017) and [neighborhood preservation and RNX](https://jlmelville.github.io/sneer/analysis.html) | Compute neighbor intersection, Jaccard or chance-corrected overlap. AUC_RNX weights each size k by 1/k. |
+| RS, NS, SE, DMAE, DRMSE | [Sammon, 1969](https://doi.org/10.1109/T-C.1969.222678) and [proximity scaling](https://cran.r-project.org/web/packages/stops/vignettes/stops.html) | Use unordered pairs. Normalize the residual norm by the original distance norm for NS. Omit zero original distances for Sammon error. |
+| PCC, SCC, KTAU, RV | [SciPy pairwise distances](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.pdist.html) and [Kendall tau](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html) | Compare condensed distance vectors. Residual variance is one minus squared Pearson correlation. |
+
+## Association rules
+
+[Guide](../../docs/source/pages/association_rule.rst) and [runnable examples](../../examples/association_rule/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| SUP, COV, CS, CONF, RC, LIFT, LEV, CONV, AV | [Hahsler, 2015](https://michael.hahsler.net/arules/docs/measures) and [mlxtend association rules](https://rasbt.github.io/mlxtend/user_guide/frequent_patterns/association_rules/) | Counts refer to both itemsets, antecedent only, consequent only and neither. Confidence and added value depend on the rule direction. |
+| CF, ZHANG, COS, JAC, KULC, ALLCONF, MAXCONF, IR | [mlxtend formulas](https://github.com/rasbt/mlxtend/blob/master/mlxtend/frequent_patterns/association_rules.py) and [arules interest measures](https://michael.hahsler.net/arules/docs/measures.pdf) | Certainty uses the remaining possible increase in confidence. Kulczynski averages forward and reverse confidence. |
+| OR, YQ, PHI, CHI2 | [Contingency measures](https://michael.hahsler.net/arules/docs/measures) and [SciPy chi-square](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html) | Use presence before absence for both items. Report Pearson's statistic without continuity correction. |
+
+## Image and volume segmentation
+
+[Guide](../../docs/source/pages/segmentation.rst) and [runnable examples](../../examples/segmentation/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| PA, FWIOU, IOU, DICE, VOE, PS, RS, SS, FBS | [Fully Convolutional Networks](https://www.micc.unifi.it/bagdanov/pdfs/FCN.pdf#page=8) and [MMSegmentation](https://mmsegmentation.readthedocs.io/en/latest/advanced_guides/evaluation.html) | Pixel accuracy and frequency-weighted IoU include background. Class-wise measures use one-versus-rest counts. |
+| TI, GDS, VS, RVD | [Tversky loss](https://arxiv.org/abs/1706.05721), [generalized Dice](https://lightning.ai/docs/torchmetrics/stable/segmentation/generalized_dice) and [Taha and Hanbury, 2015](https://doi.org/10.1186/s12880-015-0068-x) | Alpha weights extra pixels and beta weights missed pixels. RVD is positive for excess predicted volume. |
+| HD, HD95, ASD, ASSD, NSD, BF1 | [MedPy surface distances](https://loli.github.io/medpy/reference/generated/medpy.metric.binary.assd.html) and [MONAI metrics](https://monai.readthedocs.io/en/latest/metrics.html) | Measure face-connected surface sites in physical units. Pool both directed lists for HD95 and ASSD. NSD weights sites equally. BF1 uses the harmonic mean of directional hit rates. |
+
+## Distributions and samples
+
+[Guide](../../docs/source/pages/distribution.rst) and [runnable examples](../../examples/distribution/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| KLD, RKLD, JD, JSD, JSDIST, CE | [SciPy entropy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html) and [Jensen-Shannon distance](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html) | Normalize rows by default. Keep the divergence and its square-root distance separate. Logarithms default to base e. |
+| TVD, HI, BC, BD, HD, TD, CHI2, L1, L2, LINF, CAN, COS | [Cha, 2007](https://www.naun.org/main/NAUN/ijmmas/mmmas-49.pdf) and [Bhattacharyya distance](https://encyclopediaofmath.org/wiki/Bhattacharyya_distance) | Use aligned probabilities and normalized Hellinger distance. The Pearson divergence divides by the second distribution. |
+| WD, KS, ED | [Wasserstein distance](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wasserstein_distance.html), [two-sample KS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html) and [energy distance](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.energy_distance.html) | Compare CDFs on a shared ordered support. Empirical samples may differ in length. |
+
+## Feature selection
+
+[Guide](../../docs/source/pages/feature_selection.rst) and [runnable examples](../../examples/feature_selection/)
+
+| Metrics | References | Convention used here |
+| --- | --- | --- |
+| PS, RS, F1S, FBS, JSI, FDR, FPR, FNR, HML, EMR, MCC, NFS, SR | [Feature extraction and evaluation](https://www.causality.inf.ethz.ch/ciml/FeatureExtractionManuscript.pdf#page=90) and [scikit-learn classification metrics](https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics) | A decision denotes membership of a candidate feature. Compute recovery and size per run before averaging. |
+| NS, KI, LS | [Nogueira et al., 2018](https://www.jmlr.org/papers/v18/17-514.html), [Kuncheva, 2007](https://research.bangor.ac.uk/en/publications/a-stability-index-for-feature-selection/) and [Lustgarten formula](https://rdrr.io/cran/stabm/man/stabilityLustgarten.html) | Use sample variance for Nogueira, equal subset sizes for Kuncheva and the feasible overlap range for Lustgarten. |
+| JS, DS, OS, HS, PSS | [Stability measures in stabm](https://cran.rstudio.com/web/packages/stabm/stabm.pdf) and [stability review](https://doi.org/10.1016/j.jksuci.2019.06.012) | Average pairwise similarities over unordered pairs of runs on the same feature universe. |

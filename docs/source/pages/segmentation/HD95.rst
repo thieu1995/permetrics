@@ -1,0 +1,21 @@
+HD95 - 95th Percentile Hausdorff Distance
+=========================================
+
+Compute the 95th percentile of pooled directed surface distances.
+Use ``hausdorff_distance_95()`` or ``HD95()``.
+
+.. math::
+
+    \mathrm{percentile}_{95}(D_{P\to T}\cup D_{T\to P})
+
+Distances use the centers of face-connected surface sites. The example uses unit
+spacing on both axes.
+
+.. code-block:: python
+
+    from permetrics import SegmentationMetric
+
+    metric = SegmentationMetric([[0, 1, 1], [0, 1, 0], [0, 0, 0]], [[0, 0, 1], [0, 1, 1], [0, 1, 0]])
+    print(round(metric.HD95(), 5))  # 1.0
+
+See :doc:`../segmentation` for notation, input formats and edge cases.

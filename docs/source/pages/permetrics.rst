@@ -81,6 +81,46 @@ permetrics.anomaly_detection module
    :show-inheritance:
    :no-index:
 
+permetrics.dimensionality_reduction module
+------------------------------------------
+
+.. automodule:: permetrics.dimensionality_reduction
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.association_rule module
+----------------------------------
+
+.. automodule:: permetrics.association_rule
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.segmentation module
+------------------------------
+
+.. automodule:: permetrics.segmentation
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.distribution module
+------------------------------
+
+.. automodule:: permetrics.distribution
+   :members:
+   :show-inheritance:
+   :no-index:
+
+permetrics.feature_selection module
+-----------------------------------
+
+.. automodule:: permetrics.feature_selection
+   :members:
+   :show-inheritance:
+   :no-index:
+
 
 .. toctree::
    :maxdepth: 3

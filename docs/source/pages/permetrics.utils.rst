@@ -66,3 +66,31 @@ permetrics.utils.anomaly_detection\_util module
 .. automodule:: permetrics.utils.anomaly_detection_util
    :members:
    :show-inheritance:
+
+permetrics.utils.dimensionality_reduction_util module
+-----------------------------------------------------
+
+.. automodule:: permetrics.utils.dimensionality_reduction_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.segmentation_util module
+-----------------------------------------
+
+.. automodule:: permetrics.utils.segmentation_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.distribution_util module
+-----------------------------------------
+
+.. automodule:: permetrics.utils.distribution_util
+   :members:
+   :show-inheritance:
+
+permetrics.utils.feature_selection_util module
+----------------------------------------------
+
+.. automodule:: permetrics.utils.feature_selection_util
+   :members:
+   :show-inheritance:
