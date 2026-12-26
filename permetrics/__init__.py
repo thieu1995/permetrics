@@ -57,3 +57,4 @@ from .evaluator import Evaluator
 from .classification import ClassificationMetric
 from .regression import RegressionMetric
 from .clustering import ClusteringMetric
+from .ranking import RankingMetric
