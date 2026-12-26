@@ -71,3 +71,5 @@ from .object_detection import ObjectDetectionMetric
 from .survival_analysis import SurvivalAnalysisMetric
 from .fairness import FairnessMetric
 from .calibration import CalibrationMetric
+from .image_quality import ImageQualityMetric
+from .text_generation import TextGenerationMetric
