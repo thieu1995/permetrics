@@ -66,3 +66,5 @@ from .association_rule import AssociationRuleMetric
 from .segmentation import SegmentationMetric
 from .distribution import DistributionMetric
 from .feature_selection import FeatureSelectionMetric
+from .recommendation import RecommendationMetric
+from .object_detection import ObjectDetectionMetric
