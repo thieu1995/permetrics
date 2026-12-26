@@ -1149,7 +1149,7 @@ class RegressionMetric(Evaluator):
         Args:
             y_true (tuple, list, np.ndarray): The ground truth values
             y_pred (tuple, list, np.ndarray): The prediction values
-            sample (bool): sample covariance or population covariance. See the website above for more details
+            sample (bool): Retained for compatibility. The normalization factors cancel in Pearson correlation.
             multi_output: Can be "raw_values" or list weights of variables such as [0.5, 0.2, 0.3] for 3 columns, (Optional, default = "raw_values")
             force_finite (bool): When result is not finite, it can be NaN or Inf.
                 Their result will be replaced by `finite_value` (Optional, default = True)

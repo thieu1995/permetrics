@@ -61,7 +61,7 @@ Properties
   
   .. math::
 
-      \text{FmS}_1 \le \text{FMS} \le \text{KS}
+      \text{FS}_1 \le \text{FMS} \le \text{KS}
 
 Harmonic Mean :math:`\le` Geometric Mean :math:`\le` Arithmetic Mean.
 
@@ -74,8 +74,9 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 10,11,20-23
+    :emphasize-lines: 12,13,21-24
 
+    import numpy as np
     from permetrics.clustering import ClusteringMetric
 
     # ==============================================================================

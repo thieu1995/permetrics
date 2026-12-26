@@ -30,8 +30,12 @@ permetrics.regression module
 permetrics.classification module
 --------------------------------
 
+The string alias ``ROC-AUC`` is available via ``get_metric_by_name("ROC-AUC")``.
+Use ``roc_auc_score()``, ``ROC()``, ``AUC()`` or ``RAS()`` for direct calls.
+
 .. automodule:: permetrics.classification
    :members:
+   :exclude-members: ROC-AUC
    :undoc-members:
    :show-inheritance:
    :no-index:

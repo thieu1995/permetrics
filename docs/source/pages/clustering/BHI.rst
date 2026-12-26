@@ -40,7 +40,7 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 14,17,26,27
+    :emphasize-lines: 14,17,21
 
     from permetrics.clustering import ClusteringMetric
     import numpy as np
@@ -61,11 +61,6 @@ Example Usage
     bhi_score = cm.BHI()
     print(f"Ball-Hall Index: {bhi_score}")
 
-    # ==============================================================================
-    # SCENARIO 2: Using the static method directly
-    # ==============================================================================
-    print("\n--- 2. STATIC METHOD USAGE ---")
-
-    # If you prefer to bypass object instantiation
-    bhi_static = ClusteringMetric.ball_hall_index(X=X_data, y_pred=y_pred_labels)
-    print(f"Ball-Hall Index (Static): {bhi_static}")
+    # Alternatively, supply the data when calling the metric.
+    score = ClusteringMetric().ball_hall_index(X=X_data, y_pred=y_pred_labels)
+    print(f"Ball-Hall Index: {score}")

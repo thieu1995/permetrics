@@ -9,7 +9,7 @@ CDS - Czekanowski-Dice Score
    :depth: 2
 
 
-The **Czekanowski-Dice Score (CDS)** (widely known as the **Sørensen–Dice Coefficient** or **Ochiai Index**, and mathematically identical to the balanced **F1-Score**) is an external clustering evaluation metric. It measures the similarity between two clustering partitions by computing the harmonic mean of the pairwise Precision and Recall.
+The **Czekanowski-Dice Score (CDS)** (widely known as the **Sørensen–Dice Coefficient**, and mathematically identical to the balanced **F1-Score**) is an external clustering evaluation metric. It measures the similarity between two clustering partitions by computing the harmonic mean of the pairwise Precision and Recall.
 
 Intuitively, CDS quantifies the ratio of shared agreements to the total number of co-clustered pairs across both partitions. It answers the question: *"Of all the times either model decided to group two points together, what proportion of those decisions were mutual?"* A score of ``1.0`` indicates identical clustering structures.
 
@@ -57,7 +57,7 @@ Properties
 * **Worst possible score:** ``0.0`` (The two partitions share zero co-clustered pairs).
 * **Permutation Invariance:** The metric is completely invariant to permutations of cluster labels.
 * **Symmetry:** The metric is strictly symmetric: :math:`\text{CDS}(y_{true}, y_{pred}) = \text{CDS}(y_{pred}, y_{true})`.
-* **Mathematical Identity:** :math:`\text{CDS} \equiv \text{FmS}_1 \equiv \text{F1-Score}`.
+* **Mathematical Identity:** :math:`\text{CDS} \equiv \text{FS}_1 \equiv \text{F1-Score}`.
 * **Range:** ``[0.0, 1.0]``
 * **References:**
 
@@ -70,8 +70,9 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 11,12,20,21
+    :emphasize-lines: 12,13,21,22
 
+    import numpy as np
     from permetrics.clustering import ClusteringMetric
 
     # ==============================================================================
@@ -91,5 +92,5 @@ Example Usage
     # ==============================================================================
     print("\n--- 2. IDENTITY CHECK EXAMPLE ---")
 
-    f1_score = cm.FmS(beta=1.0)
-    print(f"Are CDS and FmS(beta=1) exactly equal? {np.isclose(cds_score, f1_score)}")
+    f1_score = cm.FS(beta=1.0)
+    print(f"Are CDS and FS(beta=1) exactly equal? {np.isclose(cds_score, f1_score)}")

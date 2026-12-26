@@ -60,8 +60,9 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 11,12,20,21
+    :emphasize-lines: 12,13,21,22
 
+    import numpy as np
     from permetrics.clustering import ClusteringMetric
 
     # ==============================================================================

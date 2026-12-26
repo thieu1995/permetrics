@@ -58,7 +58,7 @@ print("\n--- 2. MAXIMUM UNCERTAINTY EXAMPLE ---")
 
 # Every predicted cluster is a 50/50 coin flip of class 0 and class 1
 cm_chaos = ClusteringMetric(y_true=[0, 1, 0, 1], y_pred=[0, 0, 1, 1])
-print(f"Maximum Entropy Score: {cm_chaos.EnS():.4f}")  # Returns 2.0
+print(f"Maximum Entropy Score: {cm_chaos.EnS():.4f}")  # Returns 1.0 bit
 
 
 

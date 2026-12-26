@@ -29,8 +29,9 @@ Algorithmic Variations
 
 Calculating the exact minimum distance between all pairs of points across different clusters (:math:`d_{\min}`) has a high computational complexity of :math:`O(N^2)`. To optimize performance on larger datasets, the function provides a modified version:
 
-* **use_modified (bool):** * If ``False``, computes the exact, standard Dunn Index using all point-to-point inter-cluster distances.
-    * If ``True`` (default), computes a modified, faster version where :math:`d_{\min}` is calculated as the minimum distance between the data points of one cluster and the **centroid** of another cluster. This drastically reduces computation time while maintaining the core logic of measuring cluster separation.
+* With ``use_modified=False``, the calculation uses all point-to-point distances between different clusters.
+* With ``use_modified=True`` (the default), each centroid is compared with all points outside its own cluster.
+  The minimum is taken over both directions for every cluster pair, so renaming the clusters leaves the score unchanged.
 
 -------------------------------------------------------------------------------
 
@@ -95,24 +96,6 @@ Example Usage
     # Returns the penalty finite_value (0.0)
     di_safe = cm_single.DI(force_finite=True, finite_value=0.0)
     print(f"DI with 1 cluster (Safe Mode): {di_safe}")
-
-
-.. toctree::
-   :maxdepth: 3
-   :caption: Dunn Index (DI)
-
-.. toctree::
-   :maxdepth: 3
-
-.. toctree::
-   :maxdepth: 3
-
-.. toctree::
-   :maxdepth: 3
-
-
-The Dunn Index, which is a measure used to evaluate the performance of clustering algorithms. The Dunn Index aims to quantify the compactness and separation
-between clusters in a clustering solution. It helps assess the quality of the clustering by considering both the distance between points within the same cluster (intra-cluster distance) and the distance between points in different clusters (inter-cluster distance).
 
 
 .. image:: /_static/images/DI.png

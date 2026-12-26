@@ -47,7 +47,7 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 14,15,24
+    :emphasize-lines: 14,15,19
 
     from permetrics.clustering import ClusteringMetric
     import numpy as np
@@ -66,11 +66,6 @@ Example Usage
     msei_score = cm.MSEI()
     print(f"Mean Squared Error Index: {msei_score}")
 
-    # ==============================================================================
-    # SCENARIO 2: Using the static method directly
-    # ==============================================================================
-    print("\n--- 2. STATIC METHOD USAGE ---")
-
-    # Bypass object instantiation if you only need a single calculation
-    msei_static = ClusteringMetric.calculate_mean_squared_error_index(X=X_data, y_pred=y_pred_labels)
-    print(f"Mean Squared Error Index (Static): {msei_static}")
+    # Alternatively, supply the data when calling the metric.
+    score = ClusteringMetric().mean_squared_error_index(X=X_data, y_pred=y_pred_labels)
+    print(f"Mean Squared Error Index: {score}")
