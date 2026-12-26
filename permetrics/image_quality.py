@@ -25,12 +25,12 @@ class ImageQualityMetric(Evaluator):
         "NAE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "NRMSE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "PSNR": {"type": "max", "range": "(-inf, +inf]", "best": "+inf"},
-        "SNR": {"type": "max", "range": "(-inf, +inf]", "best": "+inf"},
+        "SNR": {"type": "max", "range": "[-inf, +inf]", "best": "+inf"},
         "NCC": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "UQI": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "SSIM": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "DSSIM": {"type": "min", "range": "[0, 1]", "best": "0"},
-        "SAM": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "SAM": {"type": "min", "range": "[0, pi]", "best": "0"},
         "ERGAS": {"type": "min", "range": "[0, +inf)", "best": "0"},
     }
 
@@ -94,6 +94,8 @@ class ImageQualityMetric(Evaluator):
         x, y = self.get_processed_data(y_true, y_pred)
         if np.array_equal(x, y):
             return 1.0
+        if np.ptp(x) == 0 or np.ptp(y) == 0:
+            return 0.0
         x, y = x - np.mean(x), y - np.mean(y)
         denom = np.linalg.norm(x) * np.linalg.norm(y)
         return float(np.clip(np.sum(x * y) / denom, -1, 1)) if denom else 0.0

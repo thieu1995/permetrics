@@ -17,6 +17,7 @@ def test_duplicates_confidence_and_caps():
     assert metric.PS() == metric.RS() == metric.F1S() == metric.MR() == 0.5
     assert metric.MIOU() == metric.FPPI() == 1
     assert metric.FBS(score_threshold=0, beta=2) == pytest.approx(10 / 11)
+    assert metric.FBS(score_threshold=0, beta=1e180) == metric.RS(score_threshold=0)
     assert metric.AP() == metric.AP50() == metric.AP75() == pytest.approx((51 + 50 * 2 / 3) / 101)
     assert metric.VOCAP() == pytest.approx(5 / 6)
     assert metric.AR() == metric.AR10() == 1

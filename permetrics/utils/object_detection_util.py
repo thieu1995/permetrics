@@ -134,7 +134,8 @@ def point_score(metric, counts, n_images, beta):
         return float(tp / predicted)
     if metric == "RS":
         return float(tp / actual)
-    return float((1 + beta ** 2) * tp / (beta ** 2 * actual + predicted))
+    a, b = (1.0, beta ** 2) if beta <= 1 else ((1 / beta) ** 2, 1.0)
+    return float((a + b) * tp / (b * actual + a * predicted))
 
 
 def aggregate(scores, average):

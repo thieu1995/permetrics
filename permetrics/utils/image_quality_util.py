@@ -49,6 +49,9 @@ def global_quality(x, y):
     """Combine luminance and covariance factors using one window per channel."""
     a, b = x.mean(axis=(0, 1)), y.mean(axis=(0, 1))
     u, v = x - a, y - b
+    # Avoid spurious variance from roundoff in the mean of a flat channel.
+    u[..., np.ptp(x, axis=(0, 1)) == 0] = 0
+    v[..., np.ptp(y, axis=(0, 1)) == 0] = 0
     denom = a ** 2 + b ** 2
     lum = np.divide(2 * a * b, denom, out=np.ones_like(a), where=denom != 0)
     denom = np.sum(u ** 2 + v ** 2, axis=(0, 1))

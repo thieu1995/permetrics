@@ -37,7 +37,7 @@ class RecommendationMetric(Evaluator):
         "POP": {"type": "unknown", "range": "[0, +inf)", "best": "unknown"},
         "NOV": {"type": "max", "range": "[0, +inf)", "best": "unknown"},
         "PER": {"type": "max", "range": "[0, 1]", "best": "1"},
-        "ILD": {"type": "max", "range": "[0, +inf)", "best": "unknown"},
+        "ILD": {"type": "max", "range": "[0, 2]", "best": "2"},
         "UNEXP": {"type": "max", "range": "[0, 1]", "best": "1"},
         "SER": {"type": "max", "range": "[0, 1]", "best": "1"},
     }

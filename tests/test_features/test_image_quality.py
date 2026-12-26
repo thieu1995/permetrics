@@ -33,6 +33,12 @@ def test_zero_reference_and_constants():
     assert m.SAM(y_pred=y) == pytest.approx(np.pi / 2)
 
 
+def test_different_constant_float_images():
+    m = ImageQualityMetric(np.full((9, 9), 0.1), np.full((9, 9), 0.4))
+    assert m.NCC() == 0
+    assert m.UQI() == pytest.approx(2 * 0.1 * 0.4 / (0.1 ** 2 + 0.4 ** 2))
+
+
 def test_single_window_formula():
     x = np.arange(9).reshape(3, 3) / 8
     m = ImageQualityMetric(x, 1 - x)

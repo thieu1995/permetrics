@@ -49,6 +49,7 @@ def test_rouge_and_distinct():
 def test_chrf_and_edits():
     m = TextGenerationMetric("abc", "ab")
     assert m.CHRF(max_order=1) == pytest.approx(5 * 2 / 3 / (4 + 2 / 3))
+    assert m.CHRF(max_order=1, beta=1e180) == pytest.approx(2 / 3)
     assert m.CHRF("ab cd", "abcd") == 1
     assert m.CHRF("ab cd", "abcd", whitespace=True) < 1
     assert m.CHRF([["xx", "ab"]], ["ab"]) == 1

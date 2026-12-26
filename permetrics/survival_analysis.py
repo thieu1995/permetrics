@@ -12,7 +12,7 @@ class SurvivalAnalysisMetric(Evaluator):
     Args:
         y_true: Observed follow-up times.
         y_pred: Risk scores, larger for earlier events. A matrix can supply
-            time-specific AUC risk or serve as survival_probability for losses.
+            time-specific AUC risk or supply survival probabilities for losses.
         event_observed: Binary indicators, one for observed events. Defaults to all events.
         times: Scalar evaluation horizon or increasing grid.
         survival_probabilities: Survival predictions of shape (subjects, horizons).

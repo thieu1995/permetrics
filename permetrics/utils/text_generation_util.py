@@ -143,8 +143,9 @@ def _chrf(counts, beta):
     if not len(present):
         return 0.0
     precision, recall = (present[:, 2, None] / present[:, :2]).mean(axis=0)
-    denom = beta ** 2 * precision + recall
-    return float((1 + beta ** 2) * precision * recall / denom) if denom else 0.0
+    a, b = (1.0, beta ** 2) if beta <= 1 else ((1 / beta) ** 2, 1.0)
+    denom = b * precision + a * recall
+    return float((a + b) * precision * recall / denom) if denom else 0.0
 
 
 def chrf(refs, hypotheses, max_order, beta, whitespace):
