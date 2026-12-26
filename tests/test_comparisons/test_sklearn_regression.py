@@ -104,3 +104,20 @@ def test_rmsle_multi_output():
     expected = root_mean_squared_log_error(y, pred, multioutput="raw_values")
     np.testing.assert_allclose(rm.RMSLE(), expected)
     assert rm.RMSLE(multi_output=None) == pytest.approx(np.mean(expected))
+
+
+def test_absolute_error_with_opposite_signs():
+    np.testing.assert_allclose(RegressionMetric([1, -2, 3], [-1, -1, 5]).AE(), [2, 1, 2])
+
+
+def test_sample_correlation_matches_numpy():
+    y, pred = [1, 2, 4, 3], [1, 3, 5, 3]
+    rm = RegressionMetric(y, pred)
+    expected = np.corrcoef(y, pred)[0, 1]
+    assert rm.COR(sample=False) == pytest.approx(expected)
+    assert rm.COR(sample=True) == pytest.approx(expected)
+
+
+def test_nrmse_scores_a_perfect_zero_column_on_its_own():
+    y, pred = np.array([[0, 1], [0, 3]]), np.array([[0, 2], [0, 4]])
+    np.testing.assert_allclose(RegressionMetric(y, pred).NRMSE(), [0, 0.5])

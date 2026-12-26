@@ -1078,7 +1078,7 @@ class RegressionMetric(Evaluator):
             raise ValueError("normalization must be 'mean', 'range', 'std', or 'iqr'")
 
         with np.errstate(divide="ignore", invalid="ignore"):
-            result = np.where(denominator == 0, 0.0 if np.all(rmse == 0) else np.inf, rmse / denominator)
+            result = np.where(denominator == 0, np.where(rmse == 0, 0.0, np.inf), rmse / denominator)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def residual_standard_error(self, y_true=None, y_pred=None, X_shape=None, multi_output="raw_values", force_finite=True, finite_value=1., **kwargs):
@@ -1161,12 +1161,8 @@ class RegressionMetric(Evaluator):
             result (float, int, np.ndarray): COR metric for single column or multiple columns
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        denominator = len(y_true) - 1 if sample else len(y_true)
-        s1 = y_true - np.mean(y_true, axis=0)
-        s2 = y_pred - np.mean(y_pred, axis=0)
-        cov = ru.divide(np.sum(s1 * s2, axis=0), denominator)
-        den = np.std(y_true, axis=0) * np.std(y_pred, axis=0)
-        result = ru.divide(cov, den)
+        # The sample and population factors cancel, so `sample` does not change the result.
+        result = ru.calculate_pcc(y_true, y_pred)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
     def efficiency_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
@@ -1324,7 +1320,7 @@ class RegressionMetric(Evaluator):
             result (np.ndarray): AE metric
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
-        return np.abs(y_true) - np.abs(y_pred)
+        return np.abs(y_true - y_pred)
 
     def single_squared_error(self, y_true=None, y_pred=None, **kwargs):
         """
