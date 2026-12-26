@@ -8,7 +8,6 @@ import numpy as np
 import time
 from permetrics import ClusteringMetric
 import permetrics.utils.cluster_util as cut
-from scipy.spatial.distance import cdist
 
 np.random.seed(100)
 
@@ -35,5 +34,5 @@ res = cm.density_based_clustering_validation_index()
 print("res: ", res, time.perf_counter() - time02 )
 
 time03 = time.perf_counter()
-s3 = cut.calculate_density_based_clustering_validation_index(data, labels)
+s3, _ = cut.calculate_dbcv_score(data, labels)
 print("res: ", s3, time.perf_counter() - time03)

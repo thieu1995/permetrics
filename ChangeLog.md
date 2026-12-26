@@ -26,6 +26,8 @@
 * Added internal Baker–Hubert Gamma (`GAI`) and Tau (`TauI`) indices using Euclidean distances and predicted labels. The existing external scores (`GAS`, `HGS`, `TauS`) still compare two label vectors ([#18](https://github.com/thieu1995/permetrics/issues/18)).
 
 ### 🐛 Fixed
+* Corrected the inverse-distance core formula in `ClusteringMetric.DBCVI`. Noise and singleton clusters now affect only the overall sample count. Per-cluster scores retain the input labels, and insufficient clusters respect the configured fallback.
+* Updated the packaging metadata to use the GPL-3.0-only SPDX expression and removed a reference to a nonexistent requirements file. The source distribution now includes the tests.
 * Empty regression inputs now raise `ValueError` before numerical aggregation.
 * `SLE` now uses the documented squared difference of `log1p` values, matching `MSLE`. This changes results for positive inputs and makes zero a valid input.
 * `CE`, `KLD` and `JSD` now treat zero probability mass as a zero contribution. Negative probabilities invalidate only the affected output.

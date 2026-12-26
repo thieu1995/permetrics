@@ -568,9 +568,9 @@ class ClusteringMetric(Evaluator):
         y_pred, _, _, _ = self.get_processed_internal_data(y_pred)
         return cu.calculate_r_squared_index(X, y_pred)
 
-    def density_based_clustering_validation_index(self, X=None, y_pred=None, force_finite=True, finite_value=0., return_type="global", **kwarg):
+    def density_based_clustering_validation_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, return_type="global", **kwarg):
         """
-        Computes the Density-based Clustering Validation Index
+        Compute DBCV, counting noise (-1) and singletons only in the overall sample count.
 
         Args:
             X (array-like of shape (n_samples, n_features)):
@@ -587,8 +587,13 @@ class ClusteringMetric(Evaluator):
                 - If "both": Returns a tuple (global_score, per_cluster_dict).
         """
         X = self.check_X(X)
-        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
-        gb, per_cluster_dict = cu.calculate_dbcv_score(X, y_pred, force_finite, finite_value)
+        if return_type not in ("global", "per-cluster", "both"):
+            raise ValueError("return_type must be 'global', 'per-cluster' or 'both'.")
+        # Preserve -1 and the original labels used as keys in per-cluster output.
+        labels = self.y_pred if y_pred is None else y_pred
+        force = self.force_finite if force_finite is None else force_finite
+        fallback = self.finite_value if finite_value is None else finite_value
+        gb, per_cluster_dict = cu.calculate_dbcv_score(X, labels, force, 0.0 if fallback is None else fallback)
         if return_type == "per-cluster":
             return per_cluster_dict
         elif return_type == "both":

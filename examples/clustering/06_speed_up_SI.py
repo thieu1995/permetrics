@@ -10,7 +10,6 @@ from permetrics import ClusteringMetric
 import permetrics.utils.cluster_util as cut
 from sklearn.metrics import silhouette_score as sk_si
 from scipy.spatial.distance import cdist
-from scipy.spatial import distance_matrix
 
 np.random.seed(100)
 
@@ -25,7 +24,7 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
 def silhouette_score_ver1(X=None, y_pred=None):
     ## Slow and cost RAM - can't run with 50k
     ## 30k samples -> 90% RAM, 186 seconds
-    dm = distance_matrix(X, X)
+    dm = cdist(X, X)
     res = np.zeros(X.shape[0])
     for i in range(X.shape[0]):
         a = np.mean(dm[i, y_pred == y_pred[i]])  # Cohesion

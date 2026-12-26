@@ -606,108 +606,77 @@ def calculate_r_squared_index(X=None, y_pred=None):
     return (tss - compute_WGSS(X, y_pred)) / tss if tss > 0 else 1.0
 
 
+def _dbcv_cluster(points):
+    """Return internal vertices, their core distances and the cluster's density sparseness."""
+    n, dimension = points.shape
+    distances = squareform(pdist(points))
+    # Scale reciprocal distances by each point's nearest neighbor to avoid
+    # overflow in high dimensions. Coincident points have limiting core zero.
+    np.fill_diagonal(distances, np.inf)
+    nearest = distances.min(axis=1)
+    ratios = np.divide(nearest[:, None], distances, out=np.zeros_like(distances), where=distances > 0)
+    mass = np.sum(ratios ** dimension, axis=1) / (n - 1)
+    core = np.zeros(n)
+    distinct = nearest > 0
+    core[distinct] = nearest[distinct] / mass[distinct] ** (1.0 / dimension)
+
+    np.maximum(distances, core[:, None], out=distances)
+    np.maximum(distances, core[None, :], out=distances)
+    # SciPy's dense MST rounds small weights to zero. Use a sparse graph and
+    # keep zero-length edges connected, then read the original edge weights.
+    distances[distances == 0] = np.nextafter(0., 1.)
+    tree = minimum_spanning_tree(coo_matrix(np.triu(distances, k=1))).tocoo()
+    internal = np.bincount(np.concatenate((tree.row, tree.col)), minlength=n) > 1
+    edges = internal[tree.row] & internal[tree.col]
+    weights = tree.data[edges] if edges.any() else tree.data
+    sparseness = weights.max()
+    if sparseness == np.nextafter(0., 1.):
+        sparseness = 0.0
+    if not internal.any():
+        internal[:] = True
+    return points[internal], core[internal], sparseness
+
+
 def calculate_dbcv_score(X=None, y_pred=None, force_finite=True, finite_value=0.0):
-    """
-    Density-Based Clustering Validation (DBCV) - Moulavi et al. (2014).
-    Valid for arbitrarily shaped clusters. Range: [-1, 1].
-    """
+    """Return global and per-label DBCV scores, treating -1 and singletons as noise."""
     if X is None or y_pred is None:
         raise ValueError("Both X and y_pred must be provided for DBCV.")
+    features = np.asarray(X)
+    labels = np.asarray(y_pred).ravel()
+    if features.ndim != 2 or not features.size or features.dtype.kind not in "iuf" or not np.isfinite(features).all():
+        raise ValueError("DBCV requires a nonempty finite feature matrix.")
+    if labels.size != len(features) or (labels.dtype.kind == "f" and not np.isfinite(labels).all()):
+        raise ValueError("Provide one valid cluster label per sample.")
 
-    labels = np.asarray(y_pred)
-    unique_classes = np.unique(labels)
-    # Ignore noise (commonly labeled as -1 in density algorithms like DBSCAN)
-    clusters = unique_classes[unique_classes != -1]
-
-    n_clusters = len(clusters)
-    if n_clusters < 2:
+    names, counts = np.unique(labels, return_counts=True)
+    sizes = {name: count for name, count in zip(names, counts) if name != -1 and count > 1}
+    if len(sizes) < 2:
         if force_finite:
-            return finite_value
-        else:
-            raise ValueError("The DBCV score requires at least 2 valid clusters to compute separation.")
+            return float(finite_value), {}
+        raise ValueError("The DBCV score requires at least 2 valid clusters to compute separation.")
 
-    n_samples, d = X.shape
-    cluster_indices = [np.where(labels == c)[0] for c in clusters]
+    # Compute each tree independently. Only internal nodes participate in
+    # between-cluster distances, so no dataset-wide distance matrix is needed.
+    clusters = [_dbcv_cluster(features[labels == name]) for name in sizes]
+    separation = np.full(len(clusters), np.inf)
+    for i, (points, core, _) in enumerate(clusters):
+        for j in range(i):
+            other, other_core, _ = clusters[j]
+            distances = cdist(points, other)
+            np.maximum(distances, core[:, None], out=distances)
+            np.maximum(distances, other_core[None, :], out=distances)
+            closest = distances.min()
+            separation[i] = min(separation[i], closest)
+            separation[j] = min(separation[j], closest)
 
-    # 1. Compute All-points core distance
-    core_distances = np.zeros(n_samples)
-    for idxs in cluster_indices:
-        n_i = len(idxs)
-        if n_i > 1:
-            # pdist avoids an NxN matrix for the whole dataset, saving memory per cluster
-            D_cluster = squareform(pdist(X[idxs], metric='euclidean'))
-            core_distances[idxs] = (np.sum(D_cluster ** d, axis=1) / (n_i - 1)) ** (1.0 / d)
-
-    # 2. Extract valid clustered points to build the Mutual Reachability Distance (MRD) graph
-    valid_mask = labels != -1
-    X_valid = X[valid_mask]
-    core_valid = core_distances[valid_mask]
-
-    # Compute base pairwise distances among clustered points
-    D_full_valid = squareform(pdist(X_valid, metric='euclidean'))
-
-    # Apply MRD Formula
-    MRD = np.maximum(D_full_valid, core_valid[:, None])
-    MRD = np.maximum(MRD, core_valid[None, :])
-
-    # Map old global indices to new valid-only indices
-    cluster_valid_indices = [np.where(labels[valid_mask] == c)[0] for c in clusters]
-
-    # 3. Compute Density Sparseness (DSC) via MST
-    dsc = np.zeros(n_clusters)
-    mst_graphs = []
-
-    for i, idxs in enumerate(cluster_valid_indices):
-        if len(idxs) > 1:
-            sub_mrd = MRD[np.ix_(idxs, idxs)]
-            # Construct Minimum Spanning Tree
-            mst = minimum_spanning_tree(sub_mrd).toarray()
-            mst = mst + mst.T  # Symmetrize
-            mst_graphs.append(mst)
-
-            # Filter internal nodes (degree > 1)
-            degrees = np.sum(mst > 0, axis=0)
-            internal_nodes = degrees > 1
-
-            if np.any(internal_nodes):
-                internal_edges = mst[np.ix_(internal_nodes, internal_nodes)]
-                dsc[i] = np.max(internal_edges) if np.any(internal_edges > 0) else np.max(mst)
-            else:
-                dsc[i] = np.max(mst)
-        else:
-            mst_graphs.append(np.array([[0.0]]))
-            dsc[i] = 0.0
-
-    # 4. Compute Density Separation (DSPC)
-    dspc = np.full((n_clusters, n_clusters), np.inf)
-    for i in range(n_clusters):
-        nodes_i = cluster_valid_indices[i]
-        deg_i = np.sum(mst_graphs[i] > 0, axis=0) if len(nodes_i) > 1 else np.array([1])
-        in_i = nodes_i[deg_i > 1] if np.any(deg_i > 1) else nodes_i
-
-        for j in range(i + 1, n_clusters):
-            nodes_j = cluster_valid_indices[j]
-            deg_j = np.sum(mst_graphs[j] > 0, axis=0) if len(nodes_j) > 1 else np.array([1])
-            in_j = nodes_j[deg_j > 1] if np.any(deg_j > 1) else nodes_j
-
-            if len(in_i) > 0 and len(in_j) > 0:
-                sep = np.min(MRD[np.ix_(in_i, in_j)])
-                dspc[i, j] = dspc[j, i] = sep
-
-    # 5. Calculate Validity Index of each Cluster
-    min_dspc = np.min(dspc, axis=1)
-    v_clusters = np.zeros(n_clusters)
-
-    for i in range(n_clusters):
-        if np.isinf(min_dspc[i]) and dsc[i] == 0:
-            v_clusters[i] = 0.0
-        else:
-            v_clusters[i] = (min_dspc[i] - dsc[i]) / max(min_dspc[i], dsc[i])
-
-    # 6. Global DBCV Index
-    # The sum of weights implicitly penalizes noise because n_samples includes noise
-    weights = np.array([len(idxs) for idxs in cluster_indices]) / n_samples
-    return np.sum(weights * v_clusters), dict(zip(clusters, v_clusters))
+    scores = {}
+    for name, gap, (_, _, spread) in zip(sizes, separation, clusters):
+        scale = max(gap, spread)
+        if scale == 0 and not force_finite:
+            raise ValueError("DBCV is undefined for clusters with zero sparseness and separation.")
+        scores[name] = float((gap - spread) / scale if scale else finite_value)
+    global_score = sum(sizes[name] * score for name, score in scores.items()) / len(labels)
+    return float(global_score), scores
 
 
 def calculate_hartigan_index(X=None, y_pred=None, force_finite=True, finite_value=1e10):

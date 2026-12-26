@@ -101,6 +101,56 @@ def test_dbcv_metric_normal(dbcv_data):
     assert -1.0 <= res <= 1.0, "DBCV must be bounded in [-1.0, 1.0]"
 
 
+def test_dbcvi_noise_labels_and_inverse_power_core():
+    # Each endpoint's core distance is the harmonic mean of 1 and 2.
+    # The internal vertices are 10 apart. The noise point contributes only to n.
+    X = np.array([[0], [1], [2], [10], [11], [12], [100]], dtype=float)
+    labels = [4, 4, 4, 9, 9, 9, -1]
+    score = 1 - (4 / 3) / 10
+    for scale in [1.0, 1e-11, 1e6]:
+        cm = ClusteringMetric(X=X * scale, y_pred=labels)
+        total, by_cluster = cm.DBCVI(return_type="both")
+        assert total == pytest.approx(score * 6 / 7)
+        assert by_cluster == pytest.approx({4: score, 9: score})
+        assert cm.DBCVI(return_type="per-cluster") == by_cluster
+        assert cm.DBCVI(y_pred=["a"] * 3 + ["b"] * 3 + ["singleton"]) == pytest.approx(total)
+        assert cm.DBCVI(X=X[:-1], y_pred=labels[:-1]) == pytest.approx(score)
+
+
+def test_dbcvi_reference_and_duplicates():
+    # hdbscan.validity.validity_index with Euclidean distance, version 0.8.44.
+    X = [[0, 0], [1, 1], [0.2, 0.2], [1, 0.8], [5, 4], [4.8, 5], [5, 6], [4, 4], [8, 9]]
+    cm = ClusteringMetric(X=X, y_pred=[0] * 4 + [1] * 4 + [-1])
+    total, scores = cm.DBCVI(return_type="both")
+    assert total == pytest.approx(0.7010727496346723)
+    assert scores == pytest.approx({0: 0.8047827976392424, 1: 0.77263088903877})
+    labels = [0, 0, 1, 1]
+    assert cm.DBCVI(X=[[0], [0], [1], [1]], y_pred=labels) == 1
+    assert cm.DBCVI(X=[[0]] * 4, y_pred=labels) == 0
+    with pytest.raises(ValueError, match="zero sparseness"):
+        cm.DBCVI(X=[[0]] * 4, y_pred=labels, force_finite=False)
+
+
+@pytest.mark.parametrize("labels", [[-1, -1, -1], [1, 1, -1], [2, 2, 2], [1, 2, 3]])
+def test_dbcvi_insufficient_clusters(labels):
+    cm = ClusteringMetric(X=[[0], [1], [2]], y_pred=labels, finite_value=-0.5)
+    assert cm.DBCVI() == -0.5
+    assert cm.DBCVI(return_type="both", finite_value=0) == (0.0, {})
+    assert cm.DBCVI(return_type="per-cluster") == {}
+    with pytest.raises(ValueError, match="at least 2"):
+        cm.DBCVI(force_finite=False)
+    with pytest.raises(ValueError, match="at least 2"):
+        ClusteringMetric(X=cm.X, y_pred=labels, force_finite=False).DBCVI()
+
+
+@pytest.mark.parametrize("params", [{"y_pred": [1]}, {"y_pred": [1, np.nan]}, {"X": [[0], [np.inf]]}, {"return_type": "bad"}])
+def test_dbcvi_rejects_invalid_data(params):
+    with pytest.raises(ValueError):
+        ClusteringMetric(X=[[0], [1]], y_pred=[0, 1]).DBCVI(**params)
+    with pytest.raises(ValueError):
+        ClusteringMetric(X=[[0], [1]]).DBCVI()
+
+
 # ==============================================================================
 # 2. EXTREME EDGE CASES
 # ==============================================================================
