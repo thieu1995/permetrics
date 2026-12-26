@@ -459,6 +459,13 @@ def format_internal_clustering_data(y_pred):
     return labels, le
 
 
+def check_number(value, name):
+    """Check a real scalar parameter before using it in vector arithmetic."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)) or not np.isfinite(value):
+        raise ValueError(f"{name} must be a finite number.")
+    return float(value)
+
+
 def reduce_rows(values, multi_output):
     """Reduce independent row scores, skipping zero-weight rows even for infinite scores."""
     values = np.asarray(values, dtype=float)

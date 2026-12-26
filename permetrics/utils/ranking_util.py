@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.stats import kendalltau, rankdata
 
+from permetrics.utils.data_util import check_number
+
 
 @dataclass(frozen=True)
 class RankedQuery:
@@ -98,13 +100,6 @@ def check_cutoff(k):
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or k < 1:
         raise ValueError("k must be a positive integer or None.")
     return int(k)
-
-
-def check_number(value, name):
-    """Check a real scalar parameter before using it in vector arithmetic."""
-    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)) or not np.isfinite(value):
-        raise ValueError(f"{name} must be a finite number.")
-    return float(value)
 
 
 def aggregate(values, multi_output, force_finite, finite_value):
