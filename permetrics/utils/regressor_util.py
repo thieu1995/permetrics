@@ -28,20 +28,29 @@ def calculate_squared_log_error(y_true, y_pred):
     return (log_true - log_pred) ** 2
 
 
-def calculate_mean_pinball_loss(y_true, y_pred, alpha):
-    """Asymmetric absolute loss for the alpha quantile, per output."""
+def validate_quantile_level(alpha):
+    """Return a float so quantile arithmetic also works for unsigned inputs."""
     if isinstance(alpha, bool) or not isinstance(alpha, (int, float, np.integer, np.floating)) or not 0 <= alpha <= 1:
         raise ValueError("alpha must be a number in [0, 1].")
+    return float(alpha)
+
+
+def calculate_mean_pinball_loss(y_true, y_pred, alpha):
+    """Asymmetric absolute loss for the alpha quantile, per output."""
     residual = y_true - y_pred
     return np.mean(np.where(residual >= 0, alpha * residual, (alpha - 1) * residual), axis=0)
 
 
 def calculate_concordance_correlation_coefficient(y_true, y_pred):
     """Lin's coefficient using population variances and covariance."""
-    mean_true = np.mean(y_true, axis=0)
-    mean_pred = np.mean(y_pred, axis=0)
-    covariance = np.mean((y_true - mean_true) * (y_pred - mean_pred), axis=0)
-    denominator = np.var(y_true, axis=0) + np.var(y_pred, axis=0) + (mean_true - mean_pred) ** 2
+    # Shift first so constant decimal columns have exactly zero variance.
+    centered_true = y_true - y_true[0]
+    centered_pred = y_pred - y_pred[0]
+    centered_true -= np.mean(centered_true, axis=0)
+    centered_pred -= np.mean(centered_pred, axis=0)
+    covariance = np.mean(centered_true * centered_pred, axis=0)
+    mean_difference = np.mean(y_true - y_pred, axis=0)
+    denominator = np.mean(centered_true ** 2 + centered_pred ** 2, axis=0) + mean_difference ** 2
     return divide(2 * covariance, denominator)
 
 

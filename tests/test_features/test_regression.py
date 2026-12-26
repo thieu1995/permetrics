@@ -224,6 +224,13 @@ def test_pinball_baseline_and_constant_targets():
     assert rm.D2PS([0, 1, 3], [0, 0, 0], alpha=0.1) == pytest.approx(0.0)
 
 
+@pytest.mark.parametrize("alpha", [np.uint8(0), np.uint64(1)])
+def test_pinball_unsigned_quantile_endpoints(alpha):
+    rm = RegressionMetric([0, 2], [1, 1])
+    assert rm.MPL(alpha=alpha) == 0.5
+    assert rm.D2PS(alpha=alpha, finite_value=-7) == -7
+
+
 def test_empty_regression_data_is_rejected():
     with pytest.raises(ValueError, match="empty"):
         RegressionMetric([], []).MPL()
@@ -244,3 +251,11 @@ def test_ccc_penalizes_a_constant_shift():
     assert rm.CCC([1, 2], [2, 1]) == pytest.approx(-1)
     assert rm.CCC([1, 1], [1, 1], finite_value=-7) == -7
     assert np.isnan(rm.CCC(1, 1, force_finite=False))
+
+
+def test_ccc_handles_decimal_constants_per_output():
+    values = [[0.1, 1], [0.1, 2], [0.1, 3]]
+    rm = RegressionMetric(values, values)
+    np.testing.assert_allclose(rm.CCC(finite_value=7), [7, 1])
+    assert np.isnan(rm.CCC(force_finite=False)[0])
+    assert rm.CCC([0.1] * 3, [0.2] * 3) == 0

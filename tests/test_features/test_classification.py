@@ -742,6 +742,14 @@ def test_score_column_order_and_missing_class():
         cm.APS(labels=labels, average="binary")
 
 
+def test_ranking_preserves_distinct_integer_scores():
+    large = 2 ** 53
+    cm = ClassificationMetric([0, 1], [large, large + 1])
+    assert cm.APS() == 1
+    assert cm.TKAS(y_pred=[[large + 1, large], [large, large + 1]], k=1) == 1
+    assert cm.APS([1] * 21, list(range(21))) == 1
+
+
 def test_binary_score_inputs():
     cm = ClassificationMetric([0, 1], [[0.8, 0.2], [0.1, 0.9]])
     assert cm.APS(pos_label=0) == 1.0

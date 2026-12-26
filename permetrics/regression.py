@@ -284,6 +284,7 @@ class RegressionMetric(Evaluator):
         1 - alpha. The median loss at alpha=0.5 is half the mean absolute error.
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        alpha = ru.validate_quantile_level(alpha)
         result = ru.calculate_mean_pinball_loss(y_true, y_pred, alpha)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
 
@@ -295,6 +296,7 @@ class RegressionMetric(Evaluator):
         A single observation always gives finite_value or NaN.
         """
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        alpha = ru.validate_quantile_level(alpha)
         loss = ru.calculate_mean_pinball_loss(y_true, y_pred, alpha)
         if len(y_true) < 2:
             result = np.full(n_out, np.nan)

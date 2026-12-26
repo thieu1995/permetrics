@@ -387,7 +387,8 @@ def format_classification_scores(y_true, y_score, labels=None):
             encoded = np.fromiter((mapping[label] for label in target), dtype=np.intp, count=len(target))
         except KeyError as exc:
             raise ValueError("All y_true values must occur in labels.") from exc
-    return encoded, scores.astype(float, copy=False), classes.tolist()
+    # Casting large integer scores to float can create artificial ranking ties.
+    return encoded, scores, classes.tolist()
 
 
 def format_y_score(y_true, y_score):

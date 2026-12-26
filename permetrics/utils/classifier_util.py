@@ -213,8 +213,8 @@ def calculate_average_precision_score(y_true, y_score):
     positives, totals, _ = _threshold_counts(y_true, y_score)
     if positives[-1] == 0:
         return 0.0
-    recall_steps = np.diff(positives, prepend=0) / positives[-1]
-    return float(np.dot(recall_steps, positives / totals))
+    new_positives = np.diff(positives, prepend=0)
+    return float(np.dot(new_positives, positives / totals) / positives[-1])
 
 
 def calculate_top_k_accuracy_score(y_true, scores, k, normalize):
@@ -242,6 +242,7 @@ def calculate_calibration_error(y_true, probabilities, n_bins, maximum=False):
         raise ValueError("n_bins must be a positive integer.")
     if np.any((probabilities < 0) | (probabilities > 1)):
         raise ValueError("Probabilities must lie in [0, 1].")
+    probabilities = probabilities.astype(float, copy=False)
     if probabilities.ndim == 1:
         probabilities = np.column_stack((1 - probabilities, probabilities))
     elif not np.allclose(probabilities.sum(axis=1), 1.0, rtol=1e-6, atol=1e-8):
