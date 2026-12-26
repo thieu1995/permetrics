@@ -48,7 +48,7 @@ Properties
 * **Range:** ``[0.0, 1.0]``
 * **References:**
     * `Scikit-Learn Precision Documentation <https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html>`_
-    * `Neptune.ai - Binary Classification Metrics <https://neptune.ai/blog/evaluation-metrics-binary-classification>`_
+    * `Neptune.ai - Binary Classification Metrics <https://web.archive.org/web/20251012093439/https://neptune.ai/blog/evaluation-metrics-binary-classification>`_
 
 -------------------------------------------------------------------------------
 

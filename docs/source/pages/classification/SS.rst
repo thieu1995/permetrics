@@ -50,7 +50,7 @@ Properties
     * In **Intrusion Detection Systems (Cybersecurity)**, high *Specificity* ensures that normal employee network traffic isn't constantly flagged as a cyberattack (:math:`FP`), which would overwhelm the security operations center.
     * In **Medical Screening**, a confirmatory test (like a biopsy following a positive blood test) must have a Specificity near ``1.0`` to guarantee that healthy patients are not needlessly subjected to aggressive treatments.
 * **References:** * `Wikipedia - Sensitivity and specificity <https://en.wikipedia.org/wiki/Sensitivity_and_specificity>`_,
-    * `Neptune.ai - Binary Classification Evaluation Metrics <https://neptune.ai/blog/evaluation-metrics-binary-classification>`_
+    * `Neptune.ai - Binary Classification Evaluation Metrics <https://web.archive.org/web/20251012093439/https://neptune.ai/blog/evaluation-metrics-binary-classification>`_
 
 -------------------------------------------------------------------------------
 
