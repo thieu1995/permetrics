@@ -16,9 +16,9 @@ def test_neighbors(k, distance):
     x, y = rng.normal(size=(13, 5)), rng.normal(size=(13, 2))
     dx, dy = (squareform(pdist(v, distance)) for v in (x, y))
     metric = DimensionalityReductionMetric(x, y, metric=distance, k=k)
-    assert metric.TW() == pytest.approx(trustworthiness(dx, y, n_neighbors=k, metric="precomputed") if distance == "euclidean"
-                                        else DimensionalityReductionMetric(dx, dy, metric="precomputed").TW(k=k))
+    assert metric.TW() == pytest.approx(DimensionalityReductionMetric(dx, dy, metric="precomputed").TW(k=k))
     if distance == "euclidean":
+        assert metric.TW() == pytest.approx(trustworthiness(dx, y, n_neighbors=k, metric="precomputed"))
         assert metric.CT() == pytest.approx(trustworthiness(y, x, n_neighbors=k))
     assert DimensionalityReductionMetric(dx, y, metric="precomputed", embedding_metric=distance).CT(k=k) == metric.CT()
     a, b = [v.argsort(axis=1)[:, 1:] for v in (dx, dy)]
@@ -56,6 +56,8 @@ def test_duplicates_are_ordered_by_index_excluding_self():
     metric = DimensionalityReductionMetric(x, x)
     np.testing.assert_array_equal(metric.co_ranking_matrix(), 4 * np.eye(3))
     assert metric.TW() == metric.CT() == metric.RNX() == metric.AUC_RNX() == 1
+    assert metric.LCMC(k=1) == pytest.approx(2 / 3)
+    assert metric.LCMC(k=3) == 0
     assert metric.SE() == 0
     assert metric.QNX(y_pred=[[0], [4], [0], [2]]) < 1
 

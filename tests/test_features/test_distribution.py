@@ -17,6 +17,7 @@ def test_information_and_vector_distances(base):
     assert metric.RKLD() == pytest.approx(stats.entropy(q, p, base=base))
     assert metric.JD() == pytest.approx(metric.KLD() + metric.RKLD())
     assert metric.CE() == pytest.approx(stats.entropy(p, base=base) + metric.KLD())
+    assert metric.CE(y_pred=p) == pytest.approx(stats.entropy(p, base=base))
     js = distance.jensenshannon(p, q, base=base)
     assert metric.JSD() == pytest.approx(js ** 2)
     assert metric.JSDIST() == pytest.approx(js)

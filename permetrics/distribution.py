@@ -28,7 +28,7 @@ class DistributionMetric(Evaluator):
         "JD": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "JSD": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "JSDIST": {"type": "min", "range": "[0, +inf)", "best": "0"},
-        "CE": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "CE": {"type": "min", "range": "[0, +inf)", "best": "H(p)"},
         "TVD": {"type": "min", "range": "[0, 1]", "best": "0"},
         "HI": {"type": "max", "range": "[0, 1]", "best": "1"},
         "BC": {"type": "max", "range": "[0, 1]", "best": "1"},

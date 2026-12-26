@@ -22,7 +22,7 @@ class DimensionalityReductionMetric(Evaluator):
         "TW": {"type": "max", "range": "[0, 1]", "best": "1"},
         "CT": {"type": "max", "range": "[0, 1]", "best": "1"},
         "QNX": {"type": "max", "range": "[0, 1]", "best": "1"},
-        "LCMC": {"type": "max", "range": "[-1, 1]", "best": "1"},
+        "LCMC": {"type": "max", "range": "[-1, 1]", "best": "1 - k / (n - 1)"},
         "RNX": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "NJS": {"type": "max", "range": "[0, 1]", "best": "1"},
         "AUC_RNX": {"type": "max", "range": "[-1, 1]", "best": "1"},
