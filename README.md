@@ -24,10 +24,8 @@ alt="PERMETRICS"/>
 
 
 
-PerMetrics is a python library for performance metrics of machine learning models. We aim to implement all 
-performance metrics for problems such as regression, classification, clustering, ... problems. Helping users in all 
-field access metrics as fast as possible. The number of available metrics include **112 (48 regression metrics, 20 classification metrics, 44 clustering 
-metrics)**
+PerMetrics is a Python library for evaluating machine learning models. It provides
+**114 metrics** across regression (48), classification (20), and clustering (46).
 
 
 # Citation Request 

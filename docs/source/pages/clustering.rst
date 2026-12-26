@@ -22,6 +22,8 @@ Clustering Metrics
    clustering/RSI.rst
    clustering/DBCVI.rst
    clustering/HI.rst
+   clustering/GAI.rst
+   clustering/TauI.rst
 
    clustering/MIS.rst
    clustering/NMIS.rst
@@ -158,9 +160,13 @@ It is highly recommended to evaluate your models using appropriate metrics tailo
 +-----+--------+-------------------------------------------+--------------------------------------------------------+
 | 41  | EnS    | Entropy Score                             | Smaller is better (Best = 0), Range = [0, +inf)        |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+
-| 42  | TauS   | Tau Score                                 | Bigger is better (Best = 1), Range = [-1, 1]           |
+| 42  | TauS   | Tau Score (legacy)                        | No fixed maximum, Range = [-1, +inf)                   |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+
 | 43  | GAS    | Gamma Score                               | Bigger is better (Best = 1), Range = [-1, 1]           |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+
 | 44  | GPS    | Gplus Score                               | Smaller is better (Best = 0), Range = [0, 1]           |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 45  | GAI    | Baker-Hubert Gamma Index                  | Bigger is better (Best = 1), Range = [-1, 1]           |
++-----+--------+-------------------------------------------+--------------------------------------------------------+
+| 46  | TauI   | Tau Index                                 | Bigger is better, Range = [-1, 1]                      |
 +-----+--------+-------------------------------------------+--------------------------------------------------------+

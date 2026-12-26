@@ -16,7 +16,7 @@ np.random.seed(42)
 
 
 INTERNAL_METRICS = ["BHI", "CHI", "XBI", "DBI", "BRI", "DRI", "KDI", "DI", "LDRI", "LSRI", "SI",
-                    "SSEI", "MSEI", "DHI", "BI", "RSI", "HI"]
+                    "SSEI", "MSEI", "DHI", "BI", "RSI", "HI", "GAI", "TauI"]
 EXTERNAL_METRICS = [
     "MIS", "NMIS", "RaS", "ARS", "FMS", "HS", "CS", "VMS",
     "PrS", "ReS", "FS", "CDS", "HGS",
@@ -150,6 +150,62 @@ def test_internal_metrics_edge_cases(edge_name, data, metric):
 # ==============================================================================
 # 3. MATHEMATICAL IDENTITY & BOUNDARY VERIFICATIONS
 # ==============================================================================
+
+@pytest.mark.parametrize("positions", [
+    [0, 1, 9, 10],  # All within-cluster distances are shorter.
+    [0, 9, 1, 10],  # Overlap and ties.
+    [0, 0, 0, 1],   # Duplicate samples.
+    [0, 3, 1, 2],
+])
+def test_distance_indices_against_direct_comparisons(positions):
+    labels = ["a", "a", "b", "b"]
+    X = np.array(positions)[:, None]
+    within, between = [], []
+    for i in range(len(X)):
+        for j in range(i):
+            distances = within if labels[i] == labels[j] else between
+            distances.append(abs(positions[i] - positions[j]))
+    plus = sum(w < b for w in within for b in between)
+    minus = sum(w > b for w in within for b in between)
+    cm = ClusteringMetric(X=X, y_pred=labels)
+    assert cm.GAI() == pytest.approx((plus - minus) / (plus + minus))
+    # Six distances give 15 pairs of distances, including ties.
+    assert cm.TauI() == pytest.approx((plus - minus) / np.sqrt(len(within) * len(between) * 15))
+
+
+@pytest.mark.parametrize("name", ["gamma_index", "tau_index"])
+@pytest.mark.parametrize("labels", [[0, 0, 0], [1, 2, 3]])
+def test_distance_indices_require_both_pair_types(name, labels):
+    method = getattr(ClusteringMetric(X=[[0], [1], [2]], y_pred=labels), name)
+    assert method() == 0.0
+    assert method(finite_value=-7) == -7.0
+    with pytest.raises(ValueError):
+        method(force_finite=False)
+
+
+def test_distance_indices_all_tied():
+    cm = ClusteringMetric(X=np.zeros((3, 2)), y_pred=[0, 0, 1])
+    assert cm.GAI(finite_value=-7) == -7.0
+    with pytest.raises(ValueError):
+        cm.GAI(force_finite=False)
+    assert cm.TauI(force_finite=False) == 0.0
+
+
+def test_distance_indices_with_external_labels_and_overrides():
+    labels = [0, 0, 1, 1]
+    cm = ClusteringMetric(X=[[0], [1], [9], [10]], y_pred=labels, y_true=labels)
+    assert cm.gamma_index() == 1.0
+    assert cm.tau_index() == pytest.approx(8 / np.sqrt(120))
+    assert cm.GAI(y_pred=[0, 1, 0, 1]) < 0
+    assert cm.TauI(X=[[0], [9], [1], [10]]) < 0
+    assert cm.GAS() == 1.0
+    assert cm.TauS() == pytest.approx(6 / np.sqrt(24))
+    assert cm.HGS() == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="y_pred"):
+        cm.GAI(y_pred=[0, 1])
+    with pytest.raises(ValueError, match="finite"):
+        cm.TauI(X=[[0], [1], [np.nan], [2]])
+
 
 def test_mathematical_identities():
     """Verify known mathematical relationships between metrics."""

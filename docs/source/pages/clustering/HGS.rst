@@ -11,33 +11,17 @@ HGS - Hubert Gamma Score
 
 The **Hubert Gamma Score (HGS)** is an external clustering evaluation metric. It measures the similarity between two clustering partitions by computing the correlation between two binary indicator variables representing whether pairs of samples are co-clustered or separated.
 
-Intuitively, HGS evaluates clustering agreement by treating partition comparison as a quadratic assignment problem. It evaluates the net excess of concordant sample pairs over discordant pairs, answering the question: *"Are two points that are grouped together in the ground truth also consistently placed together by the model?"*
+For the internal Baker-Hubert Gamma index based on distances, use :doc:`GAI`.
+
+For each unordered sample pair, record whether its two samples share a label
+in each partition. Let :math:`yy` count pairs grouped in both partitions,
+:math:`yn` and :math:`ny` pairs grouped in only the first or second partition,
+and :math:`nn` pairs separated in both. The normalized correlation is
 
 .. math::
 
-    \text{HGS} = \sum_{i < j} X_1(i, j) X_2(i, j) - \mu_{X_1}\mu_{X_2}
-
-Where across all :math:`N_T = \binom{N}{2}` possible pairs of distinct data points:
-
-* :math:`X_1` and :math:`X_2` are binary indicator variables for the ground truth (:math:`y_{true}`) and predicted partition (:math:`y_{pred}`), respectively. Their value is 1 if points :math:`i` and :math:`j` are in the same cluster, and 0 otherwise.
-* :math:`\mu_{X_1}` and :math:`\mu_{X_2}` are the expected means of these indicator variables across all pairs.
-
-Expressed directly via the pair counts derived from the contingency matrix:
-
-.. math::
-
-    \text{HGS} = N_T \times yy - (yy + yn)(yy + ny)
-
-Note: In clusterCrit literature, the normalized variant :math:`\hat{\Gamma}` divides this raw value by the standard deviations of the indicator variables, bounding the score between -1 and 1.
-
--------------------------------------------------------------------------------
-
-Algorithmic Optimizations (Performance Note)
---------------------------------------------
-
-Iterating over all sample combinations to construct the indicator matrices incurs an expensive runtime complexity of :math:`O(N^2)`. 
-
-This implementation bypasses explicit pairwise matrix creation. By extracting the positive pair totals (:math:`yy`, :math:`yn`, and :math:`ny`) directly from the algebraic dot products of the **Contingency Matrix** marginals, it computes the exact Hubert Gamma statistic in **:math:`O(N)` time complexity**. This ensures high-speed benchmarking on massive datasets.
+    \mathrm{HGS} = \frac{yy \cdot nn - yn \cdot ny}
+        {\sqrt{(yy + yn)(yy + ny)(nn + yn)(nn + ny)}}.
 
 -------------------------------------------------------------------------------
 
@@ -54,7 +38,7 @@ The normalized Hubert Gamma Score involves division by the standard deviations o
 Properties
 ----------
 
-* **Best possible score:** Depends on dataset size for unnormalized HGS; strictly ``1.0`` for normalized :math:`\hat{\Gamma}` (indicating absolute agreement).
+* **Best possible score:** ``1.0`` for identical nonconstant indicators.
 * **Worst possible score:** Strictly ``-1.0`` for normalized :math:`\hat{\Gamma}` (indicating severe disagreement).
 * **Permutation Invariance:** Completely invariant to permutations of cluster labels.
 * **Symmetry:** The metric is strictly symmetric: :math:`\text{HGS}(y_{true}, y_{pred}) = \text{HGS}(y_{pred}, y_{true})`.
@@ -70,8 +54,9 @@ Example Usage
 -------------
 
 .. code-block:: python
-    :emphasize-lines: 11,12,20,21
+    :emphasize-lines: 12,13,20,21
 
+    import numpy as np
     from permetrics.clustering import ClusteringMetric
 
     # ==============================================================================

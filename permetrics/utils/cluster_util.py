@@ -748,6 +748,50 @@ def calculate_hartigan_index(X=None, y_pred=None, force_finite=True, finite_valu
     return float(hi)
 
 
+def _distance_concordance(X, y_pred):
+    """Count strict within/between comparisons without forming an O(n^4) table."""
+    y_pred = np.asarray(y_pred).ravel()
+    if len(X) != len(y_pred):
+        raise ValueError("X and y_pred must have the same number of samples.")
+    # Avoid allocating quadratic distance arrays when one pair type is absent.
+    n_clusters = np.unique(y_pred).size
+    n_pairs = len(X) * (len(X) - 1) // 2
+    if n_clusters == 1:
+        return 0, 0, n_pairs, 0
+    if n_clusters == len(X):
+        return 0, 0, 0, n_pairs
+    distances = pdist(X, metric="euclidean")
+    if not np.isfinite(distances).all():
+        raise ValueError("Pairwise distances must be finite.")
+    # Hamming distance on encoded labels gives a mask in pdist's condensed order.
+    different = pdist(y_pred[:, None], metric="hamming").astype(bool)
+    within = distances[~different]
+    between = distances[different]
+    within.sort()
+    # Strict inequalities exclude equal distances from both counts.
+    plus = int(np.searchsorted(within, between, side="left").sum())
+    minus = within.size * between.size - int(np.searchsorted(within, between, side="right").sum())
+    return plus, minus, within.size, between.size
+
+
+def calculate_gamma_index(X, y_pred, force_finite=True, finite_value=0.0):
+    """Baker-Hubert Gamma, excluding tied distances."""
+    plus, minus, _, _ = _distance_concordance(X, y_pred)
+    if plus + minus == 0:
+        return float(finite_value) if force_finite else _raise_err("Gamma", "no strict within/between comparisons exist")
+    return (plus - minus) / (plus + minus)
+
+
+def calculate_tau_index(X, y_pred, force_finite=True, finite_value=0.0):
+    """Clustering Tau with the normalization in clusterCrit, equation (101)."""
+    plus, minus, n_within, n_between = _distance_concordance(X, y_pred)
+    if not n_within or not n_between:
+        return float(finite_value) if force_finite else _raise_err("Tau", "both within- and between-cluster pairs are required")
+    n_pairs = n_within + n_between
+    comparisons = n_pairs * (n_pairs - 1) // 2
+    return (plus - minus) / (n_within * n_between * comparisons) ** 0.5
+
+
 def calculate_mutual_info_score(y_true=None, y_pred=None):
     contingency_matrix = compute_contingency_matrix(y_true, y_pred)
     # Convert contingency matrix to probability matrix

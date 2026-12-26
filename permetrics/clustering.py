@@ -66,6 +66,8 @@ class ClusteringMetric(Evaluator):
         "RSI": {"type": "max", "range": "[0, 1]", "best": "1"},
         "DBCVI": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "HI": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "GAI": {"type": "max", "range": "[-1, 1]", "best": "1"},
+        "TauI": {"type": "max", "range": "[-1, 1]", "best": "unknown"},
         "MIS": {"type": "max", "range": "[0, +inf)", "best": "unknown"},
         "NMIS": {"type": "max", "range": "[0, 1]", "best": "1"},
         "RaS": {"type": "max", "range": "[0, 1]", "best": "1"},
@@ -89,7 +91,7 @@ class ClusteringMetric(Evaluator):
         "SS2S": {"type": "max", "range": "[0, 1]", "best": "1"},
         "PuS": {"type": "max", "range": "[0, 1]", "best": "1"},
         "EnS": {"type": "min", "range": "[0, +inf)", "best": "0"},
-        "TauS": {"type": "max", "range": "[-1, 1]", "best": "1"},
+        "TauS": {"type": "max", "range": "[-1, +inf)", "best": "unknown"},
         "GAS": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "GPS": {"type": "min", "range": "[0, 1]", "best": "0"},
     }
@@ -210,7 +212,7 @@ class ClusteringMetric(Evaluator):
         finite_value = self.finite_value if finite_value is None else finite_value
         yp = y_pred if y_pred is not None else self.y_pred
         if yp is None:
-            raise ValueError("You need to pass y_pred to calculate external clustering metrics.")
+            raise ValueError("You need to pass y_pred to calculate internal clustering metrics.")
         y_pred, self.le = du.format_internal_clustering_data(yp)
         return y_pred, self.le, force_finite, finite_value
 
@@ -607,6 +609,28 @@ class ClusteringMetric(Evaluator):
         y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
         return cu.calculate_hartigan_index(X, y_pred, force_finite, finite_value)
 
+    def gamma_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
+        """Compute the internal Baker-Hubert Gamma index from X and predicted labels.
+
+        Compare Euclidean distances within clusters to distances between clusters.
+        If no strict comparison exists, return finite_value (default 0.0) or
+        raise ValueError when force_finite is False.
+        """
+        X = self.check_X(X)
+        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
+        return cu.calculate_gamma_index(X, y_pred, force_finite, 0.0 if finite_value is None else finite_value)
+
+    def tau_index(self, X=None, y_pred=None, force_finite=None, finite_value=None, **kwargs):
+        """Compute the internal clustering Tau index from X and predicted labels.
+
+        Use the clusterCrit normalization for Euclidean distance comparisons.
+        If either pair type is missing, return finite_value (default 0.0) or
+        raise ValueError when force_finite is False.
+        """
+        X = self.check_X(X)
+        y_pred, _, force_finite, finite_value = self.get_processed_internal_data(y_pred, force_finite, finite_value)
+        return cu.calculate_tau_index(X, y_pred, force_finite, 0.0 if finite_value is None else finite_value)
+
     def mutual_info_score(self, y_true=None, y_pred=None, **kwargs):
         """
         Computes the Mutual Information score.
@@ -808,7 +832,8 @@ class ClusteringMetric(Evaluator):
 
     def hubert_gamma_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.0, **kwargs):
         """
-        Computes the Hubert Gamma score
+        Compare two partitions by correlation of their co-membership indicators.
+        For the internal Baker-Hubert Gamma index, use gamma_index.
 
         Args:
             y_true (array-like): The true labels for each sample.
@@ -980,7 +1005,8 @@ class ClusteringMetric(Evaluator):
 
     def tau_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.0, **kwargs):
         """
-        Computes the Tau Score
+        Compute the legacy external Tau score, which can exceed one.
+        For the internal distance-based Tau index, use tau_index.
 
         Args:
             y_true (array-like): The true labels for each sample.
@@ -996,7 +1022,8 @@ class ClusteringMetric(Evaluator):
 
     def gamma_score(self, y_true=None, y_pred=None, force_finite=True, finite_value=0.0, **kwargs):
         """
-        Computes the Gamma Score
+        Compute the external Gamma score (twice the Rand score minus one).
+        For the internal Baker-Hubert Gamma index, use gamma_index.
 
         Args:
             y_true (array-like): The true labels for each sample.
@@ -1045,6 +1072,8 @@ class ClusteringMetric(Evaluator):
     RSI = r_squared_index
     DBCVI = density_based_clustering_validation_index
     HI = hartigan_index
+    GAI = gamma_index
+    TauI = tau_index
     MIS = mutual_info_score
     NMIS = normalized_mutual_info_score
     RaS = rand_score
