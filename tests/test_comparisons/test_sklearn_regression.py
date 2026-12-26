@@ -14,6 +14,9 @@ from sklearn.metrics import (
     median_absolute_error,
     r2_score,
     mean_absolute_percentage_error,
+    mean_pinball_loss,
+    d2_pinball_score,
+    root_mean_squared_log_error,
 )
 
 from permetrics import RegressionMetric
@@ -80,3 +83,24 @@ def test_MAPE(data):
     res11 = rm.MAPE()
     res12 = mean_absolute_percentage_error(y_true, y_pred)
     assert is_close_enough(res11, res12)
+
+
+@pytest.mark.parametrize("alpha", [0.0, 0.1, 0.5, 0.85, 1.0])
+def test_quantile_losses_multi_output(alpha):
+    y = np.array([[0, -2], [1, 0], [1, 4], [3, 5], [7, 6]])
+    pred = np.array([[0, 0], [2, -1], [1, 6], [2, 4], [4, 7]])
+    rm = RegressionMetric(y, pred)
+    for metric, reference in [(rm.MPL, mean_pinball_loss), (rm.D2PS, d2_pinball_score)]:
+        # Explicit uniform weights select empirical quantiles even in older sklearn releases.
+        expected = reference(y, pred, alpha=alpha, sample_weight=np.ones(len(y)), multioutput="raw_values")
+        np.testing.assert_allclose(metric(alpha=alpha), expected)
+        assert metric(alpha=alpha, multi_output=[0.6, 0.4]) == pytest.approx(expected @ [0.6, 0.4])
+
+
+def test_rmsle_multi_output():
+    y = [[0, 4], [1, 3], [3, 5]]
+    pred = [[0.5, 7], [1, 0], [4, 1]]
+    rm = RegressionMetric(y, pred)
+    expected = root_mean_squared_log_error(y, pred, multioutput="raw_values")
+    np.testing.assert_allclose(rm.RMSLE(), expected)
+    assert rm.RMSLE(multi_output=None) == pytest.approx(np.mean(expected))

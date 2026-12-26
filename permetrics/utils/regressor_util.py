@@ -28,6 +28,23 @@ def calculate_squared_log_error(y_true, y_pred):
     return (log_true - log_pred) ** 2
 
 
+def calculate_mean_pinball_loss(y_true, y_pred, alpha):
+    """Asymmetric absolute loss for the alpha quantile, per output."""
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float, np.integer, np.floating)) or not 0 <= alpha <= 1:
+        raise ValueError("alpha must be a number in [0, 1].")
+    residual = y_true - y_pred
+    return np.mean(np.where(residual >= 0, alpha * residual, (alpha - 1) * residual), axis=0)
+
+
+def calculate_concordance_correlation_coefficient(y_true, y_pred):
+    """Lin's coefficient using population variances and covariance."""
+    mean_true = np.mean(y_true, axis=0)
+    mean_pred = np.mean(y_pred, axis=0)
+    covariance = np.mean((y_true - mean_true) * (y_pred - mean_pred), axis=0)
+    denominator = np.var(y_true, axis=0) + np.var(y_pred, axis=0) + (mean_true - mean_pred) ** 2
+    return divide(2 * covariance, denominator)
+
+
 def calculate_explained_variance(y_true, y_pred):
     return 1 - divide(np.var(y_true - y_pred, axis=0), np.var(y_true, axis=0))
 

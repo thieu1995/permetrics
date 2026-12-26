@@ -10,6 +10,7 @@ import pytest
 from permetrics import RegressionMetric
 
 STANDARD_METRICS = [
+    "RMSLE", "WAPE", "MPL", "D2PS", "CCC",
     "EVS", "ME", "MBE", "MAE", "MSE", "RMSE", "MSLE", "MedAE", "MRE", "MPE", "MAPE", "SMAPE",
     "SMAPE_NP", "SMAPE_S", "SMAPE_S_P", "MAAPE", "MASE", "NSE", "NNSE", "WI", "R", "AR",
     "RSQ", "CI", "COD", "ACOD", "DRV", "KGE", "PCD", "CE", "KLD", "JSD", "VAF", "RAE", "RRSE",
@@ -196,3 +197,50 @@ def test_constant_target_and_zero_sum_raw_ratios():
     for method in (zero_sum.DRV, zero_sum.CRM):
         assert np.isposinf(method(force_finite=False))
         assert method(finite_value=-7) == -7
+
+
+def test_wape_uses_total_absolute_magnitude():
+    rm = RegressionMetric([[0, 0], [-4, 0], [6, 0]], [[2, 0], [-4, 1], [5, 0]])
+    np.testing.assert_allclose(rm.WAPE(finite_value=7), [0.3, 7])
+    assert np.isposinf(rm.WAPE(force_finite=False)[1])
+    assert rm.WAPE([0], [0], finite_value=-7) == -7
+
+
+def test_rmsle_invalid_column_and_scalar():
+    rm = RegressionMetric([[0, -1], [3, 0]], [[1, 2], [3, 0]])
+    np.testing.assert_allclose(rm.RMSLE(finite_value=9), [np.log(2) / np.sqrt(2), 9])
+    assert np.isnan(rm.RMSLE(force_finite=False)[1])
+    assert rm.RMSLE(0, 1) == pytest.approx(np.log(2))
+
+
+def test_pinball_baseline_and_constant_targets():
+    rm = RegressionMetric([0, 1, 3], [1, 1, 1])
+    assert rm.MPL() == pytest.approx(0.5 * rm.MAE())
+    assert rm.D2PS() == pytest.approx(0.0)
+    assert rm.D2PS([1, 1], [1, 1]) == 1.0
+    assert rm.D2PS([1, 1], [2, 1], finite_value=-7) == -7
+    assert np.isneginf(rm.D2PS([1, 1], [2, 1], force_finite=False))
+    assert np.isnan(rm.D2PS(1, 1, force_finite=False))
+    assert rm.D2PS([0, 1, 3], [0, 0, 0], alpha=0.1) == pytest.approx(0.0)
+
+
+def test_empty_regression_data_is_rejected():
+    with pytest.raises(ValueError, match="empty"):
+        RegressionMetric([], []).MPL()
+
+
+@pytest.mark.parametrize("alpha", [-0.1, 1.1, np.nan, True, "0.5", [0.5]])
+def test_quantile_validation(alpha):
+    rm = RegressionMetric([1, 2], [2, 3])
+    for method in (rm.MPL, rm.D2PS):
+        with pytest.raises(ValueError, match="alpha"):
+            method(alpha=alpha)
+
+
+def test_ccc_penalizes_a_constant_shift():
+    rm = RegressionMetric([1, 2, 3], [2, 3, 4])
+    assert rm.PCC() == pytest.approx(1.0)
+    assert rm.CCC() == pytest.approx(4 / 7)
+    assert rm.CCC([1, 2], [2, 1]) == pytest.approx(-1)
+    assert rm.CCC([1, 1], [1, 1], finite_value=-7) == -7
+    assert np.isnan(rm.CCC(1, 1, force_finite=False))

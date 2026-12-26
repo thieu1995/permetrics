@@ -258,6 +258,8 @@ def _to_numpy(data, name, allow_nan_inf=False):
 def format_regression_data_type(y_true, y_pred):
     def _parse(data, name):
         arr = _to_numpy(data, name).astype(np.float64)
+        if arr.size == 0:
+            raise ValueError(f"{name} must not be empty.")
         if arr.ndim == 0:
             return arr.reshape(1)
         if arr.ndim == 2 and arr.shape[1] == 1:

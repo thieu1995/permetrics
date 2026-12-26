@@ -36,11 +36,15 @@ class RegressionMetric(Evaluator):
         "MSE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "RMSE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "MSLE": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "RMSLE": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "MPL": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "D2PS": {"type": "max", "range": "(-inf, 1]", "best": "1"},
         "MedAE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "MRE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "MRB": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "MPE": {"type": "unknown", "range": "(-inf, +inf)", "best": "0"},
         "MAPE": {"type": "min", "range": "[0, +inf)", "best": "0"},
+        "WAPE": {"type": "min", "range": "[0, +inf)", "best": "0"},
         "SMAPE": {"type": "min", "range": "[0, 200]", "best": "0"},
         "SMAPE_NP": {"type": "min", "range": "[0, 2]", "best": "0"},
         "SMAPE_S": {"type": "min", "range": "[0, 1]", "best": "0"},
@@ -52,6 +56,7 @@ class RegressionMetric(Evaluator):
         "WI": {"type": "max", "range": "[0, 1]", "best": "1"},
         "R": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "PCC": {"type": "max", "range": "[-1, 1]", "best": "1"},
+        "CCC": {"type": "max", "range": "[-1, 1]", "best": "1"},
         "AR": {"type": "max", "range": "[0, 1]", "best": "1"},
         "APCC": {"type": "max", "range": "[0, 1]", "best": "1"},
         "R2S": {"type": "max", "range": "[0, 1]", "best": "1"},
@@ -262,6 +267,47 @@ class RegressionMetric(Evaluator):
         result = np.mean(ru.calculate_squared_log_error(y_true, y_pred), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
 
+    def root_mean_squared_log_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
+        """Return the square root of the mean squared log1p error per output.
+
+        Both inputs must exceed -1. Invalid columns use finite_value when
+        force_finite is True. Aggregation takes place after the square root.
+        """
+        y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        result = np.sqrt(np.mean(ru.calculate_squared_log_error(y_true, y_pred), axis=0))
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
+
+    def mean_pinball_loss(self, y_true=None, y_pred=None, alpha=0.5, multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
+        """Evaluate predicted quantiles at level alpha in [0, 1].
+
+        Underestimates receive weight alpha and overestimates receive weight
+        1 - alpha. The median loss at alpha=0.5 is half the mean absolute error.
+        """
+        y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        result = ru.calculate_mean_pinball_loss(y_true, y_pred, alpha)
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
+
+    def d2_pinball_score(self, y_true=None, y_pred=None, alpha=0.5, multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
+        """Return the fraction of pinball loss explained relative to a constant quantile.
+
+        Each output uses its own empirical alpha quantile. With force_finite=True,
+        a zero baseline loss gives 1 for zero model loss and finite_value otherwise.
+        A single observation always gives finite_value or NaN.
+        """
+        y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        loss = ru.calculate_mean_pinball_loss(y_true, y_pred, alpha)
+        if len(y_true) < 2:
+            result = np.full(n_out, np.nan)
+        else:
+            # A sample quantile minimizes pinball loss. Linear interpolation
+            # between adjacent observations need not be a minimizer.
+            baseline = np.quantile(y_true, alpha, axis=0, method="averaged_inverted_cdf")
+            reference = ru.calculate_mean_pinball_loss(y_true, baseline, alpha)
+            result = 1 - ru.divide(loss, reference)
+            if force_finite:
+                result = np.where((reference == 0) & (loss == 0), 1.0, result)
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
+
     def median_absolute_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
         """
         Median Absolute Error (MedAE)
@@ -341,6 +387,16 @@ class RegressionMetric(Evaluator):
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         result = np.mean(np.abs(ru.divide(y_true - y_pred, y_true)), axis=0)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
+
+    def weighted_absolute_percentage_error(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=1.0, **kwargs):
+        """Return total absolute error divided by total absolute target magnitude.
+
+        The result is a ratio. Individual targets may be zero. All-zero target
+        columns use finite_value when force_finite is True.
+        """
+        y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        result = ru.divide(np.sum(np.abs(y_true - y_pred), axis=0), np.sum(np.abs(y_true), axis=0))
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
 
     def _symmetric_mean_absolute_percentage_error(self, y_true=None, y_pred=None, version="simplified", percentage=False,
                                                  multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
@@ -610,6 +666,16 @@ class RegressionMetric(Evaluator):
         y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
         result = ru.calculate_pcc(y_true, y_pred)
         return self.get_output_result(result, n_out, multi_output, force_finite, finite_value=finite_value)
+
+    def concordance_correlation_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0.0, **kwargs):
+        """Measure agreement with the identity line using Lin's coefficient.
+
+        Differences in means or scales reduce agreement even for perfectly
+        correlated predictions. Equal constant columns have zero denominator.
+        """
+        y_true, y_pred, n_out = self.get_processed_data(y_true, y_pred)
+        result = ru.calculate_concordance_correlation_coefficient(y_true, y_pred)
+        return self.get_output_result(result, n_out, multi_output, force_finite, finite_value)
 
     def absolute_pearson_correlation_coefficient(self, y_true=None, y_pred=None, multi_output="raw_values", force_finite=True, finite_value=0., **kwargs):
         """
@@ -1295,10 +1361,14 @@ class RegressionMetric(Evaluator):
     MSE = mean_squared_error
     RMSE = root_mean_squared_error
     MSLE = mean_squared_log_error
+    RMSLE = root_mean_squared_log_error
+    MPL = mean_pinball_loss
+    D2PS = d2_pinball_score
     MedAE = median_absolute_error
     MRE = MRB = mean_relative_bias = mean_relative_error
     MPE = mean_percentage_error
     MAPE = mean_absolute_percentage_error
+    WAPE = weighted_absolute_percentage_error
     SMAPE = symmetric_mean_absolute_percentage_error
     SMAPE_NP = symmetric_mean_absolute_percentage_error_np
     SMAPE_S = symmetric_mean_absolute_percentage_error_simplified
@@ -1309,6 +1379,7 @@ class RegressionMetric(Evaluator):
     NNSE = normalized_nash_sutcliffe_efficiency
     WI = willmott_index
     R = PCC = pearson_correlation_coefficient
+    CCC = concordance_correlation_coefficient
     AR = APCC = absolute_pearson_correlation_coefficient
     RSQ = R2S = pearson_correlation_coefficient_square
     CI = confidence_index
