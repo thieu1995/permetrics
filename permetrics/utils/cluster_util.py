@@ -211,7 +211,7 @@ def calculate_calinski_harabasz_index(X=None, y_pred=None, force_finite=True, fi
 
 
 def calculate_xie_beni_index(X=None, y_pred=None, force_finite=True, finite_value=1e10):
-    unique_labels = np.unique(y_pred)
+    unique_labels, label_indices = np.unique(y_pred, return_inverse=True)
     n_clusters = len(unique_labels)
 
     # Edge-case 1: Single cluster
@@ -222,7 +222,8 @@ def calculate_xie_beni_index(X=None, y_pred=None, force_finite=True, finite_valu
 
     centroids, _ = compute_barycenters(X, y_pred)
     # Within-group sum of squares
-    wgss = np.sum(np.min(cdist(X, centroids, metric='euclidean'), axis=1) ** 2)
+    distances = cdist(X, centroids, metric='euclidean')
+    wgss = np.sum(distances[np.arange(X.shape[0]), label_indices] ** 2)
     MinSqDist = np.min(pdist(centroids, metric='sqeuclidean'))
 
     # Edge-case 2: zero_variance_data

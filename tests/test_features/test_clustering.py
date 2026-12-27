@@ -92,6 +92,26 @@ def test_silhouette_duplicate_samples_and_singletons():
     assert cm.SI(X=[[0], [0], [0]]) == 0.0
 
 
+@pytest.mark.parametrize("labels", [[0, 0, 1, 1], [10, 10, 42, 42], ["a", "a", "b", "b"]])
+def test_xie_beni_uses_assigned_cluster_centroids(labels):
+    # Centroids are 5 and 8.5; the assigned-cluster squared distances sum to 50.5.
+    cm = ClusteringMetric(X=[[0], [10], [8], [9]], y_pred=labels)
+    assert cm.XBI() == pytest.approx(101 / 98)
+
+
+def test_xie_beni_nearest_centroid_partition():
+    cm = ClusteringMetric(X=[[0], [10], [8], [9]], y_pred=[0, 1, 1, 1])
+    assert cm.XBI() == pytest.approx(1 / 162)
+
+
+def test_xie_beni_coincident_centroids():
+    cm = ClusteringMetric(X=[[0], [2], [0], [2]], y_pred=[10, 10, 42, 42])
+    assert cm.XBI() == 1e10
+    assert cm.XBI(finite_value=42.0) == 42.0
+    with pytest.raises(ValueError, match="minimum distance between centroids is 0"):
+        cm.XBI(force_finite=False)
+
+
 def test_dbcv_metric_normal(dbcv_data):
     X, y_pred = dbcv_data
     cm = ClusteringMetric(X=X, y_pred=y_pred, force_finite=True)

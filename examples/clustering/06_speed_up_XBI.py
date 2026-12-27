@@ -8,7 +8,6 @@ import numpy as np
 import time
 from permetrics import ClusteringMetric
 import permetrics.utils.cluster_util as cut
-from scipy.spatial.distance import cdist
 
 np.random.seed(100)
 
@@ -20,9 +19,11 @@ def generate_dataset(num_samples, num_features, num_clusters, cluster_std):
     return data, centroids, labels
 
 
-def xie_beni_index(data, labels, centroids):
-    num_clusters = len(np.unique(labels))  # Number of clusters
-    wgss = np.sum(np.min(cdist(data, centroids, metric='euclidean'), axis=1) ** 2)
+def xie_beni_index(data, labels):
+    unique_labels = np.unique(labels)
+    num_clusters = len(unique_labels)
+    centroids = np.array([data[labels == k].mean(axis=0) for k in unique_labels])
+    wgss = sum(np.sum((data[labels == k] - center) ** 2) for k, center in zip(unique_labels, centroids))
     list_dist = []
     for k in range(num_clusters):
         for k0 in range(k + 1, num_clusters):
@@ -39,10 +40,10 @@ num_features = 2
 num_clusters = 5
 cluster_std = 0.5
 
-data, centroids, labels = generate_dataset(num_samples, num_features, num_clusters, cluster_std)
+data, _, labels = generate_dataset(num_samples, num_features, num_clusters, cluster_std)
 
 time03 = time.perf_counter()
-s3 = xie_beni_index(data, labels, centroids)
+s3 = xie_beni_index(data, labels)
 print("XBI 1: ", s3, time.perf_counter() - time03)
 
 time02 = time.perf_counter()
