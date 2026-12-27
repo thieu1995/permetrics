@@ -245,6 +245,16 @@ def test_quantile_validation(alpha):
             method(alpha=alpha)
 
 
+@pytest.mark.parametrize("name, expected", [("PCC", -1), ("APCC", 1)])
+def test_pearson_decimal_constants_in_either_input(name, expected):
+    truth = [[0.1, 1, 1], [0.1, 2, 2], [0.1, 3, 3]]
+    pred = [[1, 0.2, 3], [2, 0.2, 2], [3, 0.2, 1]]
+    metric = getattr(RegressionMetric(truth, pred), name)
+    np.testing.assert_allclose(metric(force_finite=False), [np.nan, np.nan, expected])
+    np.testing.assert_allclose(metric(finite_value=-7), [-7, -7, expected])
+    assert np.isnan(metric([0.1] * 3, [0.2] * 3, force_finite=False))
+
+
 def test_ccc_penalizes_a_constant_shift():
     rm = RegressionMetric([1, 2, 3], [2, 3, 4])
     assert rm.PCC() == pytest.approx(1.0)

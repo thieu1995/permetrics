@@ -70,15 +70,21 @@ def calculate_wi(y_true, y_pred):
     return 1 - divide(np.sum((y_pred - y_true) ** 2, axis=0), denominator)
 
 
+def _pearson_mean(values):
+    """Use the exact value for constant columns so rounding cannot create variance."""
+    constant = np.all(values == values[0], axis=0)
+    return np.where(constant, values[0], np.mean(values, axis=0))
+
+
 def calculate_pcc(y_true, y_pred):
-    m1, m2 = np.mean(y_true, axis=0), np.mean(y_pred, axis=0)
+    m1, m2 = _pearson_mean(y_true), _pearson_mean(y_pred)
     numerator = np.sum((y_true - m1) * (y_pred - m2), axis=0)
     denominator = np.sqrt(np.sum((y_true - m1) ** 2, axis=0)) * np.sqrt(np.sum((y_pred - m2) ** 2, axis=0))
     return divide(numerator, denominator)
 
 
 def calculate_absolute_pcc(y_true, y_pred):
-    m1, m2 = np.mean(y_true, axis=0), np.mean(y_pred, axis=0)
+    m1, m2 = _pearson_mean(y_true), _pearson_mean(y_pred)
     numerator = np.sum(np.abs(y_true - m1) * np.abs(y_pred - m2), axis=0)
     denominator = np.sqrt(np.sum((y_true - m1) ** 2, axis=0)) * np.sqrt(np.sum((y_pred - m2) ** 2, axis=0))
     return divide(numerator, denominator)
