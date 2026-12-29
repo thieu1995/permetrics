@@ -167,3 +167,12 @@ def test_hinge_loss_with_negative_scores():
     y = [0, 1, 2, 1]
     scores = np.array([[0.5, -2, -1], [-3, -1, -2.5], [1, 0, -0.5], [-1, 0.2, -4]])
     assert ClassificationMetric(y, scores).HGL() == pytest.approx(hinge_loss(y, scores))
+
+
+@pytest.mark.parametrize("labels", [[0, 1], [-1, 1], ["no", "yes"]])
+def test_binary_hinge_loss_from_decision_scores(labels):
+    y = np.array(labels)[[0, 1, 1, 0, 1]]
+    scores = np.array([-1.5, 0.2, 2.2, 0.4, -0.7])
+    expected = hinge_loss(y, scores)
+    assert ClassificationMetric(y, scores).HGL() == pytest.approx(expected)
+    assert ClassificationMetric().HGL(y, scores) == pytest.approx(expected)

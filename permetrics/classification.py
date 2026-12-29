@@ -864,14 +864,19 @@ class ClassificationMetric(Evaluator):
         y_true : array-like, optional
             Ground truth (correct) target values.
         y_pred : array-like, optional
-            Predicted scores.
+            Predicted scores. A vector for a binary problem holds signed distances from
+            the decision boundary, positive for the second class. A matrix has one column per class.
 
         Returns
         -------
         float
             Hinge loss.
         """
-        y_true, y_pred, _, _ = self.get_processed_data2(y_true, y_pred)
+        scores = np.asarray(self.y_pred if y_true is None or y_pred is None else y_pred)
+        y_true, y_pred, binary, _ = self.get_processed_data2(y_true, y_pred)
+        if binary and scores.ndim == 1 and scores.dtype.kind == "f":
+            # Measure the signed distance against a zero score, not its probability complement.
+            y_pred = np.column_stack((np.zeros(len(scores)), scores))
         y_true_oh = np.eye(y_pred.shape[1] if y_pred.ndim > 1 else 2)[y_true.astype(int)]
         best_other = np.max(np.where(y_true_oh == 1, -np.inf, y_pred), axis=1)
         return float(np.mean(np.maximum(0.0, best_other - np.sum(y_true_oh * y_pred, axis=1) + 1.0)))
