@@ -223,13 +223,13 @@ class ClassificationMetric(Evaluator):
             return du.format_y_score(self.y_true, self.y_pred)
         raise ValueError("y_true or y_pred is None. You need to pass y_true and y_pred to object creation or function called.")
 
-    def _get_micro_stats(self, matrix):
-        """Helper calculates accurate global components for multi-class classification"""
-        N = matrix.sum()
-        K = matrix.shape[0]
-        tp = np.trace(matrix)
-        fp = fn = N - tp
-        tn = N * K - (tp + fp + fn)
+    def _get_micro_stats(self, matrix, indices=None):
+        """Pool the one-vs-rest counts of the selected classes, or of all classes by default"""
+        indices = np.arange(matrix.shape[0]) if indices is None else np.asarray(indices, dtype=int)
+        tp = matrix[indices, indices].sum()
+        fp = matrix[:, indices].sum() - tp
+        fn = matrix[indices, :].sum() - tp
+        tn = matrix.sum() * len(indices) - (tp + fp + fn)
         return tp, fp, fn, tn
 
     def _aggregate(self, metric_key, y_true, y_pred, labels, pos_label, average, beta=1.0):
@@ -273,7 +273,12 @@ class ClassificationMetric(Evaluator):
 
         # 3. Micro: Combining multi-class problems into original composite 2x2 matrices
         if average == "micro":
-            tp, fp, fn, tn = self._get_micro_stats(matrix)
+            indices = None
+            if labels is not None:
+                if not np.all(np.isin(list(labels), unique_classes)):
+                    raise ValueError("Specified labels do not exist in data.")
+                indices = [imap[lbl] for lbl in labels]
+            tp, fp, fn, tn = self._get_micro_stats(matrix, indices)
             m_micro = np.array([[tp, fn], [fp, tn]], dtype=float)
             res_micro = cu.calculate_single_label_metric(m_micro, {"_m": 0}, {"_m": tp + fn}, beta=beta)
             return float(res_micro["_m"][metric_key])
