@@ -14,6 +14,7 @@ from sklearn.metrics import (
     f1_score,
     fbeta_score,
     hinge_loss,
+    jaccard_score,
     precision_score,
     recall_score,
 )
@@ -167,3 +168,21 @@ def test_hinge_loss_with_negative_scores():
     y = [0, 1, 2, 1]
     scores = np.array([[0.5, -2, -1], [-3, -1, -2.5], [1, 0, -0.5], [-1, 0.2, -4]])
     assert ClassificationMetric(y, scores).HGL() == pytest.approx(hinge_loss(y, scores))
+
+
+@pytest.mark.parametrize("labels", [[1, 2], [2], [0, 1, 2, 3]])
+def test_micro_average_over_selected_labels(labels):
+    y_true = [0, 1, 2, 0, 1, 2, 3, 3, 0, 1, 2, 0]
+    y_pred = [0, 2, 1, 0, 1, 2, 3, 1, 0, 1, 0, 2]
+    metric = ClassificationMetric(y_true, y_pred)
+    options = {"labels": labels, "average": "micro"}
+    assert metric.PS(**options) == pytest.approx(precision_score(y_true, y_pred, **options))
+    assert metric.RS(**options) == pytest.approx(recall_score(y_true, y_pred, **options))
+    assert metric.F1S(**options) == pytest.approx(f1_score(y_true, y_pred, **options))
+    assert metric.FBS(beta=1.5, **options) == pytest.approx(fbeta_score(y_true, y_pred, beta=1.5, **options))
+    assert metric.JSI(**options) == pytest.approx(jaccard_score(y_true, y_pred, **options))
+
+
+def test_micro_average_rejects_unknown_labels():
+    with pytest.raises(ValueError, match="Specified labels do not exist"):
+        ClassificationMetric(["cat", "dog"], ["dog", "dog"]).PS(labels=["bird"], average="micro")
