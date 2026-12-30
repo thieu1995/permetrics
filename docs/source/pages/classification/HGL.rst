@@ -33,6 +33,8 @@ Where:
 * :math:`\hat{s}_{i, y_i}` is the raw uncalibrated decision score predicted for the true ground truth class.
 * :math:`\max_{k \neq y_i} (\hat{s}_{ik})` is the highest score assigned to any *incorrect* class.
 
+For a binary problem you can also pass a vector of signed distances :math:`\hat{w}_i`, positive for the second class. The first class then scores ``0``, which gives the classical loss above with :math:`y \in \{-1, +1\}`.
+
 Intuitively, the model incurs zero loss if and only if the score of the true class exceeds the score of the next closest competing class by a margin of at least ``1.0``.
 
 -------------------------------------------------------------------------------
