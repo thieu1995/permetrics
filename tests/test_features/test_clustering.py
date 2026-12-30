@@ -365,3 +365,24 @@ def test_single_predicted_cluster_is_complete_but_impure():
     assert cm.NMIS(force_finite=False) == 0
     assert cm.VMS() == 0
     assert cm.CS() == -1
+
+
+@pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+def test_det_ratios_do_not_depend_on_units(scale):
+    rng = np.random.default_rng(0)
+    labels = np.repeat([0, 1, 2], 100)
+    X = rng.normal(size=(300, 60)) + 0.2 * labels[:, None]
+    within = np.concatenate([X[labels == k] - X[labels == k].mean(axis=0) for k in range(3)])
+    eigenvalues = np.linalg.eigvals(np.linalg.solve(within.T @ within, (X - X.mean(axis=0)).T @ (X - X.mean(axis=0))))
+    cm = ClusteringMetric(X=scale * X, y_pred=labels)
+    assert cm.DRI(force_finite=False) == pytest.approx(np.prod(eigenvalues).real)
+    assert cm.LDRI(force_finite=False) == pytest.approx(300 * np.log(np.prod(eigenvalues).real))
+
+
+@pytest.mark.parametrize("name", ["DRI", "LDRI"])
+def test_det_ratios_with_a_singular_within_matrix(name):
+    X = np.array([[1, 1], [2, 2], [3, 3], [10, 10], [11, 11], [12, 12]])
+    metric = getattr(ClusteringMetric(X=X, y_pred=[0, 0, 0, 1, 1, 1]), name)
+    assert metric(finite_value=-5.0) == -5.0
+    with pytest.raises(ValueError, match="undefined"):
+        metric(force_finite=False)

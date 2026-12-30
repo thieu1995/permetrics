@@ -296,23 +296,30 @@ def calculate_davies_bouldin_index(X=None, y_pred=None, force_finite=True, finit
     return float(res)
 
 
+def compute_log_det_ratio(X, y_pred):
+    """
+    Return the sign and natural logarithm of det(T) / det(WG), or None if WG is singular.
+
+    The determinants themselves overflow or underflow for many features or small units,
+    even when their ratio is moderate.
+    """
+    WG = sum(compute_WG(X[y_pred == label]) for label in np.unique(y_pred))
+    sign_total, log_total = np.linalg.slogdet(compute_WG(X))
+    sign_within, log_within = np.linalg.slogdet(WG)
+    if sign_within == 0:
+        return None
+    return sign_total * sign_within, log_total - log_within
+
+
 def calculate_det_ratio_index(X=None, y_pred=None, force_finite=True, finite_value=-1e10):
-    clusters_dict, cluster_sizes_dict = compute_clusters(y_pred)
-    centers, _ = compute_barycenters(X, y_pred)
-    T = compute_WG(X)
-    scatter_matrices = np.zeros((X.shape[1], X.shape[1]))  # shape of (n_features, n_features)
-    for label, indices in clusters_dict.items():
-        # Retrieve data points for the current cluster
-        X_k = X[indices]
-        # Compute within-group scatter matrix for the current cluster
-        scatter_matrices += compute_WG(X_k)
-    t1 = np.linalg.det(scatter_matrices)
-    if t1 == 0:
+    ratio = compute_log_det_ratio(X, y_pred)
+    if ratio is None:
         if force_finite:
             return finite_value
         else:
             raise ValueError("The Det-Ratio index is undefined when determinant of matrix is 0.")
-    return np.linalg.det(T) / t1
+    sign, log_ratio = ratio
+    return sign * np.exp(log_ratio)
 
 
 def calculate_dunn_index(X=None, y_pred=None, use_modified=True, force_finite=True, finite_value=0.0):
@@ -388,26 +395,19 @@ def calculate_ksq_detw_index(X=None, y_pred=None, use_normalized=True, force_fin
 
 
 def calculate_log_det_ratio_index(X=None, y_pred=None, force_finite=True, finite_value=-1e10):
-    clusters_dict, cluster_sizes_dict = compute_clusters(y_pred)
-    centers, _ = compute_barycenters(X, y_pred)
-    T = compute_WG(X)
-    WG = np.zeros((X.shape[1], X.shape[1]))  # shape of (n_features, n_features)
-    for label, indices in clusters_dict.items():
-        X_k = X[indices]
-        WG += compute_WG(X_k)
-    t2 = np.linalg.det(WG)
-    if t2 == 0:
+    ratio = compute_log_det_ratio(X, y_pred)
+    if ratio is None:
         if force_finite:
             return finite_value
         else:
             raise ValueError("The Log Det Ratio Index is undefined when determinant of matrix WG is 0.")
-    t1 = np.linalg.det(T) / t2
-    if t1 <= 0:
+    sign, log_ratio = ratio
+    if sign <= 0:
         if force_finite:
             return finite_value
         else:
             raise ValueError("The Log Det Ratio Index is undefined when det(T)/det(WG) <= 0.")
-    return X.shape[0] * np.log(t1)
+    return X.shape[0] * log_ratio
 
 
 def calculate_silhouette_index(X, y_pred, chunk_size=5000, multi_output=False, force_finite=True, finite_value=-1.0):
