@@ -155,6 +155,15 @@ def test_wis_matches_median_and_two_central_intervals():
     assert metric.WIS(quantiles=np.float32(metric.quantiles)) == pytest.approx(metric.WIS())
 
 
+def test_fair_crps_keeps_small_nonzero_contributions():
+    for far in (1e3, 1e18):
+        draws = np.array([[0, 1, far], [-far, -1, 0]])
+        # The isolated extreme member cancels out of the three-member fair score.
+        metric = ForecastingMetric([0, 0], draws)
+        assert metric.CRPS(fair=True) == pytest.approx(1 / 3)
+        assert metric.CRPSS(y_benchmark=2 * draws, fair=True) == pytest.approx(0.5)
+
+
 @pytest.mark.parametrize("fair", [False, True])
 def test_crps_against_pairwise_definition(fair):
     rng = np.random.default_rng(42)
