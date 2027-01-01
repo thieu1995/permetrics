@@ -123,11 +123,13 @@ def ensemble_crps(target, members, fair):
     size = members.shape[-1]
     if not isinstance(fair, (bool, np.bool_)) or (fair and size < 2):
         raise ValueError("fair must be boolean and fair=True needs at least two members.")
-    # Each sorted gap occurs in i * (M - i) unordered pairwise distances.
-    i = np.arange(1, size, dtype=float)
-    gaps = np.diff(np.sort(members, axis=-1), axis=-1)
-    spread = gaps @ (i * (size - i) / (size * (size - int(fair))))
-    return np.mean(np.abs(members - target[..., None]), axis=-1) - spread
+    # Combine the absolute and pairwise terms per order statistic. Each
+    # prediction below the target has i smaller members; above it the ranks
+    # reverse. All contributions are nonnegative, even in the fair score.
+    residual = np.sort(members, axis=-1) - target[..., None]
+    ranks = np.arange(size, dtype=float)
+    weights = (2 * ranks + 1 - int(fair)) / (size * (size - int(fair)))
+    return np.maximum(residual, 0) @ weights[::-1] - np.minimum(residual, 0) @ weights
 
 
 def normal_crps(target, mean, sigma):
