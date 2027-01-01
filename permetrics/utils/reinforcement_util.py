@@ -66,12 +66,26 @@ def improvement_probability(scores, baseline):
     other = score_matrix(baseline, "baseline")
     if scores.shape[1] != other.shape[1]:
         raise ValueError("The score and baseline matrices must cover the same tasks.")
+    # Mixed integer types can promote to float64, merging adjacent ranks.
+    # Negative signed values always lose against every unsigned value, so
+    # count these pairs first and compare the nonnegative values as uint64.
+    mixed = scores.dtype.kind in "iu" and other.dtype.kind in "iu" and np.result_type(scores, other).kind == "f"
     results = []
     for values, reference in zip(scores.T, other.T):
+        pairs = values.size * reference.size
+        wins = 0
+        if mixed:
+            if values.dtype.kind == "i":
+                values = values[values >= 0].astype(np.uint64)
+                reference = reference.astype(np.uint64, copy=False)
+            else:
+                reference = reference[reference >= 0].astype(np.uint64)
+                wins = values.size * (other.shape[0] - reference.size)
+                values = values.astype(np.uint64, copy=False)
         ordered = np.sort(reference)
         low = np.searchsorted(ordered, values)
         high = np.searchsorted(ordered, values, side="right")
-        results.append(np.mean((low + high) / (2 * len(ordered))))
+        results.append((wins + 0.5 * (low + high).sum(dtype=float)) / pairs)
     return float(np.mean(results))
 
 
