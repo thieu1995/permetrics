@@ -53,6 +53,24 @@ def test_ordered_distances(support):
     assert metric.KS() == pytest.approx(stats.ks_2samp(np.repeat(support, x), np.repeat(support, y)).statistic)
 
 
+def test_distances_ignore_empty_remote_bins():
+    p, q = [1, 2, 7, 0], [4, 4, 2, 0]
+    for support in ([0, 1, 2, 10**16], [0, -1, -2, -(10**16)]):
+        metric = DistributionMetric(p, q, support=support)
+        # Absolute CDF gaps 0.3 and 0.5 on two unit intervals, then zero.
+        assert metric.WD() == pytest.approx(0.8)
+        assert metric.ED() == pytest.approx(np.sqrt(2 * (0.3**2 + 0.5**2)))
+
+    # Keep an exact prefix agreement even when the remaining bins would cancel.
+    far = 10**16
+    equal = DistributionMetric([10, 0, 1, 3], [10, 1, 1, 2], support=[0, far, far + 1, far + 2])
+    assert equal.WD() == pytest.approx(1 / 7)
+
+    # A small nonzero tail is genuine. Do not clamp a small probability gap.
+    tiny = DistributionMetric([1.0, 2.0**-50], [1.0, 0.0], support=[0, 2**50])
+    assert tiny.WD() == pytest.approx(1.0)
+
+
 def test_empirical_samples_and_units():
     u, v = [1, 1, 1, 4, 10], [3, 3, 4, 9]
     metric = DistributionMetric.from_samples(u, v)
