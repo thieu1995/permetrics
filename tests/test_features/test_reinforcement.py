@@ -54,6 +54,21 @@ def test_benchmark_axis_trimming_and_profile():
     assert ReinforcementMetric(REWARDS).IQM() == 3.5
 
 
+def test_improvement_distinguishes_large_integer_scores():
+    scores = np.array([2**60 + 1, 2**60 + 2], dtype=np.uint64)
+    baseline = np.array([2**60, 2**60 + 1], dtype=np.int64)
+    # Three wins and one tie in the four comparisons.
+    metric = ReinforcementMetric(scores=scores, baseline=baseline)
+    assert metric.POI() == 0.875
+    assert metric.POI(baseline, baseline=scores) == 0.125
+
+    # A negative score cannot beat an unsigned reading. Keep all four pairs.
+    signed = np.array([-1, 2**60 + 1], dtype=np.int64)
+    unsigned = np.array([2**60, 2**63], dtype=np.uint64)
+    assert metric.POI(signed, baseline=unsigned) == 0.25
+    assert metric.POI(unsigned, baseline=signed) == 0.75
+
+
 def test_improvement_on_each_task_across_different_run_counts():
     rng = np.random.default_rng(42)
     a, b = rng.integers(0, 6, (7, 4)), rng.integers(0, 6, (11, 4))
