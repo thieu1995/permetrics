@@ -46,6 +46,10 @@ def ordered_score(p, q, metric, support):
     gap = np.cumsum(p - q, axis=1)
     if metric == "KS":
         return np.max(np.abs(gap), axis=1)
+    # Both CDFs equal one once neither distribution has any mass left.
+    # An empty support extension must not amplify a prefix rounding error.
+    empty = (p[:, :0:-1] == 0) & (q[:, :0:-1] == 0)
+    np.copyto(gap[:, :-1], 0.0, where=np.logical_and.accumulate(empty, axis=1)[:, ::-1])
     if metric == "WD":
         return np.sum(np.abs(gap[:, :-1]) * widths, axis=1)
     return np.sqrt(2 * np.sum(gap[:, :-1] ** 2 * widths, axis=1))
